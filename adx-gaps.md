@@ -1,0 +1,387 @@
+# What adx lacks, grouped by gap
+
+A review sheet for the log `adx-workarounds.md` (W1 to W60) after the last package. One section
+per gap. The capability and the API form name no tool; "Falls away" says what oriko drops once
+the gap is closed. "Probe" names a second tool that would need the same; a gap that only oriko
+needs stays oriko's own code and says so.
+
+Counts: 60 entries, 15 gaps. By kind: 35 losses, 19 workarounds, 6 kept own code.
+
+## 1. A write follows a link at its target
+
+- Entries: W18, W25, W34, W38, W50 (workarounds), W16, W17 (losses).
+- Capability: a write never changes another file than the one its answer names. Today a link
+  at the target that leads to a file inside the root is written through, against the guide.
+- API form: no new API. `files.write(file, bytes)` replaces a link at its target, a dangling
+  one too, and the answer holds the real place: `{ file, real, bytes, replaces }`.
+- Probe: passes. A notes tool that stores `notes/NAME.md` has the same hole: a link there
+  lets one call replace any other stored file.
+- Falls away: `targetIssue` and `isListed` of `core/home.ts`, the code `TARGET_NOT_A_FILE`,
+  and its call in five commands.
+
+## 2. A refusal of a stored file stands at no field, and ends the call
+
+- Entries: W2, W12, W22, W28, W53 (losses), W33, W37 (workarounds).
+- Capability: a tool can place the refusal of a file read through a root at the field of the
+  call that named it, and can take it as a value where a list must go on.
+- API form: `file.text(limit, { at: 'field' })` for the place, and
+  `const { data, error } = await file.read(limit)` beside the form that throws.
+- Probe: passes. A bookmark manager that lists its collections needs both: the issue at
+  `--collection`, and a list that shows one broken file and goes on.
+- Falls away: the `$try(..., { expected: isRefused })` around each read in the two lists; five
+  losses end (`STORED_INVALID` without a path).
+
+## 3. A tool cannot raise a code adx owns
+
+- Entries: W1 (workaround), W20, W21, W31, W46, W54 (losses).
+- Capability: a tool can raise one of adx's codes for a check only its own code can run, at a
+  path and with a message of its own.
+- API form: adx exports its codes, `codes.NOT_A_FILE.at('field', message)`, and
+  `schemaIssue(path, message, { as: Shape })` for a check across parts of the input.
+- Probe: passes. An image converter that reads a file itself answers "no file", "too large",
+  "not a file" too, and today needs three codes of its own for what adx already names.
+- Falls away: the renamed codes (`NO_PICTURE`, `PICTURE_NOT_A_FILE`, `PICTURE_TOO_LARGE`,
+  `SOURCE_NOT_FOUND`, `SOURCE_NOT_A_FILE`, `SOURCE_TOO_LARGE`, `ADDRESS_NOT_ALLOWED`,
+  `DOWNLOAD_FAILED`, `SITE_BUSY`, `NOTHING_TO_READ`, `NOTHING_TO_STORE`), the tables that turn
+  them, and the `check(z.never(message), ...)` that re-raises `SCHEMA`. Most of it falls away
+  anyway once gap 5 is closed.
+
+## 4. A system error is always "ask the person", at no field
+
+- Entries: W15, W27, W43, W44, W60 (losses).
+- Capability: a system error on a path the input names stands at that field, and its kind
+  follows who can solve it.
+- API form: no new API. adx sorts the error: a missing right or a missing folder is kind fix
+  at the field, a full disk or an I/O error stays kind ask.
+- Probe: passes. Every tool that writes where the caller says meets a folder without rights.
+- Falls away: nothing in code; five losses end.
+
+## 5. A file or an address the person names lies outside every root
+
+- Entries: W19, W45, W48 (kept own code), W24 (workaround), W14 (loss).
+- Capability: a tool can read a file anywhere on the disk and load from an https address, both
+  named by the call, under checks adx owns; and a handler knows the working directory.
+- API form: `z.file({ anywhere: true, limit })` for a path field, `remote.named({ limit,
+  redirects, seconds })` for an address field, `ctx.cwd`, and a path field that takes an
+  absolute path whose real place lies inside its root.
+- Probe: passes. A read-later tool takes a file or an address the same way and has to write
+  the same download checks.
+- Falls away: `readBounded` of `core/files.ts`, the read in `classic/images.ts`,
+  `read/sources.ts`, `read/web.ts` and `read/address.ts`; a dry run then provably sends nothing.
+
+## 6. The files a package ships lie in no root
+
+- Entries: W11, W39 (kept own code).
+- Capability: a tool can read the files it ships through adx.
+- API form: `root.shipped('assets', import.meta.dirname)`, read-only.
+- Probe: passes. A scaffolding tool reads its templates this way.
+- Falls away: the `node:fs` reads of `assets/` in `classic/docx.ts` and `cv/init.ts`.
+
+## 7. A tool cannot declare a program it runs
+
+- Entries: W10 (kept own code).
+- Capability: a tool can run a program of the system that it declared, and the test kit can
+  stand in for it.
+- API form: `program('name', { places: [...] })`, with `fakes.programs` in the test kit.
+- Probe: passes. A tool that calls `git` or `ffmpeg` needs the same.
+- Falls away: the lookup of LibreOffice in `pdf/convert.ts` and the `t.mock.method` in its test.
+
+## 8. Sources: what a list can answer, and what a step carries
+
+- Entries: W5, W8, W9, W13, W26, W40, W51 (losses), W36, W42 (workarounds).
+- Capability: a source can list apart from checking, can refuse with issues, can name a step
+  for an empty list; a step checks the values it carries as one call; and the list command of
+  an issue is filled only for an issue at the field itself.
+- API form: `source({ list, accepts, empty: () => step })`, a source may return
+  `refuse(...issues)`, and `.carry()` runs the target's checks on the carried values together.
+- Probe: passes. A deploy tool with `--region` and `--zone` has the same dependent pair.
+- Falls away: `profileOfCvChoices` and the thrown `Refused` in `core/sources.ts`; seven losses
+  end.
+
+## 9. A code has one fixed hint
+
+- Entries: W29, W47 (workarounds).
+- Capability: an issue can carry a hint built from its own values.
+- API form: `code.at(path, message, { hint })`.
+- Probe: passes. "Use an index from 0 to 4" is a hint any tool with a list needs.
+- Falls away: the values moved into the messages of four codes.
+
+## 10. An issue cannot be read back as data
+
+- Entries: W41 (workaround).
+- Capability: a tool can read the code, path, message and hint of an issue it made, and place
+  the issue below a field later.
+- API form: `issue.data()` answers `{ code, path, message, hint }`, and `issue.below('field')`.
+- Probe: passes. A linter built on adx reports findings inside a successful answer.
+- Falls away: `core/issues.data.ts`, `read/issues.data.ts`, `core/errors.ts`, and `raised`,
+  `turnedEach` and `issueAt` of `core/issues.ts`.
+
+## 11. Input: none against empty, stdin nobody reads, `--replace`, the limit, key order
+
+- Entries: W30, W52, W32 (losses), W35 (workaround).
+- Capability: a handler can tell no input from an empty one; text on stdin that no option
+  reads is refused; `--replace` is taken by every call of a command that can write.
+- API form: `ctx.given` (the fields the call set), a refusal `STDIN_UNREAD`, and `--replace`
+  bound to the command, not to the staged plan.
+- Probe: passes for these three. A config tool with a patch command needs each.
+- Probe fails for two: an input limit below adx's own (W35) and the key order of the call
+  (W32) are needs only oriko has. `oversized` stays oriko's own code, and the key order stays a
+  logged loss.
+- Falls away: the `NOTHING_TO_STORE` check.
+
+## 12. Roots: no place, no text, no option on the bare tool
+
+- Entries: W3, W4, W58 (losses), W7, W55 (workarounds).
+- Capability: a root has a text and can show its place; an issue can stand at a root; the tool
+  called alone, a group alone and the schema take the option of a root; one command can take a
+  global field without its source.
+- API form: `root('name', from, { does })`, `root.place`, `code.atRoot(root, message)`, and
+  `globals({ field: { source, except: [command] } })`.
+- Probe: passes. Any tool with a data folder wants "no item in FOLDER" and one switch that
+  moves the folder for every call.
+- Falls away: the per-command `cv` and `profile` of `core/options.ts`, and the doc notes on
+  `ORIKO_HOME` for the three forms.
+
+## 13. The test kit gives a probe no file outside the roots
+
+- Entries: W23, W49 (workarounds), W57 (loss).
+- Capability: the samples of the test kit can place files in the working directory of each
+  probe, for the tool and for the program.
+- API form: `conformance(t, target, { seed, work: 'tests/work' })`.
+- Probe: passes. Any tool with a path field has an example that needs a file.
+- Falls away: the two examples that name a file of the package relative to its root; the
+  program is checked by the kit again (13 of 15 probes pass today).
+
+## 14. A named command shows an invisible character raw
+
+- Entries: W56 (loss).
+- Capability: a command adx names writes a character that does not show as itself in an
+  escaped form a shell reads back.
+- API form: no new API. The quoting writes `$'...'` with the bytes for such a value, the folder
+  of a root included.
+- Probe: passes. Every tool whose answers name commands with values from the call.
+- Falls away: nothing in code; the loss ends. The bytes run as one argument today, so this is
+  what a reader sees, not what runs.
+
+## 15. A list passes over what is no regular file
+
+- Entries: W6, W59 (losses).
+- Capability: a list of a root names a link whose target is a regular file inside the root,
+  and refuses a folder of the root that is no folder instead of counting it as empty.
+- API form: `root.list(folder, suffix, { links: 'inside' })`, and a refusal at the root for a
+  folder that is a file.
+- Probe: passes for the refusal: any tool with a data folder reads a broken folder as "empty"
+  today and points the caller at creating what is already there. The links are a weaker case:
+  a dotfiles tool wants them, most tools do not, so that part may stay off by default.
+- Falls away: nothing in code; two losses end.
+
+## Two golden calls kept as proposals (D6)
+
+- A photo stored a second time with `--replace`: no golden call covers it.
+- `ALREADY_EXISTS` of the command that stores a profile, for other content without `--replace`.
+
+## Decided with the person (2026-11-28)
+
+Rules for every gap: no rule of adx is weakened, names adx already has come first, and what a
+tool must do is enforced by adx, not left to the author (`~/.claude/rules/no-assumptions.md`).
+
+- Gap 1: adx follows no link at the target of a write. Inside adx only, no API changes.
+- Gaps 2 and 4, the field: a file a handler makes names the field of the call it belongs to,
+  and what the file is, both required, once, where the file is made:
+  `home.file(rel, { at: 'cv', as: 'CV' })`. One rule for `inFile`, `outFile` and `root.file()`:
+  every file has a field and a name; adx takes from the declaration what it knows (the field of
+  a path field), and the author states the rest. Every refusal of that file stands there: a broken content, a system error, a file that exists. A path field
+  knows its field already. The list that goes on past a broken file needs nothing from adx:
+  `$try` with `Refused` is plain code.
+- Gap 4, the kind: adx tells by a fixed list of POSIX errors who can solve a system error. On
+  a path the caller chose, a missing right, a missing folder or a read-only place is the new
+  code `PATH_REFUSED`, kind fix; anything else, and every error on a stored file, stays
+  `SYSTEM_REFUSED`, kind ask. The name `PATH_REFUSED` is agreed.
+- Gap 3: adx does not hand out its codes. The gap follows from gap 5: adx reads the file, so
+  adx raises its own code. A file field names what the file is (`as`), required, so the
+  message says it.
+- Gap 5, the file: a root that only reads, declared with `envDir` and a place of its own, and
+  `inFile`; a path field takes an absolute path that lies inside its root. The download of an
+  address the person names is still open.
+- Gap 6: the same root that only reads, for the files a package ships.
+- Gap 9: adx stays as it is: one code, one hint, one next step. The values of an issue stand
+  in its message. Where one code covers several next steps, the tool splits the code; oriko
+  splits `DOWNLOAD_FAILED`.
+- Gap 10: adx exports two functions it has inside already, `issueAnswer` (an issue as data)
+  and `atField` (an issue placed at a field after it is made). The pure code then raises
+  issues of adx, and `core/issues.data.ts`, `read/issues.data.ts`, `core/errors.ts`, `raised`,
+  `turnedEach` and `issueAt` go. To measure first: `atField` with a place below the field.
+- Gap 8a: adx names the list command of a field only for an issue at the field itself, not
+  for one below it. Inside adx only. Ends W9, W13, W26.
+- Gap 8b: a step checks the values it carries together, as one call of its target, and
+  leaves out what does not fit. Inside adx only. Ends W42; `profileOfCvChoices` goes.
+- Gap 8c: a source may refuse the call with the issues that keep it from listing. adx does
+  this already; it becomes a promise: a paragraph in the guide and a test. No code changes.
+- Gap 8d: follows from 8c, adx does not change. A source whose list is empty refuses with a
+  code of the tool that names how to make the first value, as `NO_CV` does today; oriko adds
+  the same for profiles. Ends W8.
+- Gap 8e: no change. That one source lists and checks is the core of rule 13: what a list
+  shows is what a call may give. W5, W40, W51 stay as taken losses.
+- Gap 11: adx does not change for `--replace` on a call that writes nothing (rule 15 asks for
+  the refusal) and for the key order (a taken loss). The input limit below adx's own stays
+  oriko's own code (W35). Open: text on stdin that no option reads passes without a word,
+  against the sense of rule 15; whether adx can report it without ever waiting on an empty
+  pipe is a question for the review, adx `TODO.md` #19.
+- Gap 12a: the tool called alone takes the option of a root, since its answer depends on the
+  folder (measured). A group alone and `schema` keep refusing it, since the folder changes
+  nothing there (measured: the answers are byte-equal) and rule 15 refuses an option without
+  effect. The refusal becomes one issue that says why and what to do, `UNKNOWN_OPTION` with
+  "changes nothing here" and "leave the option out"; today a group answers two issues that
+  mislead (`OPTION_BEFORE_COMMAND` and the folder read as a command). Inside adx only.
+- Gap 12b: a root takes a required text with adx's word `does`,
+  `root('home', envDir('ORIKO_HOME'), { does: 'holds the CVs, profiles and photos' })`,
+  refused by the types and by `DECLARATION` at load when it is missing. `schema` shows the
+  text and the default place, which adx adds itself. A handler still gets no path of a root.
+- Gap 12c: `.at()` takes a root beside a field, `noCv.at(home, 'The data folder holds no CV')`.
+  adx sets the path to the name of the root and ends the message with the place itself, so a
+  handler still gets no path. No new name (`code.atRoot` is dropped). adx refuses at load a
+  field that has the name of a root; to measure first whether it does so today. Ends W3, W4.
+- Gap 12d: no gap of adx. adx has `global({ input, values })` and `global: false` on a
+  command; W7 came from a note of the prototype that was taken over unchecked. oriko declares
+  `cv` and `profile` once as global input, and `init`, which takes a new name, says
+  `global: false` and declares its own `cv`. To measure first: a command with `global: false`
+  may have a field of the name of a global one. Ends W7; W55 ended with 12a.
+- Gap 13a: follows from gap 5, where input files lie in a root. `seed` of the test kit takes
+  one folder per root, by the root's name: `{ seed: { home: '…', files: '…' } }`; this is its
+  one form. A root without an entry starts empty, a valid state; a missing file shows as a
+  failed probe that names the command. A key that is no root is refused, by the types for a
+  tool and at the start for a program. No new name (`work` is dropped). Ends W23, W57 and the
+  first half of W49.
+- Gap 13b: no change. The probe of `--replace` needs an example that stages a write, and with
+  13a the example of `read` names a posting of the seed. The finding of the probe says what
+  is missing and not what to write instead; that goes to adx `TODO.md` #20. Ends W49.
+- Gap 7a: a tool declares a program as it declares a remote:
+  `program('soffice', { as: 'LibreOffice', paths: [...], missing: issue.noLibreOffice })`,
+  listed in `tool({ programs: [soffice] })`. adx runs only a declared program and looks for it
+  only at its paths; when it lies at none, adx raises the tool's code `missing`, which holds
+  the hint to install it. `schema` lists the programs. New names, agreed by the person:
+  `program`, `programs`, `paths` (the common word, in place of `places`), `missing`; `as` exists.
+- Gap 7b: a declared program has the method `run`:
+  `soffice.run({ args, put: { 'cv.docx': docx }, take: 'cv.pdf', seconds, env })`. adx makes a
+  fresh folder, writes the files of `put`, starts the program there, reads `take` back and
+  removes the folder; the handler touches no path. Only the variables of `env` pass.
+  `seconds` is required. adx cannot lock a program in: that it writes only in its folder is
+  the author's promise. To measure first: LibreOffice with a closed environment. New names,
+  agreed by the person: `run`, `args`, `put`, `take`, `seconds`, `env`.
+- Gap 7c: a run that changes something outside its folder is split as a request to a remote
+  is: `git.change({ args, seconds })` only builds the run, and `act.send('the push', run)`
+  runs it, never on a dry run (rule 5). oriko needs only `run`; the person decided to build
+  both now. New name `change`, agreed by the person.
+- Gap 7d: a run fails in three ways. The program lies at none of its paths: the tool's code
+  `missing`. It ends with an error or leaves no file `take`: the tool's code `failed`. It runs
+  longer than `seconds`: adx stops it and raises its own code `PROGRAM_TIMEOUT`, kind retry.
+  `missing` and `failed` are required in `program(...)`, and `at`, the field of the call, is
+  required in `run` and `change`, as it is for a file (gap 2). adx builds the message: the
+  name from `as`, the exit code and the last lines of the error output, shortened. New names,
+  agreed by the person: `failed`, `PROGRAM_TIMEOUT`.
+- Gap 7d, what the other side said: one rule for a program and for a remote, inside adx only.
+  The message holds fixed parts (the name, the exit code or the signal or the status, the
+  seconds, the missing file) and then the text of the other side: in quotes, the last 20
+  lines and at most 2000 characters, with a note when it was cut ("the last 20 of 340
+  lines"), invisible characters escaped (gap 14), the paths of the run's folder replaced by
+  the file name, and the values of `env` and a token struck out. The text never stands in a
+  hint. Edge cases adx covers: exit code 0 and no file `take` is `failed`; error text on the
+  plain output is read too, the error output first; a stop by a signal names the signal; a
+  timeout shows the text up to then; no text is said as such; children of the program end
+  with it. A remote shows only its status today (`src/core/unmapped.ts`); it gets the same
+  rule, which goes beyond the 15 gaps.
+- Gap 7e: the test kit stands in for a program with the word it has for a server:
+  `fake(soffice, run => ({ take: PDF }))`, `fake(soffice, () => exit(1, 'text'))`,
+  `fake(soffice, 'missing')`, `fake(soffice, 'timeout')`. Under the kit a declared program is
+  closed as the network is: only its fake runs, and a program without one is "not probed".
+  The fake gets `args`, `put` and `env` of the run, and it holds for the tool in the process
+  and for the program alike. New name, agreed by the person: `exit`. In oriko
+  `tests/utils/soffice.ts` and the `mock.method` go.
+- Gap 7f: everything a program may see lies in the folder of its run. `put` takes bytes, which
+  adx writes, or a place, which adx links in and does not copy: `assets.dir('fonts')`, a
+  folder of a root, or `soffice.dir('../Resources/fonts')`, a folder beside the program. A
+  text for the program then holds relative names only, and a handler holds no path. One
+  mechanism; a text with places in it is not needed. New name, agreed by the person: the
+  method `dir` on a root and on a program. To measure first: fontconfig with relative
+  folders, and links on Windows.
+- Gap 14: inside adx only. A command adx names writes a character as itself only when it
+  shows: a letter, a digit, a mark of punctuation, a symbol or the plain space; every other
+  character is written as its bytes in `$'...'`. A property decides, no list of bad
+  characters. The same function quotes the text of a program and of a server (gap 7d), and
+  it covers the folder of a root. Limit that stays: bash, zsh and ksh read `$'...'`, not
+  every shell. Ends W56.
+- Gap 15a: inside adx only. `root.list()` tells three cases apart: a folder that is missing
+  is an empty list, a folder answers its files, and anything else at its place is refused
+  with adx's `NOT_A_FOLDER` at the root (gap 12c), where it counts as empty today, against
+  rule 15. Ends W59 and the folder part of W6.
+- Gap 15b: inside adx only. `root.list()` names every entry with the suffix, whatever it is,
+  and the read of one that is no regular file refuses with the code that says what lies
+  there, `NOT_A_FILE` at the field. adx follows no link on a read either, one rule with gap 1.
+  Stricter than the old oriko, which read a CV through a link inside the data folder; the
+  person agreed. `{ links: 'inside' }` is dropped. Ends the rest of W6.
+- Gap 5, the download: no new concept, the remote and its `get` take it. A remote is declared
+  for the open web with one setting in place of its address:
+  `remote('web', { public: true, redirects: 5, seconds: 20, bytes: 10_000_000 })`, and
+  `web.get(posting)` takes the whole address the call named and answers text or bytes. Only
+  https, port 443 and a public address, checked again at every redirect; such a remote takes
+  no `auth`. The limits stand in the declaration, and an author may only tighten them: adx
+  has its own highest value for each (30 seconds and 16 MB as today, 5 redirects), which
+  holds when a limit is left out, and a higher one is `DECLARATION`. `seconds` and `bytes`
+  hold for every remote; `redirects` only with `public: true`. New names, agreed by the
+  person: `public`, `redirects`, `bytes`; `seconds` is the word of gap 7b. Dropped after the
+  person's objections: `publicUrl`, `publicWeb`, `inUrl`, `download`, `webFile`. Ends W45, W48.
+- Gap 7, after two independent reviews (2026-11-28), point 1: `seconds` stands once in
+  `program(...)`, required, and no longer in `run`; one limit for every run of a program.
+  This overrides gap 7b for `seconds`.
+- Gap 7 after the reviews, point 2: `as` stays on a program, required. The person chose
+  consistency over one argument less: the first argument is the key (schema, messages to the
+  author), `as` the word in a sentence to the caller, and what adx names in a message has an
+  `as`. By the same rule a remote gets a required `as` too, which it lacks today.
+- Gap 7 after the reviews, point 3: a run that takes longer than `seconds` raises a code of
+  the tool, given as `timeout` in `program(...)`, required like `missing` and `failed` and
+  made with `code()`: `program('soffice', { seconds, missing, failed, timeout: tooSlow })`.
+  adx builds the message. adx's own code `PROGRAM_TIMEOUT` is dropped; this overrides gap 7d.
+  New name, agreed by the person: `timeout`.
+- Gap 7 after the reviews, point 4: `change` is built later, with the first tool that runs a
+  program which changes something; the person reversed "build both now" (gap 7c), by
+  "Nothing Speculative" of `~/.claude/rules/simplicity.md`. The form of 7c stays the plan.
+  Known to be missing for it: a second form of `act.send`, which takes only a request to a
+  remote and asks for a schema today, and a way to pass the person's access to a program
+  (home, the SSH agent) through the closed environment. Until then the guide of `run` says
+  it is for a program that leaves nothing behind. adx `TODO.md` #24.
+- Gap 7 after the reviews, point 5: the fake of a program is data, not a function, so it
+  reaches a tool that runs as a program too, as the fake of a remote does:
+  `fake(soffice, { 'cv.pdf': PDF })` names the files the program leaves, in the form of
+  `put`; `exit(1, 'text')`, `'missing'` and `'timeout'` stay. adx plays the program: it makes
+  the folder, writes `put`, lays the files of the fake in place of the start and reads `take`
+  back. adx records each run a fake answered, with its `args`, as it records the requests of
+  a remote, so a test can check them. This overrides the function form of gap 7e.
+- Gap 7 after the reviews, B1: `bytes` stands beside `seconds` in `program(...)`, required:
+  the largest file adx reads back as `take`. A larger one is not read and is the code
+  `failed`. The read had no limit in gap 7b.
+- Gap 7 after the reviews, B2: under the test kit a program stays closed by default, and a
+  test may name the programs that really run, `run(tool, argv, { programs: [soffice] })`, the
+  word of `tool({ programs })` with the same meaning. oriko's `tests/api/pdf.api.spec.ts`
+  needs it: it runs the real LibreOffice and compares with Google Docs. The probes of
+  `conformance` do not use it.
+- Gap 7 after the reviews, B3: `run` links in a folder only from a root that only reads
+  (gaps 5 and 6) or from the program's own folder; a folder of a root that takes writes is a
+  type error there, so a run, which also starts on a dry run, cannot change the tool's data
+  past adx (rules 5 and 9). A property decides. It is no lock: "only reads" is adx's word, not
+  the system's. `change`, when it is built, takes any folder.
+- Gap 7 after the reviews, B4: a correction of gap 7f. adx hands a handler no path; a fixed
+  path the author knows, such as the font folder of the system, may stand as plain text in a
+  text for the program, as oriko writes it into `fonts.conf` today. It cannot be linked in,
+  and it gets no root, which would add an option to every command. Nothing to build.
+- Gap 7 after the reviews, left as decided in the first round, on the person's word ("das
+  reicht"): `take` stays the one answer of a run and is required; a run that answers text
+  comes later with `change` (adx `TODO.md` #24). `failed` stays in `program(...)` beside
+  `missing` and `timeout`; the second reviewer wanted it at each run, not discussed. `paths`
+  stays a fixed list with no lookup in PATH; the second reviewer's lookup would weaken 7a,
+  not discussed. To measure before gap 7 is built, since 7f hangs on them: LibreOffice with a
+  relative `-env:UserInstallation` (it gets an absolute address today, `pdf/convert.ts`),
+  fontconfig with relative folders and a relative `FONTCONFIG_FILE`, LibreOffice in a closed
+  environment. If one fails, a handler needs the folder of its run in an argument, and that
+  goes back to the person.
+- Later, in adx `TODO.md`: #19 the review for weakened rules and new names, #20 the rules for
+  how the toolkit treats the author.
