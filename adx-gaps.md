@@ -7,6 +7,45 @@ needs stays oriko's own code and says so.
 
 Counts: 60 entries, 15 gaps. By kind: 35 losses, 19 workarounds, 6 kept own code.
 
+## Where this stands
+
+Every gap is decided (2026-11-28) and none is built. What adx gets stands in adx,
+`design/decisions.md`, decisions 92 to 106: that file is the one source for the API. adx
+`TODO.md` #25 builds them and names the measurements to make first. This file keeps what belongs
+to oriko: the gaps, the entries behind them and what oriko drops.
+
+How to read the rest of this file:
+
+- Sections 1 to 15: the lines "Entries", "Capability", "Probe" and "Falls away" hold. The lines
+  "API form" are the first proposals; several did not hold, and the decisions override all of them.
+- "Decided with the person": the log of the decisions in the order they were made. A later entry
+  changes an earlier one, as "Gap 7 after the reviews" changes gaps 7b, 7d and 7e. The final
+  state of each is the decision in adx.
+
+| Gap | Decision in adx | What happens                                               |
+| --- | --------------- | ---------------------------------------------------------- |
+| 1   | 92              | inside adx: no link is followed at the target of a write   |
+| 2   | 93              | every file names its field `at` and its name `as`          |
+| 3   | 95              | adx stays; six of oriko's renamed codes go with 96 and 99  |
+| 4   | 93, 94          | the field as in 93; the new code `PATH_REFUSED`            |
+| 5   | 96, 99          | a root that only reads; a remote for the open web          |
+| 6   | 96              | the same root for the files of the package                 |
+| 7   | 100, 105, 106   | a declared program, its run and its fake                   |
+| 8   | 101             | inside adx for 8a and 8b; a promise for 8c; 8d in oriko    |
+| 9   | 102             | adx stays; oriko splits `DOWNLOAD_FAILED`                  |
+| 10  | 102             | adx exports `issueAnswer` and `atField`                    |
+| 11  | 103             | adx stays; the question of stdin is adx `TODO.md` #19      |
+| 12  | 97, 98, 103     | `does`, `.at(root)`, the option on the tool called alone   |
+| 13  | 104             | `seed` names its roots                                     |
+| 14  | 100             | inside adx: a command shows only characters that show      |
+| 15  | 92              | inside adx: `root.list()` passes nothing over in silence   |
+
+What oriko does when adx has a decision built: take the new adx, drop what "Falls away" names
+for the gap and the entries of `adx-workarounds.md` behind it, and compare with the golden calls.
+What only oriko changes, with no change of adx: a code for "no profile" as `NO_CV` is (8d), the
+split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global: false` on `init`
+(12d), and the example of `read` from the seed (13b).
+
 ## 1. A write follows a link at its target
 
 - Entries: W18, W25, W34, W38, W50 (workarounds), W16, W17 (losses).
