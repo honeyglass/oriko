@@ -106,10 +106,11 @@ and `block move`. A command takes only its own options; anything else is refused
 mistake of the call in one answer.
 
 > [!WARNING]
-> `oriko` alone, a group alone and `oriko schema` take `--output` and no other option, `oriko`
-> alone `--version` besides, and `--home` neither: `oriko --home ~/cv-data` and `oriko schema --home ~/cv-data` are refused, and so is
-> `--help` there. For another data folder, put the variable in front instead,
-> `ORIKO_HOME=~/cv-data oriko`; every step it names then carries `--home`.
+> `oriko` alone takes `--output`, `--version` and `--home`: `oriko --home ~/cv-data` answers the
+> first steps of that data folder, each with `--home`. A group alone and `oriko schema` take
+> `--output` and no other option: they answer the same in every data folder, so
+> `oriko block --home ~/cv-data` and `oriko schema --home ~/cv-data` are refused with
+> `UNKNOWN_OPTION`, which says to leave the option out, and so is `--help` there.
 
 A success names what can follow in `next`, when anything can, with what each step still needs. At
 a terminal, and with `--output text`, the steps print in a `Next:` block below the answer.

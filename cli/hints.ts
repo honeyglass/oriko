@@ -19,8 +19,8 @@ export const hints = [
   hint(noCv, () => init.step()),
   // The list names the CVs a profile may belong to.
   hint(unknownCv, () => cvs.step()),
-  // The ids of the CV the refused call worked on. A profile that is not stored yet, as in
-  // profile set with a new name, stays out: the source of --profile in show does not list it
-  // (adx decision 79).
+  // The ids of the CV the refused call worked on. adx checks the carried values together as one
+  // call of show and leaves out a profile that is not stored yet, as in profile set with a new
+  // name, or one of another CV (adx decision 101).
   hint(unknownBlock, () => show.step().carry('cv', 'profile').lists('block')),
 ];

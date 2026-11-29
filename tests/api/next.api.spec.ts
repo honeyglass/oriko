@@ -22,7 +22,7 @@ test('a success names its next steps, each a command with what it still needs', 
   const job = join(space.cwd, 'job.txt');
   const empty = join(space.cwd, 'empty');
   const solo = join(space.cwd, 'solo');
-  // oriko alone takes no --home; the data folder of the test comes through ORIKO_HOME.
+  // oriko alone finds the data folder by ORIKO_HOME, and by --home, which wins over the variable.
   const starts: [string, [string | null, string[]][]][] = [
     [
       space.home,
@@ -201,8 +201,10 @@ test('a success names its next steps, each a command with what it still needs', 
   writeFileSync(picture, photo());
   mkdirSync(empty);
   cpSync(join(space.home, 'cvs'), join(solo, 'cvs'), { recursive: true });
-  for (const [home, expected] of starts)
+  for (const [home, expected] of starts) {
     assert.deepEqual(shapes(await steps({ ...space, home }, [])), expected, home);
+    assert.deepEqual(shapes(await steps(space, ['--home', home])), expected, `--home ${home}`);
+  }
   for (const [argv, expected] of cases)
     assert.deepEqual(shapes(await steps(space, argv)), expected, argv.join(' '));
 });
