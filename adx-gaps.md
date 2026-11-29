@@ -1,13 +1,13 @@
 # What adx lacks, grouped by gap
 
-A review sheet for the log `adx-workarounds.md` (W1 to W67) after the last package. One section
+A review sheet for the log `adx-workarounds.md` (W1 to W68) after the last package. One section
 per gap. The capability and the API form name no tool; "Falls away" says what oriko drops once
 the gap is closed. "Probe" names a second tool that would need the same; a gap that only oriko
 needs stays oriko's own code and says so.
 
-Counts: 67 entries, 15 gaps. By kind: 42 losses, 19 workarounds, 6 kept own code. W61 to W66 were
-logged when oriko took decision 92 (gaps 1 and 15), W67 when it took decisions 98 and 101, after
-the gaps were decided.
+Counts: 68 entries, 15 gaps. By kind: 43 losses, 19 workarounds, 6 kept own code. W61 to W66 were
+logged when oriko took decision 92 (gaps 1 and 15), W67 when it took decisions 98 and 101, and W68
+when it took decision 100, after the gaps were decided.
 
 ## Where this stands
 
@@ -18,8 +18,10 @@ open. Decisions 98 and 101 are built in adx 0103ea0, and oriko runs on it: the t
 takes `--home`, `profileOfCvChoices` and the thrown `Refused` of `core/sources.ts` are gone, and the
 log closes W9, W13, W26, W36, W42 and W55. Of gap 8, W5, W40 and W51 stay as taken losses (8e) and
 W8 waits for oriko's own code for no profile (8d); of gap 12, W3, W4 and W58 wait for decision 97,
-W7 for oriko's move to global input (103), and W67 logs what 98 left open. The other gaps are not
-built yet. What adx gets stands in adx,
+W7 for oriko's move to global input (103). The follow-up of 98 and decision 100 are built in adx
+390fe26, and oriko runs on it with no code of its own dropped, since oriko quoted no command and
+reads no remote: the log closes W56 and W67; W68 logs U+2800, which stays as itself; W10 waits for
+105, which builds the program part of 100. The other gaps are not built yet. What adx gets stands in adx,
 `design/decisions.md`, decisions 92 to 106: that file is the one source for the API. adx
 `TODO.md` #25 builds them and names the measurements to make first. This file keeps what belongs
 to oriko: the gaps, the entries behind them and what oriko drops.
@@ -134,7 +136,10 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
   stand in for it.
 - API form: `program('name', { places: [...] })`, with `fakes.programs` in the test kit.
 - Probe: passes. A tool that calls `git` or `ffmpeg` needs the same.
-- Falls away: the lookup of LibreOffice in `pdf/convert.ts` and the `t.mock.method` in its test.
+- Falls away: the lookup of LibreOffice in `pdf/convert.ts` and the `t.mock.method` in its test,
+  and the message of `CONVERSION_FAILED` that `causeText` builds, since adx builds it (100). The
+  part of 100 for a server and for a named command is built (adx 390fe26); its part for a
+  program waits for 105.
 
 ## 8. Sources: what a list can answer, and what a step carries
 
@@ -182,7 +187,7 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 12. Roots: no place, no text, no option on the bare tool
 
-- Entries: W3, W4, W58 (losses), W7, W55 (workarounds).
+- Entries: W3, W4, W58, W67 (losses), W7, W55 (workarounds).
 - Capability: a root has a text and can show its place; an issue can stand at a root; the tool
   called alone, a group alone and the schema take the option of a root; one command can take a
   global field without its source.
@@ -191,8 +196,9 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 - Probe: passes. Any tool with a data folder wants "no item in FOLDER" and one switch that
   moves the folder for every call.
 - Falls away: the per-command `cv` and `profile` of `core/options.ts`, and the doc note on
-  `ORIKO_HOME` for `oriko` alone. A group alone and `schema` keep refusing `--home` (98), since they
-  answer the same in every folder.
+  `ORIKO_HOME` for `oriko` alone. A group alone, `schema` and `--version` keep refusing `--home`
+  (98), since they answer the same in every folder; a step to `oriko` alone keeps the moved folder,
+  which ends W67.
 
 ## 13. The test kit gives a probe no file outside the roots
 
@@ -206,14 +212,14 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 14. A named command shows an invisible character raw
 
-- Entries: W56 (loss).
+- Entries: W56, W68 (losses).
 - Capability: a command adx names writes a character that does not show as itself in an
   escaped form a shell reads back.
 - API form: no new API. The quoting writes `$'...'` with the bytes for such a value, the folder
   of a root included.
 - Probe: passes. Every tool whose answers name commands with values from the call.
-- Falls away: nothing in code; the loss ends. The bytes run as one argument today, so this is
-  what a reader sees, not what runs.
+- Falls away: nothing in code; W56 ends. The bytes run as one argument today, so this is
+  what a reader sees, not what runs. W68 stays: U+2800 shows blank and stands as itself (100).
 
 ## 15. A list passes over what is no regular file
 
