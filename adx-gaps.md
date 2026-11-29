@@ -1,13 +1,13 @@
 # What adx lacks, grouped by gap
 
-A review sheet for the log `adx-workarounds.md` (W1 to W68) after the last package. One section
+A review sheet for the log `adx-workarounds.md` (W1 to W69) after the last package. One section
 per gap. The capability and the API form name no tool; "Falls away" says what oriko drops once
 the gap is closed. "Probe" names a second tool that would need the same; a gap that only oriko
 needs stays oriko's own code and says so.
 
-Counts: 68 entries, 15 gaps. By kind: 43 losses, 19 workarounds, 6 kept own code. W61 to W66 were
+Counts: 69 entries, 15 gaps. By kind: 44 losses, 19 workarounds, 6 kept own code. W61 to W66 were
 logged when oriko took decision 92 (gaps 1 and 15), W67 when it took decisions 98 and 101, and W68
-when it took decision 100, after the gaps were decided.
+and W69 when it took decision 100, after the gaps were decided.
 
 ## Where this stands
 
@@ -20,9 +20,10 @@ log closes W9, W13, W26, W36, W42 and W55. Of gap 8, W5, W40 and W51 stay as tak
 W8 waits for oriko's own code for no profile (8d); of gap 12, W3, W4 and W58 wait for decision 97,
 W7 for oriko's move to global input (103). The follow-up of 98 and decision 100 are built in adx
 390fe26, and oriko runs on it with no code of its own dropped, since oriko quoted no command and
-reads no remote: the log closes W56 and W67; W68 logs U+2800, which stays as itself; W10 waits for
-105, which builds the program part of 100. The other gaps are not built yet. What adx gets stands in adx,
-`design/decisions.md`, decisions 92 to 106: that file is the one source for the API. adx
+declares no remote: the log closes W56 and W67; W68 logs U+2800, which stays as itself, and W69 a
+combining mark and a number other than a decimal digit, which now go as bytes; W10 waits for 105,
+which builds the program part of 100. The other gaps are not built yet. What adx gets stands in
+adx, `design/decisions.md`, decisions 92 to 106: that file is the one source for the API. adx
 `TODO.md` #25 builds them and names the measurements to make first. This file keeps what belongs
 to oriko: the gaps, the entries behind them and what oriko drops.
 
@@ -212,7 +213,7 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 14. A named command shows an invisible character raw
 
-- Entries: W56, W68 (losses).
+- Entries: W56, W68, W69 (losses).
 - Capability: a command adx names writes a character that does not show as itself in an
   escaped form a shell reads back.
 - API form: no new API. The quoting writes `$'...'` with the bytes for such a value, the folder
@@ -220,6 +221,8 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 - Probe: passes. Every tool whose answers name commands with values from the call.
 - Falls away: nothing in code; W56 ends. The bytes run as one argument today, so this is
   what a reader sees, not what runs. W68 stays: U+2800 shows blank and stands as itself (100).
+  W69 stays until the person decides: a combining mark and a number other than a decimal digit
+  show, and go as bytes (100).
 
 ## 15. A list passes over what is no regular file
 

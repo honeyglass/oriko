@@ -1164,6 +1164,27 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W56
+- W69 cli/oriko.ts:29
+  gap: a command adx names writes a character as itself only when it is a letter, a decimal
+  digit, a mark of punctuation, a symbol or the plain space (adx decision 100), so a combining
+  mark (`\p{M}`) and a number other than a decimal digit (`\p{Nl}`, `\p{No}`) go as bytes, though
+  a terminal shows them
+  call: `oriko photo set --file=Ju<U+0308>rgen.png --profile nobody`, the name decomposed as
+  macOS tools often write it, and `oriko photo set --file=हिन्दी½.png --profile nobody`
+  today: the old shell wrote both raw inside the quotes, since `UNSAFE_CHAR` of honeyglass/utils
+  counts `\p{M}` and every `\p{N}` as showing; on adx 0103ea0 the command is `oriko photo set
+  --file 'Jürgen.png' --home …/h --profile` and `oriko photo set --file 'हिन्दी½.png' --home …/h
+  --profile`
+  now: `NOT_IN_LIST` at `profile` with the command `oriko photo set --file $'Ju\314\210rgen.png'
+  --home …/h --profile`, and `oriko photo set --file
+  $'ह\340\244\277न\340\245\215द\340\245\200\302\275.png' --home …/h --profile`: every vowel sign and
+  virama of Devanagari and the `½` stand as octal bytes (measured). bash reads each back as the one
+  argument, so the loss is what a reader sees, not what runs
+  proposal: none yet; whether adx counts a combining mark and every number as showing goes to the
+  person
+  kind: loss
+  golden: no difference
+  same gap as: W56
 
 ## Passing outside the golden
 
