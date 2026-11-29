@@ -125,8 +125,10 @@ each move, with their sources.
   golden: no difference
   open: decision 101 makes a source that refuses a promise (gap 8c), and gap 8d, a code of oriko
   for a data folder without a profile as `NO_CV` is for one without a CV, follows from it in oriko
-  alone; it needs a new code and is not built: `oriko plan --profile globex` is `NOT_IN_LIST` at
-  `profile` with the command `oriko plan --home … --profile` on adx 0103ea0 (measured)
+  alone; it needs a new code and is not built: `oriko plan --profile globex --home …/noprof`, a
+  data folder with the CV jane and no profile, is `NOT_IN_LIST` at `profile` with the command
+  `oriko plan --home …/noprof --profile`, which answers `{"option":"profile","values":[]}` and no
+  step, on adx 0103ea0 (measured)
 - W9 core/issues.ts:126
   gap: adx fills the command of an issue below a field from the source of that field (decision
   69, "adx fills `command` from the source of the first part")
@@ -1092,16 +1094,29 @@ each move, with their sources.
   golden: no difference
   same gap as: W17
 - W67 cli/oriko.ts:55
-  gap: the tool called alone takes the option of a root (adx decision 98), but `--version` and
-  `--help` are read as one token on their own: beside any other option they need a command (adx
-  `src/tool/version.ts:20`, worker report of adx decision 98, N4)
-  call: `oriko --home …/h --version` and `oriko --home …/h --help`
-  today: before adx 0103ea0 the same refusal, behind `OPTION_BEFORE_COMMAND` at `home`
-  now: `OPTION_BEFORE_COMMAND` at `version`, kind fix, "--version needs a command, and oriko names
-  none", and the same at `help`, each with the command `oriko`, which drops `--home` and reads the
-  default data folder; `oriko --version` alone is exit 0 with `"0.1.0"` (measured)
-  proposal: the tool called alone takes `--version` and `--help` beside the option of a root, and
-  a refusal there names a command that keeps the root the call named
+  gap: the tool called alone takes the option of a root (adx decision 98), so its answer depends
+  on the folder, but a step a refusal names for the tool alone carries no moved folder (decision
+  13 carries it into every other named command); and `--version` and `--help` are read as one
+  token on their own: beside any other option they need a command (adx `src/tool/version.ts:20`,
+  worker report of adx decision 98, N4)
+  call: `oriko --home …/h --version`, `oriko --home …/h --help`, `oriko paint --home …/h` and
+  `oriko --home …/h --color`
+  today: on adx 20bf3d9 `oriko --home …/h --version` and `oriko --home …/h --color` are
+  `OPTION_BEFORE_COMMAND` at `home`, "--home stands before the command", and `UNKNOWN_COMMAND` with
+  the folder read as a command, "oriko has no command …/h", command `oriko`; no issue stands at
+  `version` or `color`. `oriko paint --home …/h` is `UNKNOWN_COMMAND` with the command `oriko`.
+  Before 98 the command `oriko` without the folder was the only one that could run (measured on
+  bc5d88f)
+  now: `oriko --home …/h --version` is `OPTION_BEFORE_COMMAND` at `version`, kind fix, "--version
+  needs a command, and oriko names none", and the same at `help` and at `color` ("--color needs a
+  command, and oriko names none"); `oriko paint --home …/h` is `UNKNOWN_COMMAND`, kind fix, no
+  path, "oriko has no command paint". Each names the command `oriko`, which drops `--home`: run as
+  named, it reads the default data folder and names its steps there. `oriko --version` alone is
+  exit 0 with `"0.1.0"` (measured)
+  proposal: a step a refusal names for the tool called alone carries the folder the call moved, as
+  every other named command does; the fix is in adx, as a follow-up of decision 98, and oriko takes
+  it in a later package. `--version` and `--help` beside the option of a root stay for adx
+  `TODO.md`
   kind: loss
   golden: no difference
   same gap as: W55
