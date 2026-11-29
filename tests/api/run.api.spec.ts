@@ -63,14 +63,16 @@ test('cvs lists every CV with its language and whether it fits', async () => {
     join(cvs, 'twice.json'),
     JSON.stringify({ ...master, blocks: [...master.blocks, master.blocks[0]] }),
   );
-  // adx lists regular files only, so a folder and a link are left out.
+  // adx lists every entry and follows no link, so a folder and a link are listed and unread.
   mkdirSync(join(cvs, 'folder.json'));
   symlinkSync('jane.json', join(cvs, 'link.json'));
   const { answer } = await call(space, ['cvs']);
   assert.deepEqual(answer.result, {
     items: [
       { name: 'badjson', fits: false, issues: ['STORED_INVALID'] },
+      { name: 'folder', fits: false, issues: ['NOT_A_FILE'] },
       { name: 'jane', language: 'en', person: 'Jane Doe', fits: true, pages: 2 },
+      { name: 'link', fits: false, issues: ['NOT_A_FILE'] },
       {
         name: 'odd',
         fits: false,
@@ -80,7 +82,7 @@ test('cvs lists every CV with its language and whether it fits', async () => {
       { name: 'short', fits: false, issues: ['PAGE_OVERFLOW', 'PAGE_OVERFLOW'] },
       { name: 'twice', fits: false, issues: ['DUPLICATE_ID'] },
     ],
-    total: 6,
+    total: 8,
   });
 });
 
@@ -91,7 +93,7 @@ test('profiles lists every profile with its CV and whether it can be built', asy
   writeFileSync(join(space.home, 'profiles', 'badjson.json'), '{');
   writeFileSync(join(space.home, 'profiles', 'odd.json'), JSON.stringify({ colour: 'red' }));
   writeFileSync(join(space.home, 'profiles', 'sealed.json'), '{}', { mode: 0o000 });
-  // adx lists regular files only, so a folder and a link are left out.
+  // adx lists every entry and follows no link, so a folder and a link are listed and unread.
   mkdirSync(join(space.home, 'profiles', 'folder.json'));
   symlinkSync('acme.json', join(space.home, 'profiles', 'link.json'));
   const { answer } = await call(space, ['profiles']);
@@ -100,10 +102,12 @@ test('profiles lists every profile with its CV and whether it can be built', asy
       { name: 'acme', cv: 'jane', fits: true, pages: 2 },
       { name: 'badjson', cv: 'jane', fits: false, issues: ['STORED_INVALID'] },
       { name: 'broken', cv: 'jane', fits: false, issues: ['UNKNOWN_BLOCK'] },
+      { name: 'folder', cv: 'jane', fits: false, issues: ['NOT_A_FILE'] },
+      { name: 'link', cv: 'jane', fits: false, issues: ['NOT_A_FILE'] },
       { name: 'odd', cv: 'jane', fits: false, issues: ['SCHEMA'] },
       { name: 'sealed', cv: 'jane', fits: false, issues: ['SYSTEM_REFUSED'] },
     ],
-    total: 5,
+    total: 7,
   });
   // With a second CV, a profile without its field cv belongs to none of them.
   await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
@@ -283,7 +287,7 @@ test('plan refuses what the check and the page plan find, below the file that ho
 // The profiles of the case above name no CV, and the data folder holds several.
 const cvOf = (options: string[]) => (options.includes('--profile') ? ['--cv', 'jane'] : []);
 
-// adx finds a name only among the regular files of the data folder, and reads each with a limit.
+// adx lists every entry of the data folder, follows no link, and reads each file with a limit.
 test('plan takes only the stored CVs and profiles, and refuses one it cannot read', async () => {
   const space = workspace();
   const outside = join(space.cwd, 'outside.json');
@@ -296,9 +300,9 @@ test('plan takes only the stored CVs and profiles, and refuses one it cannot rea
   const cases: [string[], string, string][] = [
     [['--profile', '../cv'], 'NOT_IN_LIST', 'fix'],
     [['--cv', '../cvs/jane'], 'NOT_IN_LIST', 'fix'],
-    [['--cv', 'linked'], 'NOT_IN_LIST', 'fix'],
-    [['--profile', 'linked'], 'NOT_IN_LIST', 'fix'],
-    [['--cv', 'folder'], 'NOT_IN_LIST', 'fix'],
+    [['--cv', 'linked'], 'NOT_A_FILE', 'fix'],
+    [['--profile', 'linked', '--cv', 'jane'], 'NOT_A_FILE', 'fix'],
+    [['--cv', 'folder'], 'NOT_A_FILE', 'fix'],
     [['--cv', 'torn'], 'STORED_INVALID', 'ask'],
     [['--profile', 'big', '--cv', 'jane'], 'STORED_INVALID', 'ask'],
   ];
@@ -347,24 +351,17 @@ test('build writes the .docx, and with --dry-run it writes nothing', async () =>
   assert.equal(existsSync(join(space.cwd, 'sub', 'x.docx')), true);
 });
 
-// adx would write through a link at --out to a file inside the working directory, so build
-// refuses it and leaves the link and its file as they were; a link adx replaces is written.
-test('build refuses a link at --out to a file of the working directory', async () => {
+// adx follows no link at the target of a write, and build replaces its file without --replace,
+// so a link at --out is replaced by the file and the file behind the link stays as it was.
+test('build replaces a link at --out, and the file behind it stays', async () => {
   const space = workspace();
   writeFileSync(join(space.cwd, 'real.docx'), 'original', { mode: 0o600 });
   symlinkSync('real.docx', join(space.cwd, 'link.docx'));
-  const built = await call(space, ['build', '--style', 'terminal', '--out', 'link.docx']);
-  assert.deepEqual(
-    [built.exit, built.answer.issues?.map(issue => [issue.code, issue.path])],
-    [1, [['TARGET_NOT_A_FILE', 'out']]],
-  );
-  assert.equal(lstatSync(join(space.cwd, 'link.docx')).isSymbolicLink(), true);
-  assert.equal(readFileSync(join(space.cwd, 'real.docx'), 'utf8'), 'original');
   const outside = join(mkdtempSync(join(tmpdir(), 'oriko-out-')), 'outside.docx');
   writeFileSync(outside, 'outside');
   symlinkSync(outside, join(space.cwd, 'out.docx'));
   symlinkSync('nowhere.docx', join(space.cwd, 'dangling.docx'));
-  for (const name of ['out.docx', 'dangling.docx']) {
+  for (const name of ['link.docx', 'out.docx', 'dangling.docx']) {
     const replaced = await call(space, ['build', '--style', 'terminal', '--out', name]);
     assert.deepEqual(
       [replaced.exit, lstatSync(join(space.cwd, name)).isSymbolicLink()],
@@ -373,8 +370,13 @@ test('build refuses a link at --out to a file of the working directory', async (
     );
   }
   assert.deepEqual(
-    [readFileSync(outside, 'utf8'), existsSync(join(space.cwd, 'nowhere.docx'))],
-    ['outside', false],
+    [
+      readFileSync(join(space.cwd, 'real.docx'), 'utf8'),
+      statSync(join(space.cwd, 'real.docx')).mode & 0o777,
+      readFileSync(outside, 'utf8'),
+      existsSync(join(space.cwd, 'nowhere.docx')),
+    ],
+    ['original', 0o600, 'outside', false],
   );
 });
 
@@ -474,9 +476,9 @@ test('photo set stores the picture as a square PNG for a CV, or for one profile'
   assert.equal(PNG.sync.read(readFileSync(join(space.home, 'profiles', 'acme.png'))).width, 10);
 });
 
-// adx would write through a link at the photo to a file inside the data folder, so photo set
-// refuses it; a link that leads out of it is replaced with --replace, and its target stays.
-test('photo set refuses a link inside the data folder and replaces one out of it', async () => {
+// adx follows no link at the target of a write: a link at the photo is ALREADY_EXISTS, and
+// --replace replaces the link itself, so no file behind it changes.
+test('photo set replaces a link at the photo only with --replace, and no file behind it', async () => {
   const space = workspace();
   const source = tall(space.cwd);
   mkdirSync(join(space.home, 'store'));
@@ -484,17 +486,17 @@ test('photo set refuses a link inside the data folder and replaces one out of it
   const stored = readFileSync(join(space.home, 'store', 'jane.png'));
   rmSync(join(space.home, 'cvs', 'jane.png'));
   symlinkSync(join(space.home, 'store', 'jane.png'), join(space.home, 'cvs', 'jane.png'));
-  const linked = await call(space, ['photo', 'set', '--file', source, '--replace']);
-  assert.deepEqual(
-    [linked.exit, linked.answer.issues?.map(issue => [issue.code, issue.path])],
-    [1, [['TARGET_NOT_A_FILE', 'cv']]],
-  );
+  const linked = await call(space, ['photo', 'set', '--file', source]);
+  assert.deepEqual([linked.exit, linked.codes], [1, ['ALREADY_EXISTS']]);
+  assert.equal(lstatSync(join(space.home, 'cvs', 'jane.png')).isSymbolicLink(), true);
+  const inside = await call(space, ['photo', 'set', '--file', source, '--replace']);
   assert.deepEqual(
     [
+      inside.exit,
       lstatSync(join(space.home, 'cvs', 'jane.png')).isSymbolicLink(),
       readFileSync(join(space.home, 'store', 'jane.png')),
     ],
-    [true, stored],
+    [0, false, stored],
   );
   const victim = join(space.cwd, 'victim.png');
   writeFileSync(victim, 'untouched');
@@ -510,12 +512,15 @@ test('photo set refuses a link inside the data folder and replaces one out of it
     ],
     [false, 'untouched'],
   );
-  // A link to a stored file that is no photo would lead the write into that file.
+  // A link to a stored file that is no photo is replaced too, and that file stays as it was.
   rmSync(join(space.home, 'cvs', 'jane.png'));
   symlinkSync('../profiles/acme.json', join(space.home, 'cvs', 'jane.png'));
   const acme = readFileSync(join(space.home, 'profiles', 'acme.json'), 'utf8');
   const into = await call(space, ['photo', 'set', '--file', source, '--cv', 'jane', '--replace']);
-  assert.deepEqual([into.exit, into.codes], [1, ['TARGET_NOT_A_FILE']]);
+  assert.deepEqual(
+    [into.exit, lstatSync(join(space.home, 'cvs', 'jane.png')).isSymbolicLink()],
+    [0, false],
+  );
   assert.equal(readFileSync(join(space.home, 'profiles', 'acme.json'), 'utf8'), acme);
   // A link that leads nowhere is replaced by the photo.
   rmSync(join(space.home, 'cvs', 'jane.png'));
@@ -1725,13 +1730,14 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
   const cases: [string[], string, string | undefined][] = [
     [['show', '--home', join(space.cwd, 'notes.txt')], 'ROOT_NOT_FOUND', undefined],
     [['show', '--home', join(space.cwd, 'notes.txt', 'x')], 'ROOT_NOT_FOUND', undefined],
-    // adx lists regular files only, so a file cvs, a folder or a pipe at a CV holds no CV.
-    [['cvs', '--home', join(space.cwd, 'flat')], 'NO_CV', undefined],
-    [['show', '--home', join(space.cwd, 'nested')], 'NO_CV', undefined],
+    // adx lists every entry and follows no link: a file cvs is no folder, and a folder or a pipe
+    // at a CV is listed and no file.
+    [['cvs', '--home', join(space.cwd, 'flat')], 'NOT_A_FOLDER', undefined],
+    [['show', '--home', join(space.cwd, 'nested')], 'NOT_A_FILE', undefined],
     [['photo', 'set', '--file', space.cwd], 'PICTURE_NOT_A_FILE', 'file'],
     [['photo', 'set', '--file', join(space.cwd, 'huge.png')], 'PICTURE_TOO_LARGE', 'file'],
     [['photo', 'set', '--file', join(space.cwd, 'pipe.png')], 'PICTURE_NOT_A_FILE', 'file'],
-    [['show', '--home', join(space.cwd, 'piped')], 'NO_CV', undefined],
+    [['show', '--home', join(space.cwd, 'piped')], 'NOT_A_FILE', undefined],
     [['build', '--profile', 'piped', '--out', 'p.docx', '--dry-run'], 'NOT_A_FILE', undefined],
     [['photo', 'set', '--file', join(space.cwd, 'locked.png')], 'PATH_REFUSED', 'file'],
     [['photo', 'set', '--file', join(space.cwd, 'notes.txt', 'x.png')], 'PATH_REFUSED', 'file'],
@@ -1747,7 +1753,6 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
     [['build', '--out', 'notes.txt/x.docx', '--dry-run'], 'NOT_A_FOLDER', 'out'],
     [['build', '--out', 'd.docx', '--dry-run'], 'NOT_A_FILE', 'out'],
     [['build', '--out', 'sealed/x.docx'], 'SYSTEM_REFUSED', undefined],
-    [['build', '--out', 'loop.docx', '--dry-run'], 'SYSTEM_REFUSED', undefined],
     [
       ['init', '--cv', 'erika', '--json', NEW_CV, '--home', join(space.cwd, 'sealed-home')],
       'SYSTEM_REFUSED',
@@ -1760,8 +1765,8 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
     assert.deepEqual([exit, issue?.code, issue?.path], [1, code, path], argv.join(' '));
   }
   assert.deepEqual(readdirSync(join(space.cwd, 'sealed')), []);
-  // oriko alone finds the data folder through ORIKO_HOME: a file is no folder; a file cvs holds no
-  // CV, and init cannot write there; a cvs nobody may read is the person's to solve.
+  // oriko alone finds the data folder through ORIKO_HOME: a file is no folder; a file cvs is no
+  // folder of CVs, and init cannot write there; a cvs nobody may read is the person's to solve.
   mkdirSync(join(space.cwd, 'locked', 'cvs'), { recursive: true });
   chmodSync(join(space.cwd, 'locked', 'cvs'), 0o000);
   const started = async (home: string) => {
@@ -1777,23 +1782,24 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
     ],
     [
       [1, 'ask', ['ROOT_NOT_FOUND'], undefined],
-      [0, undefined, undefined, [['resume'], ['cv', 'language', 'firstName', 'lastName', 'role']]],
+      [1, 'fix', ['NOT_A_FOLDER'], undefined],
       [1, 'ask', ['SYSTEM_REFUSED'], undefined],
     ],
   );
   const flatInit = ['init', '--cv', 'erika', '--json', NEW_CV, '--home', join(space.cwd, 'flat')];
   assert.deepEqual((await call(space, flatInit)).codes, ['NOT_A_FOLDER']);
-  // A link to a folder at --out is replaced by the write, never followed.
-  assert.equal((await call(space, ['build', '--out', 'dirlink.docx', '--dry-run'])).exit, 0);
-  // A link to a folder inside the working directory leads the write there; the answer names
-  // the path as the call gave it.
+  // A link at --out, to a folder or to itself, is replaced by the write, never followed.
+  for (const name of ['dirlink.docx', 'loop.docx'])
+    assert.equal((await call(space, ['build', '--out', name, '--dry-run'])).exit, 0, name);
+  // A link to a folder on the way of --out is no folder, so the write never goes through it.
   mkdirSync(join(space.cwd, 'reports'));
   symlinkSync(join(space.cwd, 'reports'), join(space.cwd, 'latest'));
-  const built = (await call(space, ['build', '--out', 'latest/cv.docx'])).answer;
+  const built = await call(space, ['build', '--out', 'latest/cv.docx']);
   assert.deepEqual(
-    [Built.parse(built.result).file, existsSync(join(space.cwd, 'reports', 'cv.docx'))],
-    ['latest/cv.docx', true],
+    [built.exit, built.answer.issues?.map(issue => [issue.code, issue.path])],
+    [1, [['NOT_A_FOLDER', 'out']]],
   );
+  assert.deepEqual(readdirSync(join(space.cwd, 'reports')), []);
   // adx answers a folder the caller may not write to as the person's to solve, at no field.
   chmodSync(join(space.home, 'cvs'), 0o555);
   const edit = await call(space, ['block', 'remove', '--json', JSON.stringify({ id: 'awards' })]);
@@ -1837,7 +1843,7 @@ test('names the unknown option in the path of the refusal', async () => {
   assert.equal(issue?.path, 'color');
 });
 
-// The shape of the path is refused where the data enters; a link out of the folder where it opens.
+// The shape of the path is refused where the data enters; a link, wherever it leads, where it opens.
 test('refuses a photo path that leaves the data folder', async () => {
   const space = workspace();
   const path = join(space.home, 'cvs', 'jane.json');
@@ -1849,7 +1855,7 @@ test('refuses a photo path that leaves the data folder', async () => {
   symlinkSync(join(space.cwd, 'outside.png'), join(space.home, 'cvs', 'linked.png'));
   writeFileSync(path, master.replace('"cvs/jane.png"', '"cvs/linked.png"'));
   const linked = await call(space, ['build', '--out', 'out.docx']);
-  assert.deepEqual([linked.exit, linked.codes], [1, ['PATH_OUTSIDE']]);
+  assert.deepEqual([linked.exit, linked.codes], [1, ['NOT_A_FILE']]);
 });
 
 // A link in the data folder never redirects a write: the write replaces the link, not its target.
@@ -1857,21 +1863,25 @@ test('writes never follow a link out of the data folder', async () => {
   const space = workspace();
   const victim = join(space.cwd, 'victim.txt');
   writeFileSync(victim, 'untouched');
-  // adx refuses a link out of its root at the placeholder, and init never replaces a file it
-  // finds at the CV, a link there included.
+  // init keeps whatever stands at the placeholder, a link out of the root too, and writes nothing
+  // through it; a link at the CV is a CV that exists, which init never replaces.
   symlinkSync(victim, join(space.home, 'placeholder.png'));
   const outside = await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
-  assert.deepEqual([outside.exit, outside.codes], [1, ['PATH_OUTSIDE']]);
+  assert.deepEqual(
+    [outside.exit, lstatSync(join(space.home, 'placeholder.png')).isSymbolicLink()],
+    [0, true],
+  );
   rmSync(join(space.home, 'placeholder.png'));
+  rmSync(join(space.home, 'cvs', 'erika.json'));
   symlinkSync(victim, join(space.home, 'cvs', 'eva.json'));
   const linked = await call(space, ['init', '--cv', 'eva', '--json', NEW_CV]);
-  assert.deepEqual([linked.exit, linked.codes], [1, ['ALREADY_EXISTS']]);
+  assert.deepEqual([linked.exit, linked.codes], [1, ['CV_EXISTS']]);
   assert.equal(readFileSync(victim, 'utf8'), 'untouched');
   assert.equal(existsSync(join(space.home, 'placeholder.png')), false);
   rmSync(join(space.home, 'cvs', 'eva.json'));
   // An edit runs on adx, which stages under a name of its own beside the CV and leaves no
-  // file behind; a CV that is a link out of the data folder is no CV adx lists, so the edit
-  // never reaches the link's target.
+  // file behind; a CV that is a link out of the data folder is listed and never read, so the
+  // edit never reaches the link's target.
   const cvs = join(space.home, 'cvs');
   const input = JSON.stringify({ id: 'awards' });
   assert.equal((await call(space, ['block', 'remove', '--cv', 'jane', '--json', input])).exit, 0);
@@ -1888,25 +1898,25 @@ test('writes never follow a link out of the data folder', async () => {
     '--json',
     '{"id":"campus"}',
   ]);
-  assert.deepEqual([edited.codes, readFileSync(moved, 'utf8')], [['NOT_IN_LIST'], before]);
+  assert.deepEqual([edited.codes, readFileSync(moved, 'utf8')], [['NOT_A_FILE'], before]);
 });
 
 // A command that writes several files writes all of them or none: here the CV file cannot be
 // written, so the placeholder is not left behind either.
 test('a refused write leaves none of the files of the command', async () => {
   const space = workspace();
-  mkdirSync(join(space.home, 'cvs', 'erika.json'));
+  chmodSync(join(space.home, 'cvs'), 0o555);
   const { exit, codes } = await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
   assert.deepEqual(
     [exit, codes, existsSync(join(space.home, 'placeholder.png'))],
-    [1, ['NOT_A_FILE'], false],
+    [1, ['SYSTEM_REFUSED'], false],
   );
 });
 
-// adx writes through a link at its target to a file inside the data folder, so init refuses such
-// a link at the CV; adx refuses every other link and a folder itself. The placeholder is written
-// only when nothing stands there, so a link at it is never written through.
-test('init refuses a link or a folder at the CV, and writes no placeholder through a link', async () => {
+// adx lists every entry of cvs/, so a link or a folder at a CV is a CV that exists, and init never
+// replaces one. The placeholder is written only when nothing stands there, so whatever stands
+// there is kept, and nothing is written through a link.
+test('init refuses a link or a folder at the CV, and keeps what stands at the placeholder', async () => {
   const space = workspace();
   const cvs = join(space.home, 'cvs');
   symlinkSync('jane.json', join(cvs, 'linked.json'));
@@ -1914,50 +1924,45 @@ test('init refuses a link or a folder at the CV, and writes no placeholder throu
   writeFileSync(join(space.cwd, 'outside.json'), '{}');
   symlinkSync(join(space.cwd, 'outside.json'), join(cvs, 'out.json'));
   mkdirSync(join(cvs, 'folder.json'));
-  const cases: [string, string, string | undefined][] = [
-    ['linked', 'TARGET_NOT_A_FILE', 'cv'],
-    ['nowhere', 'ALREADY_EXISTS', undefined],
-    ['out', 'ALREADY_EXISTS', undefined],
-    ['folder', 'NOT_A_FILE', undefined],
-  ];
-  for (const [cv, code, path] of cases) {
+  const jane = readFileSync(join(cvs, 'jane.json'));
+  for (const cv of ['linked', 'nowhere', 'out', 'folder']) {
     for (const dryRun of [[], ['--dry-run']]) {
       const { exit, answer } = await call(space, ['init', '--cv', cv, '--json', NEW_CV, ...dryRun]);
       const [issue] = answer.issues ?? [];
-      assert.deepEqual([exit, issue?.code, issue?.path], [1, code, path], `${cv} ${dryRun}`);
+      assert.deepEqual([exit, issue?.code, issue?.path], [1, 'CV_EXISTS', 'cv'], `${cv} ${dryRun}`);
     }
   }
-  assert.equal(readFileSync(join(space.cwd, 'outside.json'), 'utf8'), '{}');
-  assert.equal(lstatSync(join(cvs, 'linked.json')).isSymbolicLink(), true);
-  // A link to a file with the bytes of the new CV would let adx write nothing and answer ok.
-  assert.equal((await call(space, ['init', '--cv', 'erika', '--json', NEW_CV])).exit, 0);
-  symlinkSync('erika.json', join(cvs, 'same.json'));
-  assert.deepEqual((await call(space, ['init', '--cv', 'same', '--json', NEW_CV])).codes, [
-    'TARGET_NOT_A_FILE',
-  ]);
-  // A placeholder that stands as a link to a file inside the data folder is kept and named.
-  const linkedHome = mkdtempSync(join(tmpdir(), 'oriko-home-'));
-  mkdirSync(join(linkedHome, 'cvs'));
-  writeFileSync(join(linkedHome, 'mine.png'), photo());
-  symlinkSync('mine.png', join(linkedHome, 'placeholder.png'));
-  const kept = await call(space, ['init', '--cv', 'eva', '--json', NEW_CV, '--home', linkedHome]);
-  assert.deepEqual(kept.answer.result, {
-    cv: { file: 'cvs/eva.json', bytes: 243, replaces: false },
-    photo: 'placeholder.png',
-  });
-  assert.deepEqual(readFileSync(join(linkedHome, 'mine.png')), photo());
-  // A link that leads nowhere and a folder at the placeholder adx refuses, before any write.
+  assert.deepEqual(
+    [
+      readFileSync(join(space.cwd, 'outside.json'), 'utf8'),
+      readFileSync(join(cvs, 'jane.json')),
+      lstatSync(join(cvs, 'linked.json')).isSymbolicLink(),
+    ],
+    ['{}', jane, true],
+  );
+  // A placeholder that stands as a link inside or nowhere, or as a folder, is kept and named.
+  const linked = mkdtempSync(join(tmpdir(), 'oriko-home-'));
+  writeFileSync(join(linked, 'mine.png'), photo());
+  symlinkSync('mine.png', join(linked, 'placeholder.png'));
   const nowhere = mkdtempSync(join(tmpdir(), 'oriko-home-'));
   symlinkSync('missing.png', join(nowhere, 'placeholder.png'));
   const folder = mkdtempSync(join(tmpdir(), 'oriko-home-'));
   mkdirSync(join(folder, 'placeholder.png'));
-  for (const [at, code] of [
-    [nowhere, 'ALREADY_EXISTS'],
-    [folder, 'NOT_A_FILE'],
-  ]) {
-    const { codes } = await call(space, ['init', '--cv', 'eva', '--json', NEW_CV, '--home', at]);
-    assert.deepEqual([codes, existsSync(join(at, 'cvs'))], [[code], false], at);
+  for (const at of [linked, nowhere, folder]) {
+    const kept = await call(space, ['init', '--cv', 'eva', '--json', NEW_CV, '--home', at]);
+    assert.deepEqual(
+      [kept.answer.result, lstatSync(join(at, 'placeholder.png')).isFile()],
+      [
+        { cv: { file: 'cvs/eva.json', bytes: 243, replaces: false }, photo: 'placeholder.png' },
+        false,
+      ],
+      at,
+    );
   }
+  assert.deepEqual(
+    [readFileSync(join(linked, 'mine.png')), existsSync(join(nowhere, 'missing.png'))],
+    [photo(), false],
+  );
 });
 
 const PAGE = '<!doctype html><html><body><h1>Senior Go Engineer</h1><p>Berlin</p></body></html>';
@@ -2246,9 +2251,9 @@ test('read keeps a stored posting unless --replace is given', async t => {
   assert.match(stored(space, 'profiles', 'acme.posting.md') ?? '', /Staff Go Engineer/);
 });
 
-// adx writes through a link at its target to a file inside the data folder, so read refuses such
-// a link at the posting and at the notes; adx refuses or replaces every other link and a folder.
-test('read refuses a link to a stored file at the posting or the notes, and writes neither', async t => {
+// adx follows no link at a target: a link at the posting is ALREADY_EXISTS and --replace replaces
+// the link itself; notes at a link are no file to append to. No stored file behind a link changes.
+test('read replaces a link at the posting only with --replace, and appends no notes to a link', async t => {
   const space = reading(t);
   const a = join(space.cwd, 'a.md');
   writeFileSync(a, 'Led the move to Go');
@@ -2267,38 +2272,40 @@ test('read refuses a link to a stored file at the posting or the notes, and writ
     profile,
     ...flags,
   ];
-  const cases: [string[], string, string | undefined][] = [
-    [posting('linked'), 'TARGET_NOT_A_FILE', 'profile'],
-    [posting('linked', '--replace'), 'TARGET_NOT_A_FILE', 'profile'],
-    [posting('nowhere'), 'ALREADY_EXISTS', undefined],
-    [posting('out'), 'ALREADY_EXISTS', undefined],
-    [posting('folder', '--replace'), 'NOT_A_FILE', undefined],
+  const acme = readFileSync(join(profiles, 'acme.json'));
+  const cases: [string[], string][] = [
+    [posting('linked'), 'ALREADY_EXISTS'],
+    [posting('nowhere'), 'ALREADY_EXISTS'],
+    [posting('out'), 'ALREADY_EXISTS'],
+    [posting('folder', '--replace'), 'NOT_A_FILE'],
     // The notes are refused too, so the posting of the same call is not written either.
-    [[...posting('globex'), '--notes', a], 'TARGET_NOT_A_FILE', 'cv'],
+    [[...posting('globex'), '--notes', a], 'NOT_A_FILE'],
   ];
   symlinkSync('jane.json', join(space.home, 'cvs', 'jane.notes.md'));
-  for (const [argv, code, path] of cases) {
+  for (const [argv, code] of cases) {
     const { exit, answer } = await call(space, argv);
     const [issue] = answer.issues ?? [];
-    assert.deepEqual([exit, issue?.code, issue?.path], [1, code, path], argv.join(' '));
+    assert.deepEqual([exit, issue?.code, issue?.path], [1, code, undefined], argv.join(' '));
   }
   assert.equal(existsSync(join(profiles, 'globex.posting.md')), false);
-  // A link that leads nowhere or out of the data folder is replaced with --replace, never followed.
-  for (const profile of ['nowhere', 'out'])
+  // A link inside, nowhere or out of the data folder is replaced with --replace, never followed.
+  for (const profile of ['linked', 'nowhere', 'out'])
     assert.equal((await call(space, posting(profile, '--replace'))).exit, 0, profile);
   assert.deepEqual(
     [
+      lstatSync(join(profiles, 'linked.posting.md')).isFile(),
       lstatSync(join(profiles, 'out.posting.md')).isFile(),
+      readFileSync(join(profiles, 'acme.json')),
       readFileSync(outside, 'utf8'),
       existsSync(join(profiles, 'missing.md')),
       lstatSync(join(space.home, 'cvs', 'jane.notes.md')).isSymbolicLink(),
     ],
-    [true, 'untouched', false, true],
+    [true, true, acme, 'untouched', false, true],
   );
-  // Notes behind a link out of the data folder are adx's PATH_OUTSIDE, before any write.
+  // Notes behind a link out of the data folder are no file either, before any write.
   rmSync(join(space.home, 'cvs', 'jane.notes.md'));
   symlinkSync(outside, join(space.home, 'cvs', 'jane.notes.md'));
-  assert.deepEqual((await call(space, ['read', '--notes', a])).codes, ['PATH_OUTSIDE']);
+  assert.deepEqual((await call(space, ['read', '--notes', a])).codes, ['NOT_A_FILE']);
   assert.equal(readFileSync(outside, 'utf8'), 'untouched');
 });
 
@@ -2413,23 +2420,19 @@ test('profile set stores a checked profile and names what it adds, changes and r
 
 const Changed = z.looseObject({ changes: z.unknown() });
 
-// adx would write through a link at the profile to a file inside the data folder, such as a CV,
-// so profile set refuses it; a link that leads nowhere or out of the folder is replaced.
-test('profile set refuses a link to a stored file, and replaces a link adx replaces', async () => {
+// adx follows no link at the target of a write: a link at the profile, even to a stored CV, is
+// ALREADY_EXISTS, and --replace replaces the link itself, so no stored file behind it changes.
+test('profile set replaces a link at the profile only with --replace, and no file behind it', async () => {
   const space = workspace();
   const jane = stored(space, 'cvs', 'jane.json');
   symlinkSync('../cvs/jane.json', join(space.home, 'profiles', 'evil.json'));
-  const evil = await call(space, profileSet('evil', { cv: 'jane' }, '--replace'));
-  assert.deepEqual(
-    [evil.exit, evil.answer.issues?.map(issue => [issue.code, issue.path])],
-    [1, [['TARGET_NOT_A_FILE', 'profile']]],
-  );
-  assert.equal(stored(space, 'cvs', 'jane.json'), jane);
+  const evil = await call(space, profileSet('evil', { cv: 'jane' }));
+  assert.deepEqual([evil.exit, evil.codes], [1, ['ALREADY_EXISTS']]);
   const outside = join(space.cwd, 'outside.json');
   writeFileSync(outside, 'outside');
   symlinkSync(outside, join(space.home, 'profiles', 'out.json'));
   symlinkSync('nowhere.json', join(space.home, 'profiles', 'dangling.json'));
-  for (const name of ['out', 'dangling']) {
+  for (const name of ['evil', 'out', 'dangling']) {
     const replaced = await call(space, profileSet(name, { cv: 'jane' }, '--replace'));
     const file = join(space.home, 'profiles', `${name}.json`);
     assert.deepEqual(
@@ -2439,8 +2442,12 @@ test('profile set refuses a link to a stored file, and replaces a link adx repla
     );
   }
   assert.deepEqual(
-    [readFileSync(outside, 'utf8'), stored(space, 'profiles', 'nowhere.json')],
-    ['outside', null],
+    [
+      stored(space, 'cvs', 'jane.json'),
+      readFileSync(outside, 'utf8'),
+      stored(space, 'profiles', 'nowhere.json'),
+    ],
+    [jane, 'outside', null],
   );
 });
 
@@ -2610,12 +2617,19 @@ test('profile show answers a stored profile and its posting', async () => {
     posting: `---\nsource: "${job}"\nkind: text\n---\n\nSenior Go Engineer\n`,
   });
   // A posting without a profile counts as a name, and a stored profile must pass its shape; adx
-  // lists regular files only, so a link and a folder count as no name.
+  // lists every entry and follows no link, so a link and a folder are names it cannot read.
   symlinkSync('acme.json', join(space.home, 'profiles', 'link.json'));
   mkdirSync(join(space.home, 'profiles', 'folder.posting.md'));
   assert.deepEqual((await call(space, ['profile', 'show', '--profile'])).answer.result, {
     option: 'profile',
-    values: [{ value: 'acme' }, { value: 'broken' }, { value: 'globex' }, { value: 'odd' }],
+    values: [
+      { value: 'acme' },
+      { value: 'broken' },
+      { value: 'folder' },
+      { value: 'globex' },
+      { value: 'link' },
+      { value: 'odd' },
+    ],
   });
   const refused = [
     await call(space, ['profile', 'show', '--profile', 'nobody']),
@@ -2628,8 +2642,8 @@ test('profile show answers a stored profile and its posting', async () => {
     [
       [['NOT_IN_LIST', 'profile']],
       [['SCHEMA', 'profile']],
-      [['NOT_IN_LIST', 'profile']],
-      [['NOT_IN_LIST', 'profile']],
+      [['NOT_A_FILE', undefined]],
+      [['NOT_A_FILE', undefined]],
     ],
   );
 });

@@ -12,15 +12,15 @@
  *
  * @example const { exit, out } = await run(oriko, ['profile', 'set', '--profile', 'globex', '--cv', 'jane']);
  */
-import { effect, fresh, schema } from '@honeyglass/adx';
+import { Refused, effect, fresh, schema } from '@honeyglass/adx';
 import type { File, Issue } from '@honeyglass/adx';
-import { trySync$ } from '@honeyglass/utils/ts';
+import { $try, trySync$ } from '@honeyglass/utils/ts';
 import { z } from 'zod';
 import { check } from '../core/check.ts';
 import { Block, Id, Master, Profile } from '../core/cv.schema.ts';
 import type { Issue as Found } from '../core/errors.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
-import { home, isListed, profileFile, profileNames, targetIssue } from '../core/home.ts';
+import { profileFile, profileNames } from '../core/home.ts';
 import { issueAt, oversized, turnedEach } from '../core/issues.ts';
 import type { Stored } from '../core/issues.ts';
 import { storedCv } from '../core/load.ts';
@@ -43,8 +43,6 @@ export const set = effect({
       return refuse(...turnedEach(checked.error, found => placed(inFile(found), found)));
     }
     const file = profileFile(name);
-    const blocked = await targetIssue('profile', home, file);
-    if (blocked !== undefined) return refuse(blocked);
     const stored = await storedText(file);
     const changes = changesOf(parsedOrEmpty(stored), profile);
     const written = files.write(file, textOf(profile, stored, changes));
@@ -80,10 +78,15 @@ function placed(file: Stored, found: Found): Issue<'cv' | (typeof OWN)[number]> 
   return issueAt(['cv', ...parts], found, Master);
 }
 
-// The text of the stored profile; a link that adx replaces holds none.
+// The text of the stored profile; a link, a folder or a special file holds none, and the write
+// replaces or refuses it itself.
 async function storedText(file: File) {
-  return (await isListed(home, file)) ? file.text(FILE_LIMITS.readBytes) : undefined;
+  if (file.exists === false) return undefined;
+  return $try(file.text(FILE_LIMITS.readBytes), { or: undefined, expected: isNoFile });
 }
+
+const isNoFile = (error: Error) =>
+  error instanceof Refused && error.issues.every(found => found.code === 'NOT_A_FILE');
 
 // The stored profile as a value; an unreadable one counts as empty, so every part counts as added.
 function parsedOrEmpty(text: string | undefined) {
