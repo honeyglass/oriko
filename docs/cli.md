@@ -117,9 +117,10 @@ mistake of the call in one answer.
 
 A success names what can follow in `next`, when anything can, with what each step still needs. At
 a terminal, and with `--output text`, the steps print in a `Next:` block below the answer.
-A command an answer names writes a character that does not show as itself, such as a line break
-or a bidi mark in a value or in the data folder, as its bytes in `$'...'`, so the line shows what
-runs; bash, zsh and ksh read that form, a plain `sh` may not.
+A command an answer names writes any character but a letter, a decimal digit, punctuation, a
+symbol or the space as its bytes in `$'...'`, such as a line break, a bidi mark or a combining
+accent in a value or in the data folder, so the line shows what runs; bash, zsh and ksh read that
+form, a plain `sh` may not.
 
 An edit, such as
 `oriko block update --cv jane-doe --json '{"id":"awards","set":{"title":"Prizes"}}'`, answers the
