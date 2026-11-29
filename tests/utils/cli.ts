@@ -8,7 +8,7 @@
  * NEW_CV: the input of a second CV, 'erika'.
  *
  * A call runs through run() of adx's test kit, with ORIKO_HOME at the test's data folder, since
- * oriko alone takes no --home; adx then names that folder in every command of an answer. A test
+ * a group alone and schema take no --home; adx then names that folder in every command. A test
  * stands in for LibreOffice by replacing libreOffice.program of pdf/convert.ts, and for the
  * network by replacing the calls of NODE_WEB in read/web.ts.
  *

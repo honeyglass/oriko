@@ -1007,11 +1007,11 @@ test('an edit refuses an issue that lies in the CV below cv', async () => {
   ]);
   const twice = [...master.blocks, { ...master.blocks.at(-1), section: 'Elsewhere' }];
   writeFileSync(path, JSON.stringify({ ...master, blocks: twice }));
-  // adx fills the command of an issue below `cv` from the source of `cv`, a list of CVs.
+  // The list of CVs does not help with an issue below `cv`, so adx names no command for it.
   assert.deepEqual(await shapeOf(['cv', 'update', '--json', '{"pages":3}']), [
     'DUPLICATE_ID',
     'cv.blocks.awards',
-    `oriko cv update --pages 3 --home ${space.home} --cv`,
+    undefined,
   ]);
   // Removing the id removes both blocks, so the edit fixes the CV and passes.
   assert.equal((await call(space, ['block', 'remove', '--json', '{"id":"awards"}'])).exit, 0);
@@ -1598,14 +1598,8 @@ test('checks the call against its command and names every mistake at once', asyn
     [['photo', 'set', '--file', 'a.png', 'b.png'], [['UNEXPECTED_ARGUMENT', 'b.png']]],
     [['schema', '--out', 'x.docx'], [['UNKNOWN_OPTION', 'out']]],
     [['schema', '--home', space.home], [['UNKNOWN_OPTION', 'home']]],
-    // The value of an option before the command reads as a command word.
-    [
-      ['--home', space.home, 'plan'],
-      [
-        ['OPTION_BEFORE_COMMAND', 'home'],
-        ['UNKNOWN_COMMAND', undefined],
-      ],
-    ],
+    // The value of the root option is no command word, but the option stands before the command.
+    [['--home', space.home, 'plan'], [['OPTION_BEFORE_COMMAND', 'home']]],
     [['cvs', '--out', 'x.docx'], [['UNKNOWN_OPTION', 'out']]],
     [['plan', '--out', 'x.docx'], [['UNKNOWN_OPTION', 'out']]],
     [['show', '--cv', 'jane', '--cv', 'jane'], [['REPEATED_OPTION', 'cv']]],
@@ -1645,6 +1639,8 @@ test('checks the call against its command and names every mistake at once', asyn
       ],
     ],
     [['block', '--bogus'], [['OPTION_BEFORE_COMMAND', 'bogus']]],
+    // The data folder changes nothing for a group alone, so its option is refused there.
+    [['block', '--home', space.home], [['UNKNOWN_OPTION', 'home']]],
     [['--profile'], [['OPTION_BEFORE_COMMAND', 'profile']]],
     [['photo', 'set'], [['SCHEMA', 'file']]],
     [['photo', 'set', '--file', join(space.cwd, 'missing.png')], [['NO_PICTURE', 'file']]],
@@ -1824,13 +1820,13 @@ test('a profile decides the CV for show, and the list of CVs holds every CV', as
     option: 'cv',
     values: [{ value: 'erika' }, { value: 'jane' }],
   });
-  // With --cv, the list of --profile holds only the profiles that may go with that CV.
+  // The list of --profile holds every profile, so a profile of another CV is a mismatch.
   assert.deepEqual((await call(space, ['show', '--profile', 'acme', '--cv', 'erika'])).codes, [
-    'NOT_IN_LIST',
+    'CV_MISMATCH',
   ]);
   assert.deepEqual((await call(space, ['show', '--cv', 'erika', '--profile'])).answer.result, {
     option: 'profile',
-    values: [{ value: 'broken' }],
+    values: [{ value: 'acme' }, { value: 'broken' }],
   });
   // A profile that holds no JSON names no CV here, so show takes the CV of --cv.
   writeFileSync(join(space.home, 'profiles', 'badjson.json'), '{');
@@ -2556,13 +2552,7 @@ test('profile set refuses a profile that does not fit its CV, and stores nothing
     [
       profileSet('globex', { cv: 'twice', order: ['awards'] }),
       null,
-      [
-        [
-          'DUPLICATE_ID',
-          'cv.blocks.northwind',
-          `oriko profile set --profile globex --order awards --home ${space.home} --cv`,
-        ],
-      ],
+      [['DUPLICATE_ID', 'cv.blocks.northwind', undefined]],
     ],
     [
       profileSet('globex', { cv: 'bare', order: ['awards'] }),

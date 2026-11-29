@@ -42,8 +42,8 @@ from the other folders, so every feature can rely on it.
 - `place.ts`: plans the pages: it puts each block whole on a page, or names the blocks that do not
   fit; it describes the plan as a schema, decides which of the two files an issue lies in, the
   issue of the photo included, and says whether a CV an edit changed still fits its pages.
-- `sources.ts`: lists the stored CVs and profiles, the values `--cv` and `--profile` take, the
-  profiles that may go with one CV, and the blocks of one CV, the values of `--block`.
+- `sources.ts`: lists the stored CVs and profiles, the values `--cv` and `--profile` take, and
+  the blocks of one CV, the values of `--block`, or refuses with what keeps that CV from being read.
 - `issues.data.ts`: makes each issue the check, the page plan and `files.ts` answer as data, one
   function per issue.
 
