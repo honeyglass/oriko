@@ -145,8 +145,9 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 - API form: `source({ list, accepts, empty: () => step })`, a source may return
   `refuse(...issues)`, and `.carry()` runs the target's checks on the carried values together.
 - Probe: passes. A deploy tool with `--region` and `--zone` has the same dependent pair.
-- Falls away: `profileOfCvChoices` and the thrown `Refused` in `core/sources.ts`; seven losses
-  end.
+- Falls away: `profileOfCvChoices` and the thrown `Refused` in `core/sources.ts`; the losses W9,
+  W13 and W26 end. W5, W40 and W51 stay as taken losses (8e), and W8 waits for oriko's own code
+  for no profile (8d).
 
 ## 9. A code has one fixed hint
 
@@ -189,8 +190,9 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
   `globals({ field: { source, except: [command] } })`.
 - Probe: passes. Any tool with a data folder wants "no item in FOLDER" and one switch that
   moves the folder for every call.
-- Falls away: the per-command `cv` and `profile` of `core/options.ts`, and the doc notes on
-  `ORIKO_HOME` for the three forms.
+- Falls away: the per-command `cv` and `profile` of `core/options.ts`, and the doc note on
+  `ORIKO_HOME` for `oriko` alone. A group alone and `schema` keep refusing `--home` (98), since they
+  answer the same in every folder.
 
 ## 13. The test kit gives a probe no file outside the roots
 
