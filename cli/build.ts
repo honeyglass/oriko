@@ -137,8 +137,8 @@ async function planned(
 
 /**
  * Only the classic look shows the photo and the icons, so only it reads the photo file, through
- * the root home with the photo byte limit, and the icons the package ships. The terminal look sets alike in Google Docs and LibreOffice, so only
- * the classic one takes the engine.
+ * the root home with the photo byte limit, and the icons the package ships. The terminal look
+ * sets alike in Google Docs and LibreOffice, so only the classic one takes the engine.
  *
  * @param sheet - the checked CV and its plan
  * @param style - the look of the file

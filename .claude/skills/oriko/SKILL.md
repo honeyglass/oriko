@@ -62,6 +62,8 @@ A command oriko names already holds the folder; it writes a character that does 
 
 A master made by an older oriko already holds 'cvs/NAME.png', so its first `oriko photo set` answers `ALREADY_EXISTS`: ask the user before you repeat it with `--replace`.
 
+`oriko photo set --file FILE` reads FILE only from the working directory or below the home folder, or below the folder the user names with `--files`; a relative FILE starts at the working directory.
+
 A command finds its master through the profile, or through `--cv NAME`.
 Without either, oriko takes the only master; with several, it answers `CV_REQUIRED` and lists them.
 
@@ -105,6 +107,7 @@ Each such back edge is bounded: at most three returns, and the fourth refusal is
 | 'NOT_A_FILE', 'NOT_A_FOLDER' in the data folder       | any state                   | STOP and ask: a link, a folder or a special file in the data folder is the user's to replace       |
 | 'WRONG_EXTENSION', 'PATH_OUTSIDE' at 'out'            | 5 Build                     | pass '--out' as a '.docx' or '.pdf' path inside the working directory                                |
 | 'NOT_A_FOLDER' at 'out'                               | 5 Build                     | STOP and ask: a folder of '--out' is a link or a file; name the real folder only on the user's word |
+| 'PATH_OUTSIDE', 'NOT_A_FILE', 'NOT_A_FOLDER' at 'file' | any state                  | STOP and ask the user for a picture in the working directory or below the home folder, or for the folder to pass as '--files'; never copy or link the user's file yourself |
 | 'NOT_IN_LIST' at 'style', 'CREDITS_NEED_TERMINAL'     | 5 Build                     | keep '--style' and '--credits' as the user asked; when the two clash, STOP and ask                 |
 | 'ADDRESS_NOT_ALLOWED', 'PRIVATE_ADDRESS', 'HTTP_STATUS', 'TOO_MANY_REDIRECTS', 'ENCODING_NOT_ALLOWED', 'DOCUMENT_UNREADABLE', 'UNSUPPORTED_KIND', 'NO_TEXT' | 1 Posting, 7 Facts | STOP and ask the user for the text or a saved file; never fetch or save the page yourself |
 | 'CV_REQUIRED', 'UNKNOWN_CV', 'CV_MISMATCH', 'NOT_IN_LIST' | any state | pass the name the user gave or 1 Posting chose; with none, STOP and ask |

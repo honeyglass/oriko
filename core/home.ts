@@ -9,7 +9,7 @@
  *
  * `--home` and the variable ORIKO_HOME move the data folder; adx keeps every path inside it and
  * follows no link in it. A missing default folder holds no CV and no profile. `--files` and
-ORIKO_FILES move `files`; `assets` lies beside the code, so no call moves it.
+ * ORIKO_FILES move `files`; `assets` lies beside the code, so no call moves it.
  *
  * A refusal of a file stands at `at` (adx decision 93): the field of the call that names it, or
  * the data folder in a list that no field asks for. A CV only a profile names stands at

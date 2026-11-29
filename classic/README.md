@@ -11,11 +11,10 @@ which adx reads as a folder the package ships.
 
 The photo lives here too, since only this style shows it: `oriko photo set --file <picture>` takes
 any PNG or JPEG in the working directory or below your home folder (`--files` moves that one) and
-stores it as the square picture the CV uses. It runs on
-the toolkit `@honeyglass/adx`, which writes nothing when a check refuses the call. Otherwise adx
-writes the photo and the CV or profile that names it whole beside their places and moves them in
-one after the other; the two moves are not one step, and when the second fails, the answer says
-that the photo is already in place.
+stores it as the square picture the CV uses. It runs on the toolkit `@honeyglass/adx`, which
+writes nothing when a check refuses the call. Otherwise adx writes the photo and the CV or profile
+that names it whole beside their places and moves them in one after the other; the two moves are
+not one step, and when the second fails, the answer says that the photo is already in place.
 
 ## Modules
 

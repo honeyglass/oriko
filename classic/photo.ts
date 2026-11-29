@@ -12,7 +12,7 @@
  * adx reads the picture through the roots `here` and `files`, which only read: from the working
  * directory, or below the folder of --files, and never past the photo byte limit.
  *
- * @example const { exit, out } = await run(oriko, ['photo', 'set', '--file', '/tmp/me.png']);
+ * @example const { exit, out } = await run(oriko, ['photo', 'set', '--file', 'me.png'], { cwd });
  */
 import { effect, inFile } from '@honeyglass/adx';
 import type { File } from '@honeyglass/adx';
