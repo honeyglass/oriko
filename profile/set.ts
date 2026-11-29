@@ -42,7 +42,7 @@ export const set = effect({
       const inFile = fileOf(cv.master, profile);
       return refuse(...turnedEach(checked.error, found => placed(inFile(found), found)));
     }
-    const file = profileFile(name);
+    const file = profileFile(name, 'profile');
     const stored = await storedText(file);
     const changes = changesOf(parsedOrEmpty(stored), profile);
     const written = files.write(file, textOf(profile, stored, changes));

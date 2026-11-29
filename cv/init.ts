@@ -43,8 +43,8 @@ export const init = effect({
   plan: async ({ cv, ...fields }, { files, refuse }) => {
     if ((await cvNames()).includes(cv))
       return refuse(issue.cvExists.at('cv', `The data folder already holds a CV ${shown(cv)}`));
-    const file = cvFile(cv);
-    const shared = home.file(PLACEHOLDER);
+    const file = cvFile(cv, 'cv');
+    const shared = home.file(PLACEHOLDER, { at: home, as: 'placeholder photo' });
     const isStored = shared.exists;
     // adx refuses a link, a folder or a special file at its read, so no CV names such a photo.
     if (isStored) await shared.bytes(FILE_LIMITS.photoBytes);

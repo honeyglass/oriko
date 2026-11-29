@@ -197,11 +197,15 @@ test('a CV is chosen by --cv, by the profile, or as the only one', async () => {
 // A missing default folder holds no CV; ORIKO_HOME moves the folder as --home does.
 test('plan finds the data folder by --home, by ORIKO_HOME, or holds no CV in a missing one', async () => {
   const space = workspace();
+  // NO_CV stands at the data folder, and adx ends its message with the folder (adx decision 97).
   const missing = JSON.parse((await run(oriko, ['plan'])).out);
+  const folder = missing.issues?.[0]?.message.replace(/^The data folder holds no CV, in /, '');
+  assert.equal(folder.endsWith('/.oriko'), true, folder);
   assert.deepEqual(missing.issues, [
     {
       code: 'NO_CV',
-      message: 'The data folder holds no CV',
+      path: 'home',
+      message: `The data folder holds no CV, in ${folder}`,
       hint: 'Check --home, or create a CV with the command and the fields it needs',
       command: 'oriko init',
     },
@@ -424,9 +428,9 @@ test('build refuses a photo it cannot read or that is no picture', async () => {
       JSON.stringify({ cv: 'jane', person: { photo } }),
     );
   const cases: [string, string, string | undefined][] = [
-    ['gone', 'FILE_NOT_FOUND', undefined],
+    ['gone', 'FILE_NOT_FOUND', 'profile'],
     ['bad', 'PHOTO_UNREADABLE', 'profile.person.photo'],
-    ['huge', 'STORED_INVALID', undefined],
+    ['huge', 'STORED_INVALID', 'profile'],
   ];
   for (const [profile, code, path] of cases) {
     const argv = ['build', '--profile', profile, '--out', 'p.docx', '--dry-run'];
@@ -1413,20 +1417,25 @@ test('a missing CV, an unknown CV and an unknown block name init, cvs and show',
   const home = ` --home ${space.home}`;
   const blocksOfJane = `oriko show --cv jane${home} --block`;
   const cases: [string[], string, string, string][] = [
-    [['plan'], 'NO_CV', '', `oriko init --home ${empty}`],
-    [['preview'], 'NO_CV', '', `oriko init --home ${empty}`],
-    [['build', '--out', 'cv.docx'], 'NO_CV', '', `oriko init --home ${empty}`],
-    [['cvs'], 'NO_CV', '', `oriko init --home ${empty}`],
-    [['show'], 'NO_CV', '', `oriko init --home ${empty}`],
-    [['profiles'], 'NO_CV', '', `oriko init --home ${empty}`],
+    [['plan'], 'NO_CV', 'home', `oriko init --home ${empty}`],
+    [['preview'], 'NO_CV', 'home', `oriko init --home ${empty}`],
+    [['build', '--out', 'cv.docx'], 'NO_CV', 'home', `oriko init --home ${empty}`],
+    [['cvs'], 'NO_CV', 'home', `oriko init --home ${empty}`],
+    [['show'], 'NO_CV', 'home', `oriko init --home ${empty}`],
+    [['profiles'], 'NO_CV', 'home', `oriko init --home ${empty}`],
     [
       ['profile', 'set', '--profile', 'globex', '--order', 'awards'],
       'NO_CV',
-      '',
+      'home',
       `oriko init --home ${empty}`,
     ],
-    [['block', 'remove', '--json', '{"id":"awards"}'], 'NO_CV', '', `oriko init --home ${empty}`],
-    [['photo', 'set', '--file', picture], 'NO_CV', '', `oriko init --home ${empty}`],
+    [
+      ['block', 'remove', '--json', '{"id":"awards"}'],
+      'NO_CV',
+      'home',
+      `oriko init --home ${empty}`,
+    ],
+    [['photo', 'set', '--file', picture], 'NO_CV', 'home', `oriko init --home ${empty}`],
     [['plan', '--profile', 'ghost'], 'UNKNOWN_CV', 'profile.cv', `oriko cvs${home}`],
     [['preview', '--profile', 'ghost'], 'UNKNOWN_CV', 'profile.cv', `oriko cvs${home}`],
     [
@@ -1489,7 +1498,7 @@ test('a missing CV, an unknown CV and an unknown block name init, cvs and show',
     ],
   ];
   for (const [argv, code, path, command] of cases) {
-    const at = path === '' ? empty : space.home;
+    const at = code === 'NO_CV' ? empty : space.home;
     const [issue] = (await call(space, [...argv, '--home', at])).answer.issues ?? [];
     assert.deepEqual(
       [issue?.code, issue?.path ?? '', issue?.command],
@@ -1732,13 +1741,13 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
     [['show', '--home', join(space.cwd, 'notes.txt', 'x')], 'ROOT_NOT_FOUND', undefined],
     // adx lists every entry and follows no link: a file cvs is no folder, and a folder or a pipe
     // at a CV is listed and no file.
-    [['cvs', '--home', join(space.cwd, 'flat')], 'NOT_A_FOLDER', undefined],
-    [['show', '--home', join(space.cwd, 'nested')], 'NOT_A_FILE', undefined],
+    [['cvs', '--home', join(space.cwd, 'flat')], 'NOT_A_FOLDER', 'home'],
+    [['show', '--home', join(space.cwd, 'nested')], 'NOT_A_FILE', 'cv'],
     [['photo', 'set', '--file', space.cwd], 'PICTURE_NOT_A_FILE', 'file'],
     [['photo', 'set', '--file', join(space.cwd, 'huge.png')], 'PICTURE_TOO_LARGE', 'file'],
     [['photo', 'set', '--file', join(space.cwd, 'pipe.png')], 'PICTURE_NOT_A_FILE', 'file'],
-    [['show', '--home', join(space.cwd, 'piped')], 'NOT_A_FILE', undefined],
-    [['build', '--profile', 'piped', '--out', 'p.docx', '--dry-run'], 'NOT_A_FILE', undefined],
+    [['show', '--home', join(space.cwd, 'piped')], 'NOT_A_FILE', 'cv'],
+    [['build', '--profile', 'piped', '--out', 'p.docx', '--dry-run'], 'NOT_A_FILE', 'profile'],
     [['photo', 'set', '--file', join(space.cwd, 'locked.png')], 'PATH_REFUSED', 'file'],
     [['photo', 'set', '--file', join(space.cwd, 'notes.txt', 'x.png')], 'PATH_REFUSED', 'file'],
     [['photo', 'set', '--file', join(space.cwd, `${'a'.repeat(300)}.png`)], 'PATH_REFUSED', 'file'],
@@ -1752,11 +1761,11 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
     [['plan', '--profile', 'ghost'], 'UNKNOWN_CV', 'profile.cv'],
     [['build', '--out', 'notes.txt/x.docx', '--dry-run'], 'NOT_A_FOLDER', 'out'],
     [['build', '--out', 'd.docx', '--dry-run'], 'NOT_A_FILE', 'out'],
-    [['build', '--out', 'sealed/x.docx'], 'SYSTEM_REFUSED', undefined],
+    [['build', '--out', 'sealed/x.docx'], 'SYSTEM_REFUSED', 'out'],
     [
       ['init', '--cv', 'erika', '--json', NEW_CV, '--home', join(space.cwd, 'sealed-home')],
       'SYSTEM_REFUSED',
-      undefined,
+      'cv',
     ],
   ];
   for (const [argv, code, path] of cases) {
@@ -1827,13 +1836,14 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
     [1, [['NOT_A_FOLDER', 'out']]],
   );
   assert.deepEqual(readdirSync(join(space.cwd, 'reports')), []);
-  // adx answers a folder the caller may not write to as the person's to solve, at no field.
+  // adx answers a folder the caller may not write to as the person's to solve, at the field of
+  // the file (adx decision 93).
   chmodSync(join(space.home, 'cvs'), 0o555);
   const edit = await call(space, ['block', 'remove', '--json', JSON.stringify({ id: 'awards' })]);
   const [refused] = edit.answer.issues ?? [];
   assert.deepEqual(
     [edit.exit, edit.answer.kind, refused?.code, refused?.path],
-    [1, 'ask', 'SYSTEM_REFUSED', undefined],
+    [1, 'ask', 'SYSTEM_REFUSED', 'cv'],
   );
 });
 
@@ -1981,7 +1991,7 @@ test('init refuses a link or a folder at the CV or at the placeholder, and write
       const [issue] = answer.issues ?? [];
       assert.deepEqual(
         [exit, issue?.code, issue?.path, existsSync(join(at, 'cvs', 'eva.json'))],
-        [1, 'NOT_A_FILE', undefined, false],
+        [1, 'NOT_A_FILE', 'home', false],
         `${at} ${dryRun}`,
       );
     }
@@ -2140,7 +2150,7 @@ test('read picks the CV its notes belong to, and refuses a call that names no CV
     [['read', '--notes', a, '--cv', 'nobody'], 'NOT_IN_LIST', 'cv'],
     [['read', '--notes', a, '--profile', 'ghost'], 'UNKNOWN_CV', 'profile.cv'],
     [['read', '--notes', a, '--cv', 'erika', '--profile', 'acme'], 'CV_MISMATCH', 'cv'],
-    [['read', '--notes', a, '--home', empty], 'NO_CV', undefined],
+    [['read', '--notes', a, '--home', empty], 'NO_CV', 'home'],
     [['read', '--posting'], 'MISSING_VALUE', 'posting'],
     [['read', 'extra'], 'UNEXPECTED_ARGUMENT', 'extra'],
     [['read', '--home', 'a.md'], 'ROOT_NOT_FOUND', undefined],
@@ -2300,19 +2310,20 @@ test('read replaces a link at the posting only with --replace, and appends no no
     ...flags,
   ];
   const acme = readFileSync(join(profiles, 'acme.json'));
-  const cases: [string[], string][] = [
-    [posting('linked'), 'ALREADY_EXISTS'],
-    [posting('nowhere'), 'ALREADY_EXISTS'],
-    [posting('out'), 'ALREADY_EXISTS'],
-    [posting('folder', '--replace'), 'NOT_A_FILE'],
+  // The posting stands at the profile it belongs to, the notes at their CV (adx decision 93).
+  const cases: [string[], string, string][] = [
+    [posting('linked'), 'ALREADY_EXISTS', 'profile'],
+    [posting('nowhere'), 'ALREADY_EXISTS', 'profile'],
+    [posting('out'), 'ALREADY_EXISTS', 'profile'],
+    [posting('folder', '--replace'), 'NOT_A_FILE', 'profile'],
     // The notes are refused too, so the posting of the same call is not written either.
-    [[...posting('globex'), '--notes', a], 'NOT_A_FILE'],
+    [[...posting('globex'), '--notes', a], 'NOT_A_FILE', 'cv'],
   ];
   symlinkSync('jane.json', join(space.home, 'cvs', 'jane.notes.md'));
-  for (const [argv, code] of cases) {
+  for (const [argv, code, path] of cases) {
     const { exit, answer } = await call(space, argv);
     const [issue] = answer.issues ?? [];
-    assert.deepEqual([exit, issue?.code, issue?.path], [1, code, undefined], argv.join(' '));
+    assert.deepEqual([exit, issue?.code, issue?.path], [1, code, path], argv.join(' '));
   }
   assert.equal(existsSync(join(profiles, 'globex.posting.md')), false);
   // A link inside, nowhere or out of the data folder is replaced with --replace, never followed.
@@ -2342,7 +2353,7 @@ test('read replaces a link at the posting only with --replace, and appends no no
     const [issue] = answer.issues ?? [];
     assert.deepEqual(
       [exit, issue?.code, issue?.path, existsSync(join(space.home, 'cvs', `${cv}.notes.md`))],
-      [1, 'NOT_A_FILE', undefined, false],
+      [1, 'NOT_A_FILE', 'cv', false],
       cv,
     );
   }
@@ -2675,8 +2686,8 @@ test('profile show answers a stored profile and its posting', async () => {
     [
       [['NOT_IN_LIST', 'profile']],
       [['SCHEMA', 'profile']],
-      [['NOT_A_FILE', undefined]],
-      [['NOT_A_FILE', undefined]],
+      [['NOT_A_FILE', 'profile']],
+      [['NOT_A_FILE', 'profile']],
     ],
   );
 });

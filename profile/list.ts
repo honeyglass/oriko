@@ -14,8 +14,8 @@
 import { Refused, list, paged } from '@honeyglass/adx';
 import { $try } from '@honeyglass/utils/ts';
 import { z } from 'zod';
-import { cvNames, profileNames } from '../core/home.ts';
-import { checked, noStoredCv, profileCvOf } from '../core/load.ts';
+import { cvNames, home, profileNames } from '../core/home.ts';
+import { atHome, checked, noStoredCv, profileCvOf } from '../core/load.ts';
 import { place } from '../core/place.ts';
 
 const Listed = z.object({
@@ -48,7 +48,7 @@ export const profiles = list({
  * @returns the profile with its CV, and the pages it fills or the codes that keep it from building
  */
 async function listedOf(name: string, only: string | undefined) {
-  const cv = (await profileCvOf(name)) ?? only;
+  const cv = (await profileCvOf(name, home)) ?? only;
   const built = await $try(builtOf(name));
   if (built.error === null)
     return typeof built.data === 'number'
@@ -63,7 +63,7 @@ async function listedOf(name: string, only: string | undefined) {
 
 // The pages the profile fills, or the codes of the check and of the page plan.
 async function builtOf(name: string) {
-  const loaded = await checked(undefined, name);
+  const loaded = await checked(undefined, name, atHome);
   const placed = Array.isArray(loaded) ? loaded : place(loaded);
   return Array.isArray(placed) ? placed.map(found => found.code) : placed.pages.length;
 }

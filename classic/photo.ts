@@ -45,14 +45,17 @@ export const set = effect({
     const picture = await squarePhoto(file);
     if (Array.isArray(picture)) return refuse(...picture);
     return {
-      photo: files.write(home.file(owner.photo), picture),
+      photo: files.write(home.file(owner.photo, { at: owner.at, as: 'photo' }), picture),
       owner: await files.update(owner.file, FILE_LIMITS.inputBytes, () => owner.text),
     };
   },
 });
 
-/** The file that names the photo, where the photo goes, and the file's new text. */
-type Owner = { file: File; photo: string; text: string };
+/**
+ * The file that names the photo, where the photo goes, the file's new text, and the field that
+ * names the file, where a refusal of the photo stands (adx decision 93).
+ */
+type Owner = { file: File; photo: string; text: string; at: Stored };
 
 /**
  * A profile has a photo of its own; without one, the CV of --cv or the only CV gets it.
@@ -68,10 +71,10 @@ async function ownerOf(
   const names = await cvNames();
   if (names.length === 0) return [noStoredCv()];
   if (profile !== undefined)
-    return withPhoto('profile', profileFile(profile), `profiles/${profile}.png`);
+    return withPhoto('profile', profileFile(profile, 'profile'), `profiles/${profile}.png`);
   const name = chosenName(names, cv, undefined);
   if (typeof name !== 'string') return name;
-  return withPhoto('cv', cvFile(name), `cvs/${name}.png`);
+  return withPhoto('cv', cvFile(name, 'cv'), `cvs/${name}.png`);
 }
 
 /**
@@ -90,5 +93,5 @@ async function withPhoto(
   const stored = await storedShape(field, file);
   if (Array.isArray(stored)) return stored;
   const content = { ...stored, person: { ...stored.person, photo } };
-  return { file, photo, text: `${JSON.stringify(content, null, 2)}\n` };
+  return { file, photo, text: `${JSON.stringify(content, null, 2)}\n`, at: field };
 }

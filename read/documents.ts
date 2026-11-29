@@ -91,7 +91,10 @@ export const read = effect({
     const job = read.documents.find(document => document.role === 'posting');
     const stored = {
       posting: job === undefined || profile === undefined ? undefined : postingFile(profile),
-      notes: owner === undefined ? undefined : home.file(`cvs/${owner}.notes.md`),
+      notes:
+        owner === undefined
+          ? undefined
+          : home.file(`cvs/${owner}.notes.md`, { at: 'cv', as: 'notes file' }),
       resume: undefined,
     };
     const kept =
@@ -134,8 +137,8 @@ async function notesCv(
   const names = await cvNames();
   if (names.length === 0) return [noStoredCv()];
   const stored = (await profileNames()).find(name => name === profile);
-  const name = chosenName(names, cv, await profileCvOf(stored));
-  if (typeof name === 'string') await cvFile(name).bytes(FILE_LIMITS.inputBytes);
+  const name = chosenName(names, cv, await profileCvOf(stored, 'profile'));
+  if (typeof name === 'string') await cvFile(name, 'cv').bytes(FILE_LIMITS.inputBytes);
   return name;
 }
 

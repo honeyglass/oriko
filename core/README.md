@@ -31,13 +31,14 @@ from the other folders, so every feature can rely on it.
   Google Docs lays it out right.
 - `errors.ts`: holds the refusal of oriko's own code, the issues it found and the error behind
   them, and the `Result` that holds either `data` or an `error`.
-- `home.ts`: names the data folder and the working directory for adx, and the CV, profile and
-  posting files in the data folder.
+- `home.ts`: names the data folder and the working directory for adx, with what each holds, and
+  the CV, profile and posting files in the data folder, each with the field its refusals stand at.
 - `issues.ts`: declares the codes `core/` and several folders raise on adx, holds the input to
   the byte limit of a stored file, and turns an issue of the check or of the page plan into one
   of adx, below the field that names its file or at a place the command picks.
-- `load.ts`: reads the CV and the profile a command on adx names, picks the CV and checks both;
-  it also reads the CV an edit changes, a new profile belongs to, or `show` outlines.
+- `load.ts`: reads the CV and the profile a command on adx names, picks the CV and checks both,
+  with a refusal of either file at its field, or at the data folder in a list; it also reads the
+  CV an edit changes, a new profile belongs to, or `show` outlines.
 - `options.ts`: describes the fields `--cv` and `--profile`, with the one text each has.
 - `place.ts`: plans the pages: it puts each block whole on a page, or names the blocks that do not
   fit; it describes the plan as a schema, decides which of the two files an issue lies in, the
@@ -50,10 +51,10 @@ from the other folders, so every feature can rely on it.
 ## Example
 
 ```ts
-import { checked } from '../core/load.ts';
+import { atFields, checked } from '../core/load.ts';
 import { place } from '../core/place.ts';
 
-const loaded = await checked(cv, profile);
+const loaded = await checked(cv, profile, atFields);
 if (Array.isArray(loaded)) return refuse(...loaded);
 const placed = place(loaded);
 return Array.isArray(placed) ? refuse(...placed) : placed;

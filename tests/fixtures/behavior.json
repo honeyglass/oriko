@@ -1077,11 +1077,15 @@
           "roots": [
             {
               "root": "home",
+              "does": "holds the CVs, profiles and photos",
+              "place": "~/.oriko",
               "variable": "ORIKO_HOME",
               "option": "--home"
             },
             {
-              "root": "work"
+              "root": "work",
+              "does": "takes the documents build writes",
+              "place": "the working directory"
             }
           ],
           "remotes": [],
@@ -6623,7 +6627,7 @@
           {
             "code": "PATH_OUTSIDE",
             "path": "out",
-            "message": "../cv.docx leads out of the root work",
+            "message": "The output ../cv.docx leads out of the root work",
             "hint": "Name a path inside the folder of the root"
           }
         ]
@@ -9328,7 +9332,8 @@
         "issues": [
           {
             "code": "ALREADY_EXISTS",
-            "message": "profiles/globex.posting.md exists and holds other bytes",
+            "path": "profile",
+            "message": "The posting profiles/globex.posting.md exists and holds other bytes",
             "hint": "add --replace to overwrite profiles/globex.posting.md",
             "command": "oriko read --posting other.txt --profile globex --replace --dry-run"
           }
@@ -9736,7 +9741,8 @@
         "issues": [
           {
             "code": "ALREADY_EXISTS",
-            "message": "cvs/jane.png exists and holds other bytes",
+            "path": "cv",
+            "message": "The photo cvs/jane.png exists and holds other bytes",
             "hint": "add --replace to overwrite cvs/jane.png",
             "command": "oriko photo set --file me.png --cv jane --replace --dry-run"
           }
@@ -9761,7 +9767,8 @@
         "issues": [
           {
             "code": "ALREADY_EXISTS",
-            "message": "cvs/jane.png exists and holds other bytes",
+            "path": "cv",
+            "message": "The photo cvs/jane.png exists and holds other bytes",
             "hint": "add --replace to overwrite cvs/jane.png",
             "command": "oriko photo set --file me.png --cv jane --replace --dry-run"
           }
@@ -10184,7 +10191,8 @@
         "issues": [
           {
             "code": "NO_CV",
-            "message": "The data folder holds no CV",
+            "path": "home",
+            "message": "The data folder holds no CV, in <ROOT>/home/.oriko",
             "hint": "Check --home, or create a CV with the command and the fields it needs",
             "command": "oriko init"
           }

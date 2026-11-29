@@ -35,7 +35,7 @@ export async function saved<F extends string>(
   const edited = edit(stored.master);
   if (Array.isArray(edited)) return edited;
   const text = `${JSON.stringify(edited, null, 2)}\n`;
-  const written = await files.update(cvFile(stored.name), FILE_LIMITS.inputBytes, () => text);
+  const written = await files.update(cvFile(stored.name, 'cv'), FILE_LIMITS.inputBytes, () => text);
   // An edit may make the CV too long. The edit still stands; the answer says so.
   return { ...written, ...fit(edited) };
 }

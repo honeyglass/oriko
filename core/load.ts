@@ -2,6 +2,7 @@
  * The CV and the profile a command on adx names, found, read and checked.
  *
  * Checked, checked: the checked CV, with the named profile applied, and the two files as read.
+ * At, atFields, atHome: where the refusals of the two files stand, at the fields or at home.
  * noStoredCv, chosenName, cvName: the issue of a data folder without a CV, and the CV a call works
  * on, with a profile or without one.
  * storedShape, storedCv: a stored CV or profile checked against its shape, and the CV a call names.
@@ -10,12 +11,13 @@
  * names, and a stored file as it holds it.
  *
  * Both files are read through the root `home`, which keeps them inside the data folder, with the
- * byte limit of the JSON input. adx refuses a file that is too large or holds no JSON.
+ * byte limit of the JSON input. adx refuses a file that is too large or holds no JSON, at the
+ * field of the call that names it (adx decision 93).
  *
- * @example const loaded = await checked(cv, profile);
+ * @example const loaded = await checked(cv, profile, atFields);
  */
 import { Refused } from '@honeyglass/adx';
-import type { File } from '@honeyglass/adx';
+import type { File, Root } from '@honeyglass/adx';
 import { $try, shown } from '@honeyglass/utils/ts';
 import { z } from 'zod';
 import { check } from './check.ts';
@@ -23,7 +25,7 @@ import { Profile } from './cv.schema.ts';
 import type { Master } from './cv.schema.ts';
 import { rejected } from './errors.ts';
 import { FILE_LIMITS } from './files.limits.ts';
-import { cvFile, cvNames, profileFile } from './home.ts';
+import { cvFile, cvNames, home, profileFile } from './home.ts';
 import { SHAPE, cvMismatch, cvRequired, noCv, raised, unknownCv } from './issues.ts';
 import type { Issues, Stored } from './issues.ts';
 import { schemaIssues } from './issues.data.ts';
@@ -33,23 +35,34 @@ import { fileOf } from './place.ts';
 export type Checked = { master: Master; cv: unknown; profile: unknown };
 
 /**
+ * Where a refusal of the stored CV and of the profile stands (adx decision 93): at the field of
+ * the call that names the file, or at the data folder in a list that no field asks for.
+ */
+export type At = { cv: 'cv' | Root; profile: 'profile' | Root };
+export const atFields: At = { cv: 'cv', profile: 'profile' };
+export const atHome: At = { cv: home, profile: home };
+
+/**
  * An issue inside a stored file stands below the field of the call that names the file (adx
  * decision 69): the unknown block of the profile `broken` stands at `profile.blocks.nobody`.
  *
  * @param cv - the name `--cv` gives, which adx found among the stored CVs
  * @param profile - the name `--profile` gives, which adx found among the stored profiles
+ * @param at - where a refusal of each file stands
  * @returns the checked CV; NO_CV, CV_REQUIRED, CV_MISMATCH, UNKNOWN_CV, or what the check finds
  */
 export async function checked(
   cv: string | undefined,
   profile: string | undefined,
+  at: At,
 ): Promise<Checked | Issues<Stored>> {
   const names = await cvNames();
   if (names.length === 0) return [noStoredCv()];
-  const applied = profile === undefined ? undefined : await storedJson(profileFile(profile));
+  const applied =
+    profile === undefined ? undefined : await storedJson(profileFile(profile, at.profile));
   const name = chosenName(names, cv, cvOf(applied));
   if (typeof name !== 'string') return name;
-  const master = await storedJson(cvFile(name));
+  const master = await storedJson(cvFile(name, at.cv));
   const result = check(master, applied);
   if (result.error !== null) return raised(fileOf(master, applied), result.error);
   return { master: result.data, cv: master, profile: applied };
@@ -101,7 +114,7 @@ export async function storedCv(
   if (names.length === 0) return [noStoredCv()];
   const name = cvName(names, cv);
   if (typeof name !== 'string') return name;
-  const master = await storedShape('cv', cvFile(name));
+  const master = await storedShape('cv', cvFile(name, 'cv'));
   return Array.isArray(master) ? master : { name, master };
 }
 
@@ -120,21 +133,27 @@ export async function shownCv(
 ): Promise<{ name: string; master: Master } | Issues<Stored>> {
   const names = await cvNames();
   if (names.length === 0) return [noStoredCv()];
-  const name = chosenName(names, cv, await profileCvOf(profile));
+  const name = chosenName(names, cv, await profileCvOf(profile, 'profile'));
   if (typeof name !== 'string') return name;
-  const master = await storedShape('cv', cvFile(name));
+  const master = await storedShape('cv', cvFile(name, 'cv'));
   return Array.isArray(master) ? master : { name, master };
 }
 
-/** The CV a stored profile names; a refusal of adx for its read, such as no JSON, names none. */
-export async function profileCvOf(profile: string | undefined) {
+/**
+ * A refusal of adx for the read of the profile, such as no JSON, names no CV.
+ *
+ * @param profile - the name of a stored profile, or nothing
+ * @param at - where a refusal of the profile's file stands
+ * @returns the CV the stored profile names, or nothing
+ */
+export async function profileCvOf(profile: string | undefined, at: 'profile' | Root) {
   if (profile === undefined) return undefined;
-  const read = storedJson(profileFile(profile));
+  const read = storedJson(profileFile(profile, at));
   return cvOf(await $try(read, { or: undefined, expected: error => error instanceof Refused }));
 }
 
-/** NO_CV, the one issue of a data folder that holds no CV, for every command alike. */
-export const noStoredCv = () => noCv.issue('The data folder holds no CV');
+/** NO_CV, at the data folder, whose place adx adds to the message (adx decision 97). */
+export const noStoredCv = () => noCv.at(home, 'The data folder holds no CV');
 
 /**
  * adx found --cv in the list already, so only the name a profile holds can be unknown.
