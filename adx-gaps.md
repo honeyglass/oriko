@@ -5,10 +5,10 @@ per gap. The capability and the API form name no tool; "Falls away" says what or
 the gap is closed. "Probe" names a second tool that would need the same; a gap that only oriko
 needs stays oriko's own code and says so.
 
-Counts: 72 entries, 15 gaps. By kind: 47 losses, 19 workarounds, 6 kept own code. W61 to W66 were
+Counts: 73 entries, 15 gaps. By kind: 48 losses, 19 workarounds, 6 kept own code. W61 to W66 were
 logged when oriko took decision 92 (gaps 1 and 15), W67 when it took decisions 98 and 101, W68
-and W69 when it took decision 100, W70 when it took decisions 93 and 97, and W71 and W72 when it
-took decision 94, after the gaps were decided.
+and W69 when it took decision 100, W70 when it took decisions 93 and 97, W71 and W72 when it
+took decision 94, and W73 when it took the roots of decision 96, after the gaps were decided.
 
 ## Where this stands
 
@@ -42,8 +42,11 @@ Decisions 94 and 104, and the parts of 96 for a path field, are built in adx 9de
 runs on it: `--out` answers `PATH_REFUSED` at `out`, kind fix, and takes an absolute path inside
 the working directory, `seed` names its root, and oriko's own `PATH_REFUSED`, which adx now owns,
 is `SOURCE_REFUSED` (the person's name). The log closes W14 and W15, and logs W71 and W72. The
-roots `files` and `assets`, `photo set` and the reads of `assets/` wait for adx 5b (W11, W19,
-W23, W24, W39, W49, W57), the file part of `read` for 99 (W45).
+rest of 96 is built in adx 91224dc, and oriko runs on it: `photo set --file` reads through the
+roots `here`, the working directory, and `files`, below `~`, both only reading, and the icons and
+the placeholder photo come through the root `assets` at the folder the package ships. The log
+closes W11, W19, W20, W21, W23, W24 and W39, and logs W73. The file part of `read` waits for 99
+(W45, W46, W49, W57, W72), since one field takes a path or an address.
 
 How to read the rest of this file:
 
@@ -60,7 +63,7 @@ How to read the rest of this file:
 | 3   | 95              | adx stays; six of oriko's renamed codes go with 96 and 99  |
 | 4   | 93, 94          | the field as in 93; the new code `PATH_REFUSED`            |
 | 5   | 96, 99          | a root that only reads; a remote for the open web          |
-| 6   | 96              | the same root for the files of the package                 |
+| 6   | 96              | a root at a fixed path that only reads, for the package    |
 | 7   | 100, 105, 106   | a declared program, its run and its fake                   |
 | 8   | 101             | inside adx for 8a and 8b; a promise for 8c; 8d in oriko    |
 | 9   | 102             | adx stays; oriko splits `DOWNLOAD_FAILED`                  |
@@ -107,6 +110,8 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 ## 3. A tool cannot raise a code adx owns
 
 - Entries: W1 (workaround), W20, W21, W31, W46, W54, W72 (losses).
+  With 96 in adx 91224dc `NO_PICTURE`, `PICTURE_NOT_A_FILE` and `PICTURE_TOO_LARGE` are gone,
+  since adx reads the picture of `photo set`; W20 and W21 end. The codes of `read` wait for 99.
 - Capability: a tool can raise one of adx's codes for a check only its own code can run, at a
   path and with a message of its own.
 - API form: adx exports its codes, `codes.NOT_A_FILE.at('field', message)`, and
@@ -135,7 +140,7 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 5. A file or an address the person names lies outside every root
 
-- Entries: W19, W45, W48 (kept own code), W24 (workaround), W14 (loss).
+- Entries: W19, W45, W48 (kept own code), W24 (workaround), W14, W73 (losses).
 - Capability: a tool can read a file anywhere on the disk and load from an https address, both
   named by the call, under checks adx owns; and a handler knows the working directory.
 - API form: `z.file({ anywhere: true, limit })` for a path field, `remote.named({ limit,
@@ -146,19 +151,22 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 - Falls away: `readBounded` of `core/files.ts`, the read in `classic/images.ts`,
   `read/sources.ts`, `read/web.ts` and `read/address.ts`; a dry run then provably sends nothing.
   With 96 in adx 9de3e5c W14 ends: `--out` takes an absolute path inside the working directory.
-  The root `files` and `photo set` wait for adx 5b, where a relative path of a root that only
-  reads starts at the working directory (the person, 2026-11-29). The file part of `read`
-  waits for 99, since one field takes a path or an address (the coordinator, variant B).
+  With adx 91224dc `photo set --file` is `inFile([here, files], { as: 'photo' })`: a relative
+  path counts from the working directory, an absolute one lies there or below `~`; the read in
+  `classic/images.ts` falls away, and W19 and W24 end. W73 logs that a link to a picture is no
+  file. The file part of `read` waits for 99, since one field takes a path or an address (the
+  coordinator, variant B); `readBounded` stays for it.
 
 ## 6. The files a package ships lie in no root
 
-- Entries: W11, W39 (kept own code).
+- Entries: W11, W39 (kept own code), both closed.
 - Capability: a tool can read the files it ships through adx.
 - API form: `root.shipped('assets', import.meta.dirname)`, read-only.
 - Probe: passes. A scaffolding tool reads its templates this way.
 - Falls away: the `node:fs` reads of `assets/` in `classic/docx.ts` and `cv/init.ts`.
-  Waits for adx 5b: adx has no source for such a root, and the person decided a root with a
-  fixed absolute path, only with `readOnly: true` (2026-11-29).
+  Closed by 96 in adx 91224dc, a root at a fixed absolute path that only reads, as the person
+  decided (2026-11-29): `root('assets', join(import.meta.dirname, '..', 'assets'), { does,
+  readOnly: true })`. Both reads fall away; the fonts stay a path for LibreOffice (gap 7).
 
 ## 7. A tool cannot declare a program it runs
 
@@ -240,8 +248,9 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 - Probe: passes. Any tool with a path field has an example that needs a file.
 - Falls away: the two examples that name a file of the package relative to its root; the
   program is checked by the kit again (13 of 15 probes pass today).
-  104 is built in adx 9de3e5c and oriko takes it: `seed: { home }`. The two examples and the
-  probes of the program wait with gap 5, since `photo set` and `read` read no root yet.
+  104 is built in adx 9de3e5c and oriko takes it: `seed: { home, here }`. The example of
+  `photo set` names `me.png` from the seed of `here`, and W23 ends. The example of `read` and the
+  probes of the program wait with the file part of `read` for 99 (W49, W57).
 
 ## 14. A named command shows an invisible character raw
 
