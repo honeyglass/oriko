@@ -2,6 +2,7 @@
  * The .docx of a CV: tables with invisible borders, one page table per page of the plan.
  *
  * render: the bytes of the .docx for a checked CV and its plan, for Google Docs or LibreOffice.
+ * shippedIcons, Icons: the icons the package ships, which render draws.
  * Engine: the program that sets the .docx.
  *
  * Google Docs drops or misplaces floating shapes, so every position is a table cell, and each
@@ -10,10 +11,11 @@
  * LibreOffice sets the same .docx apart from Google Docs in a few places. Its .docx carries other
  * values there, so its PDF shows the page Google Docs shows; LOOKS holds both sets.
  *
- * @example const docx = await render(cv, plan, { bytes: readFileSync('photo.png'), file: 'cv' });
+ * adx reads the icons through the root `assets` only inside a call, so the command reads them
+ * and hands them to render.
+ *
+ * @example const docx = await render(cv, plan, { bytes, file: 'cv' }, await shippedIcons());
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { trySync$ } from '@honeyglass/utils/ts';
 import {
   AlignmentType,
@@ -42,6 +44,8 @@ import type { Issues, Stored } from '../core/issues.ts';
 import * as issue from './issues.ts';
 import { CV_LIMITS, ICONS } from '../core/cv.limits.ts';
 import type { Block, Master } from '../core/cv.schema.ts';
+import { FILE_LIMITS } from '../core/files.limits.ts';
+import { assets } from '../core/home.ts';
 import { spacedRole } from '../core/measure.ts';
 import { HEIGHT, SPACE, WIDTH } from '../core/metrics.ts';
 import type { Column, Heading, Placed, Plan } from '../core/place.ts';
@@ -59,7 +63,6 @@ const COLOR = {
 const FONT = { sans: 'Open Sans', light: 'Open Sans Light', head: 'Calibri', symbol: 'Arial' };
 /** The edge length of each contact icon, in pt. */
 const ICON_SIZE = { pin: 9.64, home: 9.64, phone: 7.94, mail: 8.79, globe: 7.94 } as const;
-const ASSETS = join(import.meta.dirname, '..', 'assets');
 const NAME_COLUMNS = [754, 1190, 1190, WIDTH.name];
 const GUTTER = WIDTH.page - WIDTH.left - WIDTH.right;
 
@@ -102,12 +105,9 @@ const PIXEL = 15;
 /** The timeline drawn as a column for LibreOffice, 1 pt wide as Google Docs draws the border. */
 const LINE_WIDTH = 20;
 
-type Images = {
-  photo: Uint8Array;
-  bar: Uint8Array;
-  jobPin: Uint8Array;
-  icons: Record<(typeof ICONS)[number], Uint8Array>;
-};
+/** The pin of a job, and one icon per kind of contact line. */
+export type Icons = { jobPin: Uint8Array; contact: Record<(typeof ICONS)[number], Uint8Array> };
+type Images = { photo: Uint8Array; bar: Uint8Array; jobPin: Uint8Array; icons: Icons['contact'] };
 type Cell = Paragraph | Table;
 type Job = Extract<Block, { kind: 'job' }>;
 
@@ -120,6 +120,7 @@ export type Photo = { bytes: Uint8Array; file: Stored };
  * @param cv - a checked CV
  * @param plan - the plan place() made for this CV
  * @param photo - the photo, a PNG or JPEG file, and the file that names it
+ * @param icons - the icons the package ships, from shippedIcons
  * @param engine - the program that sets the .docx; Google Docs when left out
  * @returns the bytes of the .docx, the same for the same input; PHOTO_UNREADABLE at
  *   `person.photo` below the file that names the photo
@@ -128,25 +129,29 @@ export async function render(
   cv: Master,
   plan: Plan,
   photo: Photo,
+  icons: Icons,
   engine: Engine = 'google',
 ): Promise<Uint8Array | Issues<Stored>> {
   const round = trySync$(() => circlePhoto(photo.bytes));
   if (round.error !== null)
     return [issue.photoUnreadable.at([photo.file, 'person', 'photo'], UNREADABLE)];
-  const images = { photo: round.data, ...packagedImages() };
+  const bar = solidPng(170, 23, COLOR.bar);
+  const images = { photo: round.data, bar, jobPin: icons.jobPin, icons: icons.contact };
   return stable(await Packer.toBuffer(document(cv, plan, images, LOOKS[engine])));
 }
 
-function packagedImages() {
-  const icon = (name: string) => readFileSync(join(ASSETS, `${name}.png`));
-  const icons = {
-    pin: icon('pin'),
-    home: icon('home'),
-    phone: icon('phone'),
-    mail: icon('mail'),
-    globe: icon('globe'),
-  };
-  return { bar: solidPng(170, 23, COLOR.bar), jobPin: icon('job-pin'), icons };
+/**
+ * A refusal of an icon stands at the root `assets`, since no field of the call names it.
+ *
+ * @returns the icons of `assets/`, each read with the photo byte limit
+ */
+export async function shippedIcons(): Promise<Icons> {
+  const icon = (name: string) =>
+    assets.file(`${name}.png`, { at: assets, as: 'icon' }).bytes(FILE_LIMITS.photoBytes);
+  const [jobPin, pin, home, phone, mail, globe] = await Promise.all(
+    ['job-pin', ...ICONS].map(icon),
+  );
+  return { jobPin, contact: { pin, home, phone, mail, globe } };
 }
 
 function document(cv: Master, plan: Plan, images: Images, look: Look) {

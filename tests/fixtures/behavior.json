@@ -400,8 +400,8 @@
                 "type": "object",
                 "properties": {
                   "file": {
-                    "type": "string",
-                    "description": "the picture, a PNG or JPEG file anywhere on the disk; a relative path starts at the working directory"
+                    "description": "the picture, a PNG or JPEG file of at most 20000000 bytes: a relative path starts at the working directory, an absolute one lies there or below the folder of --files, the home folder by default",
+                    "type": "string"
                   },
                   "cv": {
                     "description": "the name of one CV; may be left out when the data folder holds one CV or the profile names it",
@@ -1086,6 +1086,22 @@
               "root": "work",
               "does": "takes the documents build writes",
               "place": "the working directory"
+            },
+            {
+              "root": "here",
+              "does": "holds the files the person names from the working directory",
+              "place": "the working directory"
+            },
+            {
+              "root": "files",
+              "does": "holds the files the person names, which oriko only reads",
+              "place": "~",
+              "variable": "ORIKO_FILES",
+              "option": "--files"
+            },
+            {
+              "root": "assets",
+              "does": "holds the icons and the placeholder photo oriko ships"
             }
           ],
           "remotes": [],
@@ -1281,11 +1297,6 @@
               "hint": "Leave out --cv, or change the field cv of the profile"
             },
             {
-              "code": "SOURCE_REFUSED",
-              "kind": "fix",
-              "hint": "Check the path and that you may read and write there"
-            },
-            {
               "code": "JSON_TOO_LARGE",
               "kind": "fix",
               "hint": "Send at most 1000000 bytes; a CV is a few thousand"
@@ -1346,21 +1357,6 @@
               "hint": "Use a PNG or JPEG file, for example with \"oriko photo set --file <file>\""
             },
             {
-              "code": "NO_PICTURE",
-              "kind": "fix",
-              "hint": "Check the path, or pass the full path of the file"
-            },
-            {
-              "code": "PICTURE_NOT_A_FILE",
-              "kind": "fix",
-              "hint": "Pass the path of a file, not of a folder"
-            },
-            {
-              "code": "PICTURE_TOO_LARGE",
-              "kind": "fix",
-              "hint": "Send at most 20000000 bytes; a CV is a few thousand, a photo a few million"
-            },
-            {
               "code": "CV_EXISTS",
               "kind": "fix",
               "hint": "Choose another name, or change that CV with cv update and the block commands"
@@ -1409,6 +1405,11 @@
               "code": "SOURCE_NOT_A_FILE",
               "kind": "fix",
               "hint": "Pass the path of a file, not of a folder"
+            },
+            {
+              "code": "SOURCE_REFUSED",
+              "kind": "fix",
+              "hint": "Check the path and that you may read and write there"
             },
             {
               "code": "SOURCE_TOO_LARGE",
@@ -1634,6 +1635,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "lists": [],
@@ -1783,6 +1789,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -1878,6 +1889,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "lists": ["cv", "profile", "block"],
@@ -2222,6 +2238,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "lists": [],
@@ -2332,6 +2353,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {},
@@ -2562,6 +2588,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {},
@@ -2688,6 +2719,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -2809,6 +2845,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -2942,6 +2983,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -3021,6 +3067,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -3119,8 +3170,8 @@
             "type": "object",
             "properties": {
               "file": {
-                "type": "string",
-                "description": "the picture, a PNG or JPEG file anywhere on the disk; a relative path starts at the working directory"
+                "description": "the picture, a PNG or JPEG file of at most 20000000 bytes: a relative path starts at the working directory, an absolute one lies there or below the folder of --files, the home folder by default",
+                "type": "string"
               },
               "cv": {
                 "description": "the name of one CV; may be left out when the data folder holds one CV or the profile names it",
@@ -3138,7 +3189,7 @@
               "field": "file",
               "option": "--file",
               "takes": "text",
-              "does": "the picture, a PNG or JPEG file anywhere on the disk; a relative path starts at the working directory",
+              "does": "the picture, a PNG or JPEG file of at most 20000000 bytes: a relative path starts at the working directory, an absolute one lies there or below the folder of --files, the home folder by default",
               "required": true
             },
             {
@@ -3184,10 +3235,15 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
-            "file": "assets/placeholder.png",
+            "file": "me.png",
             "profile": "acme"
           },
           "lists": ["cv", "profile"],
@@ -3497,6 +3553,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -3596,6 +3657,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -3681,6 +3747,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -3800,6 +3871,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -3899,6 +3975,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -3999,6 +4080,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -4094,6 +4180,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -4199,6 +4290,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -4327,6 +4423,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -4438,6 +4539,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -4529,6 +4635,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -4614,6 +4725,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -4707,6 +4823,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {
@@ -9749,7 +9870,7 @@
             "path": "cv",
             "message": "The photo cvs/jane.png exists and holds other bytes",
             "hint": "add --replace to overwrite cvs/jane.png",
-            "command": "oriko photo set --file me.png --cv jane --replace --dry-run"
+            "command": "oriko photo set --file <ROOT>/work/me.png --cv jane --replace --dry-run"
           }
         ]
       }
@@ -9775,7 +9896,7 @@
             "path": "cv",
             "message": "The photo cvs/jane.png exists and holds other bytes",
             "hint": "add --replace to overwrite cvs/jane.png",
-            "command": "oriko photo set --file me.png --cv jane --replace --dry-run"
+            "command": "oriko photo set --file <ROOT>/work/me.png --cv jane --replace --dry-run"
           }
         ]
       }
@@ -10027,6 +10148,11 @@
               "option": "--home",
               "takes": "text",
               "does": "the folder of the root home, in place of ORIKO_HOME"
+            },
+            {
+              "option": "--files",
+              "takes": "text",
+              "does": "the folder of the root files, in place of ORIKO_FILES"
             }
           ],
           "example": {}

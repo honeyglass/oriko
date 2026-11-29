@@ -12,7 +12,7 @@
 import { tool } from '@honeyglass/adx';
 import { set as photoSet } from '../classic/photo.ts';
 import { Block, ContactItem, Item, Master, Profile } from '../core/cv.schema.ts';
-import { cvNames, home, profileNames, work } from '../core/home.ts';
+import { assets, cvNames, files, here, home, profileNames, work } from '../core/home.ts';
 import { init } from '../cv/init.ts';
 import { cvs } from '../cv/list.ts';
 import { show } from '../cv/show.ts';
@@ -31,7 +31,7 @@ export const oriko = tool({
   version: '0.1.0',
   does: 'builds a two-column CV as .docx or PDF from a master file and a profile per job posting',
   skill: 'oriko',
-  roots: [home, work],
+  roots: [home, work, here, files, assets],
   // What a caller writes and no command takes whole, so a SCHEMA issue inside one names its
   // shape, such as `oriko schema item`; adx knows a shape by its value, the one the input or
   // check() names. block, item and contact share their word with a group: `oriko schema block`

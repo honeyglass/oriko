@@ -9,13 +9,16 @@
  * them one after the other, so a failed second rename leaves the photo moved, and the answer's state
  * names it. A photo is kept data, so a stored one is replaced only with --replace (adx decision 70).
  *
+ * adx reads the picture through the roots `here` and `files`, which only read: from the working
+ * directory, or below the folder of --files, and never past the photo byte limit.
+ *
  * @example const { exit, out } = await run(oriko, ['photo', 'set', '--file', '/tmp/me.png']);
  */
-import { effect } from '@honeyglass/adx';
+import { effect, inFile } from '@honeyglass/adx';
 import type { File } from '@honeyglass/adx';
 import { z } from 'zod';
 import { FILE_LIMITS } from '../core/files.limits.ts';
-import { cvFile, cvNames, home, profileFile } from '../core/home.ts';
+import { cvFile, cvNames, here, home, files as named, profileFile } from '../core/home.ts';
 import type { Issues, Stored } from '../core/issues.ts';
 import { chosenName, noStoredCv, storedShape } from '../core/load.ts';
 import { cv, profile } from '../core/options.ts';
@@ -25,24 +28,20 @@ import { squarePhoto } from './images.ts';
 export const set = effect({
   does: 'stores the square photo of a CV, or of one profile',
   input: z.object({
-    // The picture may lie anywhere on the disk, so it is a plain path that ./images.ts reads,
-    // not a file of a root.
-    file: z
-      .string()
-      .describe(
-        'the picture, a PNG or JPEG file anywhere on the disk; a relative path starts at the working directory',
-      ),
+    file: inFile([here, named], { as: 'photo' }).describe(
+      `the picture, a PNG or JPEG file of at most ${FILE_LIMITS.photoBytes} bytes: a relative path starts at the working directory, an absolute one lies there or below the folder of --files, the home folder by default`,
+    ),
     cv,
     profile,
   }),
-  // A path of this machine would stand in the schema, so the example names the placeholder of the
-  // package, relative to its root, for a profile without a photo of its own.
-  example: { file: 'assets/placeholder.png', profile: 'acme' },
+  // A path of this machine would stand in the schema, so the example names a picture of the
+  // working directory, for a profile without a photo of its own.
+  example: { file: 'me.png', profile: 'acme' },
   values: { cv: cvChoices, profile: profileChoices },
   plan: async ({ file, cv, profile }, { files, refuse }) => {
     const owner = await ownerOf(cv, profile);
     if (Array.isArray(owner)) return refuse(...owner);
-    const picture = await squarePhoto(file);
+    const picture = squarePhoto(await file.bytes(FILE_LIMITS.photoBytes));
     if (Array.isArray(picture)) return refuse(...picture);
     return {
       photo: files.write(home.file(owner.photo, { at: owner.at, as: 'photo' }), picture),

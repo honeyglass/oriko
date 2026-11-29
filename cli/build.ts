@@ -13,7 +13,7 @@
 import { effect, multiline, outFile, read, tell } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
 import { z } from 'zod';
-import { render } from '../classic/docx.ts';
+import { render, shippedIcons } from '../classic/docx.ts';
 import type { Engine } from '../classic/docx.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { home, work } from '../core/home.ts';
@@ -136,8 +136,8 @@ async function planned(
 }
 
 /**
- * Only the classic look shows the photo, so only it reads the photo file, through the root home
- * with the photo byte limit. The terminal look sets alike in Google Docs and LibreOffice, so only
+ * Only the classic look shows the photo and the icons, so only it reads the photo file, through
+ * the root home with the photo byte limit, and the icons the package ships. The terminal look sets alike in Google Docs and LibreOffice, so only
  * the classic one takes the engine.
  *
  * @param sheet - the checked CV and its plan
@@ -156,5 +156,5 @@ async function rendered({ loaded, plan }: Sheet, style: (typeof STYLES)[number],
   const at = file === 'profile' ? file : loaded.cvAt;
   const photo = home.file(loaded.master.person.photo, { at, as: 'photo' });
   const bytes = await photo.bytes(FILE_LIMITS.photoBytes);
-  return render(loaded.master, plan, { bytes, file }, engine);
+  return render(loaded.master, plan, { bytes, file }, await shippedIcons(), engine);
 }

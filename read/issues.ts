@@ -2,14 +2,14 @@
  * The codes `oriko read` raises on adx, each declared once with its kind and hint.
  *
  * nothingToRead, profileMissing: a call that names no source, and a posting without a profile.
- * sourceNotFound, sourceNotAFile, sourceTooLarge: a source file that cannot be read.
+ * sourceNotFound, sourceNotAFile, sourceTooLarge, sourceRefused: a source file that cannot be read.
  * unsupportedKind, unreadable, noText: a document oriko cannot turn into text.
  * addressNotAllowed, privateAddress, tooManyRedirects, encodingNotAllowed, httpStatus: a download
  * the checks refuse.
  * downloadFailed, siteBusy: a download a later call may finish.
  *
- * adx owns MISSING_INPUT, FILE_NOT_FOUND, NOT_A_FILE, INPUT_TOO_LARGE, URL_NOT_ALLOWED,
- * NETWORK_FAILED and SERVER_BUSY, and a tool that declares one does not start, so these codes have
+ * adx owns MISSING_INPUT, FILE_NOT_FOUND, NOT_A_FILE, INPUT_TOO_LARGE, PATH_REFUSED,
+ * URL_NOT_ALLOWED, NETWORK_FAILED and SERVER_BUSY, and a tool that declares one does not start, so these codes have
  * names of their own. A code has one hint, so where the issues of ./issues.data.ts have several,
  * the message names what differs.
  *
@@ -38,6 +38,11 @@ export const sourceNotAFile = code(
   'SOURCE_NOT_A_FILE',
   'fix',
   'Pass the path of a file, not of a folder',
+);
+export const sourceRefused = code(
+  'SOURCE_REFUSED',
+  'fix',
+  'Check the path and that you may read and write there',
 );
 export const sourceTooLarge = code(
   'SOURCE_TOO_LARGE',

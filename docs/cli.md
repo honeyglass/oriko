@@ -86,6 +86,11 @@ A link at a stored profile, photo or posting counts as a stored file: it is refu
 `ALREADY_EXISTS`, and `--replace` replaces the link itself. Notes are never added through a link,
 nor to a CV that is a link.
 
+`photo set --file` reads a picture in the working directory or below the home folder; `--files`
+or `ORIKO_FILES` moves the second folder. A relative path starts at the working directory. A
+picture that is a link, or that lies behind a link to a folder, is refused with `NOT_A_FILE` or
+`NOT_A_FOLDER`: name the file itself.
+
 `init` writes the new CV as `cvs/<cv>.json` and never replaces one: a name that is taken is
 refused with `CV_EXISTS`. Every new CV names the one placeholder photo `placeholder.png` of the
 data folder, which `init` writes once, when it is missing, so the first `photo set` of the CV

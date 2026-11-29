@@ -3,10 +3,11 @@ import { test } from 'node:test';
 import JSZip from 'jszip';
 import { pagePlan } from '../../core/place.ts';
 import { render } from '../../classic/docx.ts';
-import { fixture, photo, unwrap } from '../utils/fixture.ts';
+import { fixture, icons, photo, unwrap } from '../utils/fixture.ts';
 
 const build = async () => {
-  const docx = await render(fixture(), unwrap(pagePlan(fixture())), { bytes: photo(), file: 'cv' });
+  const plan = unwrap(pagePlan(fixture()));
+  const docx = await render(fixture(), plan, { bytes: photo(), file: 'cv' }, icons());
   assert.ok(docx instanceof Uint8Array);
   return docx;
 };
@@ -45,7 +46,7 @@ test('refuses a photo that is no PNG, below the file that names it', async () =>
   const plan = unwrap(pagePlan(fixture()));
   const bytes = Buffer.from('not a png');
   for (const file of ['cv', 'profile'] as const) {
-    const result = await render(fixture(), plan, { bytes, file });
+    const result = await render(fixture(), plan, { bytes, file }, icons());
     assert.deepEqual(Array.isArray(result) ? result.map(issue => [issue.code, issue.path]) : [], [
       ['PHOTO_UNREADABLE', [file, 'person', 'photo']],
     ]);

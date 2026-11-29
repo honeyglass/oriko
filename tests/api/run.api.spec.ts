@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
   chmodSync,
+  cpSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -519,13 +520,18 @@ test('photo set stores the picture as a square PNG for a CV, or for one profile'
     true,
   );
   assert.equal((await call(space, ['build', '--profile', 'acme', '--out', 'acme.docx'])).exit, 0);
-  // A relative path starts at the working directory of the process, and a link is read through.
+  // A relative path starts at the working directory of the call. A link there is no file, since
+  // adx follows a link only on the way into a root.
   const acme = ['photo', 'set', '--profile', 'acme', '--replace', '--file'];
-  assert.equal((await call(space, [...acme, 'assets/placeholder.png'])).exit, 0);
+  cpSync(
+    fileURLToPath(new URL('../../assets/placeholder.png', import.meta.url)),
+    join(space.cwd, 'wide.png'),
+  );
+  assert.equal((await call(space, [...acme, 'wide.png'])).exit, 0);
   assert.equal(PNG.sync.read(readFileSync(join(space.home, 'profiles', 'acme.png'))).width, 300);
   symlinkSync(source, join(space.cwd, 'linked.png'));
-  assert.equal((await call(space, [...acme, join(space.cwd, 'linked.png')])).exit, 0);
-  assert.equal(PNG.sync.read(readFileSync(join(space.home, 'profiles', 'acme.png'))).width, 10);
+  const linked = await call(space, [...acme, join(space.cwd, 'linked.png')]);
+  assert.deepEqual([linked.exit, linked.codes], [1, ['NOT_A_FILE']]);
 });
 
 // adx follows no link at the target of a write: a link at the photo is ALREADY_EXISTS, and
@@ -1230,7 +1236,7 @@ test('refuses bad input with exit code 1 and the code of the reason', async () =
     [['init', '--cv', 'jane', '--json', NEW_CV], 'CV_EXISTS'],
     [['init', '--cv', 'erika', '--json', '{"language":"german"}'], 'SCHEMA'],
     [['photo', 'set'], 'SCHEMA'],
-    [['photo', 'set', '--file', join(space.cwd, 'missing.png')], 'NO_PICTURE'],
+    [['photo', 'set', '--file', join(space.cwd, 'missing.png')], 'FILE_NOT_FOUND'],
     [['photo', 'set', '--file', notes], 'PHOTO_UNREADABLE'],
     [['photo', 'set', '--file', notes, '--profile', 'nobody'], 'NOT_IN_LIST'],
     [['photo', 'set', '--file', notes, '--home', join(space.cwd, 'broken-home')], 'SCHEMA'],
@@ -1704,7 +1710,7 @@ test('checks the call against its command and names every mistake at once', asyn
     [['block', '--home', space.home], [['UNKNOWN_OPTION', 'home']]],
     [['--profile'], [['OPTION_BEFORE_COMMAND', 'profile']]],
     [['photo', 'set'], [['SCHEMA', 'file']]],
-    [['photo', 'set', '--file', join(space.cwd, 'missing.png')], [['NO_PICTURE', 'file']]],
+    [['photo', 'set', '--file', join(space.cwd, 'missing.png')], [['FILE_NOT_FOUND', 'file']]],
   ];
   for (const [argv, expected] of cases) {
     const { exit, answer } = await call(space, argv);
@@ -1792,18 +1798,14 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
     // at a CV is listed and no file.
     [['cvs', '--home', join(space.cwd, 'flat')], 'NOT_A_FOLDER', 'home'],
     [['show', '--home', join(space.cwd, 'nested')], 'NOT_A_FILE', 'cv'],
-    [['photo', 'set', '--file', space.cwd], 'PICTURE_NOT_A_FILE', 'file'],
-    [['photo', 'set', '--file', join(space.cwd, 'huge.png')], 'PICTURE_TOO_LARGE', 'file'],
-    [['photo', 'set', '--file', join(space.cwd, 'pipe.png')], 'PICTURE_NOT_A_FILE', 'file'],
+    [['photo', 'set', '--file', space.cwd], 'NOT_A_FILE', 'file'],
+    [['photo', 'set', '--file', join(space.cwd, 'huge.png')], 'INPUT_TOO_LARGE', 'file'],
+    [['photo', 'set', '--file', join(space.cwd, 'pipe.png')], 'NOT_A_FILE', 'file'],
     [['show', '--home', join(space.cwd, 'piped')], 'NOT_A_FILE', 'cv'],
     [['build', '--profile', 'piped', '--out', 'p.docx', '--dry-run'], 'NOT_A_FILE', 'profile'],
-    [['photo', 'set', '--file', join(space.cwd, 'locked.png')], 'SOURCE_REFUSED', 'file'],
-    [['photo', 'set', '--file', join(space.cwd, 'notes.txt', 'x.png')], 'SOURCE_REFUSED', 'file'],
-    [
-      ['photo', 'set', '--file', join(space.cwd, `${'a'.repeat(300)}.png`)],
-      'SOURCE_REFUSED',
-      'file',
-    ],
+    [['photo', 'set', '--file', join(space.cwd, 'locked.png')], 'PATH_REFUSED', 'file'],
+    [['photo', 'set', '--file', join(space.cwd, 'notes.txt', 'x.png')], 'NOT_A_FOLDER', 'file'],
+    [['photo', 'set', '--file', join(space.cwd, `${'a'.repeat(300)}.png`)], 'SCHEMA', 'file'],
     [['show', '--profile', 'acme', '--home', join(space.cwd, 'nowhere')], 'ROOT_NOT_FOUND', 'home'],
     [['show', '--profile', 'ghost'], 'UNKNOWN_CV', 'profile.cv'],
     [['plan', '--home', join(space.cwd, 'notes.txt')], 'ROOT_NOT_FOUND', 'home'],
