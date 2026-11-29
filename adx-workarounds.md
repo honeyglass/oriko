@@ -192,6 +192,12 @@ each move, with their sources.
   or of the call. The coordinator held the point for the person (2026-11-29); the icons stay read
   with node:fs. The fonts reach LibreOffice as a path in `fonts.conf`, by no read, which 96 does
   not cover (gap 7, B4)
+  closed: adx decision 96 (adx 91224dc), a root at a fixed absolute path that only reads:
+  `assets` of `core/home.ts`, `root('assets', join(import.meta.dirname, '..', 'assets'), { does,
+  readOnly: true })`. `shippedIcons` of `classic/docx.ts` reads the six icons through it with the
+  photo byte limit, inside the call, and `cli/build.ts` hands them to `render`, since adx refuses a
+  read of a root outside a call (`DECLARATION`, measured). The root takes no option and `schema`
+  shows no place. The fonts stay a path in `fonts.conf` for LibreOffice, no read (gap 7, B4)
 - W12 cli/build.ts:150
   gap: a file read through a root answers adx's refusals, which stand at no field, and a file past
   the limit is `STORED_INVALID` (guide "Reading a file")
@@ -335,6 +341,12 @@ each move, with their sources.
   field takes a path relative to its root, so `--file me.png` would start at the home folder, not
   at the working directory. The coordinator held the point for the person (2026-11-29); `photo
   set` keeps `readBounded`
+  closed: adx decision 96 (adx 91224dc): `--file` is `inFile([here, files], { as: 'photo' })`, with
+  `here` on the working directory and `files` at `~` (`--files`, ORIKO_FILES), both only reading.
+  `oriko photo set --file me.png` reads `me.png` of the working directory, `--file
+  ~/Pictures/me.png` the file below the home folder, and `/etc/hosts` is `PATH_OUTSIDE` at `file`
+  (measured; tests/api/run.api.spec.ts). `squarePhoto` takes the bytes adx read; `photo set` no
+  longer calls `readBounded`. W73 logs what is stricter
 - W20 classic/issues.ts:21
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet")
   call: `oriko photo set --file missing.png`, `oriko photo set --file .`, and
@@ -347,6 +359,10 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W2
+  closed: adx decision 96 (adx 91224dc): adx reads the picture, so it raises its own codes at `file`:
+  `FILE_NOT_FOUND`, `NOT_A_FILE` (a folder, a pipe) and `INPUT_TOO_LARGE`, each kind fix, and
+  `PATH_REFUSED` for a file nobody may read (measured). `NO_PICTURE`, `PICTURE_NOT_A_FILE` and
+  `PICTURE_TOO_LARGE` are gone; the photo byte limit stands in the text of `--file`
 - W21 classic/images.ts:79
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet")
   call: `oriko photo set --file me.png`, where the read of `me.png` fails with a system error outside
@@ -360,6 +376,9 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W2
+  closed: adx decision 96 (adx 91224dc): adx reads the picture through a path field, so a system error
+  outside the list of 94 is `SYSTEM_REFUSED` at `file`, kind ask (93). Read in adx
+  `src/files/system.ts`, not measured: no test can make a read fail with EIO
 - W22 classic/photo.ts:99
   gap: a stored file read through a root answers adx's refusals, which stand at no field (guide
   "Reading a file")
@@ -393,6 +412,9 @@ each move, with their sources.
   open: adx decision 104 (adx 9de3e5c) is taken, `seed: { home }` in
   tests/api/conformance.api.spec.ts, but the example still names `assets/placeholder.png`, since
   `photo set` reads no root yet (W19); it falls away with W19
+  closed: adx decisions 96 and 104 (adx 91224dc): the example names `me.png`, which a seed of the root
+  `here` puts into the working directory of each probe (`seed: { home, here }`), so it no longer
+  depends on the folder the test runs in
 - W24 classic/images.ts:59
   gap: adx hands a handler no working directory of the call, and `run` of the test kit sets only the
   root made with `cwd` and leaves `process.cwd()` as it is (guide "Testing your tool")
@@ -406,6 +428,8 @@ each move, with their sources.
   golden: no difference
   open: waits with W19; a path field of the root `files` would start at that root, and no handler
   would need the working directory
+  closed: adx decision 96 (adx 91224dc): a relative `--file` counts from the root `here`, the working
+  directory of the call, which `run` of the test kit sets with `cwd`; no handler needs it
 - W25 classic/photo.ts:49
   gap: a write follows a link at its target to a file inside the root and writes through it, while
   the guide says a link at the target is replaced (guide "Files the call names"; adx
@@ -695,6 +719,9 @@ each move, with their sources.
   same gap as: W11
   open: as W11, the source of a root for the files of the package is held for the person
   (coordinator, 2026-11-29); `assets/placeholder.png` stays read with node:fs
+  closed: adx decision 96 (adx 91224dc): init reads `placeholder.png` through the root `assets`, as
+  "placeholder photo", at the root `assets`, with the photo byte limit, only when the data folder
+  has none
 - W40 cv/show.ts:43
   gap: one source answers both the list of an option given without a value and the check of a
   value the call gives (guide "Options and their values")
@@ -1345,6 +1372,24 @@ each move, with their sources.
   kind: loss
   golden: call 2 lists `SOURCE_REFUSED` in place of oriko's `PATH_REFUSED`
   same gap as: W46
+  open: since adx 91224dc (decision 96) `photo set` reads through the roots `here` and `files` and
+  raises adx's `PATH_REFUSED`; `SOURCE_REFUSED` serves the sources of `read` alone, until 99, so
+  it moved to `read/issues.ts`
+- W73 classic/photo.ts:31
+  gap: a path field follows a link only on the way into its root (adx decision 96), and a read
+  follows no link below it (92)
+  call: `oriko photo set --file linked.png --profile acme`, where `linked.png` of the working
+  directory is a link to a picture, and `--file dirlink/x.png`, where `dirlink` is a link to a
+  folder
+  today: before adx 91224dc `readBounded` opened the path as the system does, through every link, and
+  stored the picture
+  now: `NOT_A_FILE` at `file`, "The photo linked.png is a link, not a regular file", and
+  `NOT_A_FOLDER` at `file`, "The photo dirlink/x.png goes through dirlink, which is a link, not a
+  folder", each kind fix (measured; tests/api/run.api.spec.ts). The person passes the real path
+  proposal: none; decision 96 states that links are followed only on the way into the root
+  kind: loss
+  golden: no difference
+  same gap as: W65
 
 ## Passing outside the golden
 
@@ -1452,6 +1497,10 @@ Every record that differs from the golden before the move, by its call number in
 | 129 | `cvs` in a home without `~/.oriko` | `NO_CV` stands at `home`, "The data folder holds no CV, in <ROOT>/home/.oriko"; hint and command are the same | listed: adx decision 97 (`noCv.at(home, …)`), adx b2894e5; ends the losses W3 and W4 |
 | 2 | `schema` | `codes` names adx's `PATH_REFUSED`, kind fix, hint "Pass another path, or ask the person for the rights on this one", and oriko's code of the same name is `SOURCE_REFUSED`, with its kind and hint | listed: adx decision 94 (adx 9de3e5c), `PATH_REFUSED` is adx's; the name `SOURCE_REFUSED` the person's (2026-11-29), log W72 |
 | 122, 123 | `cvs --home relative-home`, `cvs --home posting.txt` | `ROOT_NOT_FOUND` stands at `home`; message, kind and hint are the same | listed: adx decision 97 (a refusal of a root at the start stands at the root), finding F4 of package 4, which D46 moved into adx package 5, built in adx 9de3e5c |
+| 2 | `schema` | `roots` names `here` "holds the files the person names from the working directory" at "the working directory", `files` "holds the files the person names, which oriko only reads" at `~` with `ORIKO_FILES` and `--files`, and `assets` "holds the icons and the placeholder photo oriko ships" with no place; `codes` loses `NO_PICTURE`, `PICTURE_NOT_A_FILE` and `PICTURE_TOO_LARGE`, and `SOURCE_REFUSED` stands among the codes of `read`; the field `file` of `photo set` names the photo byte limit | listed: adx decision 96 (adx 91224dc), the roots that only read, one at a fixed path; log W11, W19, W20 |
+| 4 to 27, 126 | `schema <command>` for each of the 24 commands, `plan --help` | `options` names `--files`, "the folder of the root files, in place of ORIKO_FILES" | listed: adx decision 96 (adx 91224dc): a root from envDir takes an option of its name (13, 28) |
+| 14 | `schema photo set` | the example names `me.png` in place of `assets/placeholder.png`; `--file` says "the picture, a PNG or JPEG file of at most 20000000 bytes: a relative path starts at the working directory, an absolute one lies there or below the folder of --files, the home folder by default" | listed: adx decision 96 (adx 91224dc), `inFile([here, files], { as: 'photo' })`; log W19, W23 |
+| 118, 119 | `photo set --file me.png --cv jane --dry-run`, `photo set --file me.png --cv jane` | the command of `ALREADY_EXISTS` names the picture from `/`, `--file <ROOT>/work/me.png` | listed: adx decision 96 (adx 91224dc): a step names a path of a list of roots from `/` |
 
 ## Decisions of the coordinator
 
