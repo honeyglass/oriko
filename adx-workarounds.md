@@ -2039,3 +2039,121 @@ work stops only when an approach cannot work at all, and everything else is deci
   reason: oriko's rule in `fileOf` is that a path leads to a value in the file its first part
   names; `profile.language` would point into the profile. No list step of `cv` attaches, so it
   does not mislead as W70 did
+- D51, adx package 5, the worker's forms
+  question: the worker of 94, 96 and 104 chose six forms the decisions leave open: links are
+  followed only on the way into a root; a write into a root that only reads; whether an entry a
+  list walks counts as chosen; how `adxcheck` seeds a root; where a seed of a marker or cwd root
+  goes; how `root()` and `tool()` carry the names of the roots
+  variants: (a) accept them as built; (b) a variant per form
+  choice: a, each written into decision 96 or 104: no link below the folder of a root; a write
+  there is `DECLARATION`, kind bug; a walked entry counts as chosen; `adxcheck --seed ROOT=folder`;
+  a seed of a marker or cwd root goes into the kit's working directory, `SCHEMA` without one;
+  `root()` answers `Root & { name: N }` and `Tool<N>` carries the names as a brand
+  reason: each closes its case by a property the type checker or the walk enforces, with no list
+- D52, adx package 5, a write whose last part is a link
+  question: a write never follows its last part (decision 92); what does it answer when that
+  part is a link to a place outside the root
+  variants: (a) `PATH_OUTSIDE`, with or without `--replace`, and a link inside keeps
+  `ALREADY_EXISTS` or is replaced; (b) follow the link for a write too
+  choice: a, written into decision 96, for every write whatever its field, `inFile` included
+  reason: the target of the write is the link itself, which lies outside; following it would let
+  a write leave the root
+- D53, adx package 5, how a path is named (N3 of the review)
+  question: an absolute path inside a root was named as typed in some messages and relative in
+  others
+  variants: (a) relative to its root everywhere adx names it (`File.rel`, messages, the answer),
+  and a path outside exactly as typed; (b) as typed everywhere
+  choice: a, written into decision 96
+  reason: decision 97, one path is named one way, and a handler gets no path of a root
+- D54, adx package 5, the walk into a root
+  question: how many links the walk follows, and what a seed of a moved root does
+  variants: (a) count links against `SYMLOOP_MAX` = 32, walk linearly, and refuse a seed of any
+  moved root with `SCHEMA`; (b) a limit of adx's own
+  choice: a
+  reason: a definition, POSIX `<limits.h>`, so the walk stops where the system stops; a seed of a
+  moved root would write into a folder the kit did not make
+- D55, adx package 5, the fourth fix round
+  question: does the fourth fix round get a review of its own
+  variants: (a) no, the coordinator verifies it; (b) yes
+  choice: a, by D47
+  reason: it was targeted; the coordinator ran the review's probes and mutations against it
+- D56, adx package 5, B2 of the review (chosen by the person)
+  question: a refusal a handler catches carried the path of a root in its cause
+  variants: (a) rebuild the cause from the sorted issue, and keep the original where only a bug
+  answer shows it; (b) keep the original as the cause
+  choice: a, written into decision 97
+  reason: the person's word: it bends errors.md "Put the original error into `cause`, whole" in
+  where the original stays, not in its content
+- D57, oriko package 5, the code of a refused `read` source (chosen by the person)
+  question: the name of oriko's own code for a source of `read` the system refuses, which no
+  longer fits `PATH_REFUSED` of adx
+  variants: (a) `SOURCE_REFUSED`, in the pattern of `SOURCE_NOT_FOUND`, `SOURCE_NOT_A_FILE` and
+  `SOURCE_TOO_LARGE`; (b) keep `PATH_REFUSED`
+  choice: a; kind fix, the old hint and paths; it serves `read` alone until decision 99 (W72)
+  reason: a code of adx keeps one meaning (decision 95)
+- D58, oriko package 5, the worker's questions
+  question: Q1 which root takes a file the person names; Q3 which words the messages use; Q4
+  whether the sources of `read` move now
+  variants: Q1 (a) `files = root('files', envDir('ORIKO_FILES', '~'), { does, readOnly: true })`;
+  Q3 (a) "photo", "posting", "notes file", "old CV", "placeholder photo", "icon"; Q4 (b) they stay
+  on `readBounded` until decision 99, with no trick through a transform
+  choice: Q1 a, does "holds the files the person names, which oriko only reads"; Q3 a; Q4 b, W45
+  stays open
+  reason: Q1 and Q3 use the words oriko already has; Q4, decision 99 brings the read of a source
+- D59, oriko package 5, the narrower list of decision 94
+  question: adx counts ELOOP, ENAMETOOLONG, EISDIR and EEXIST at `--out` as `SYSTEM_REFUSED`,
+  kind ask, where oriko's list said `PATH_REFUSED`
+  variants: (a) take adx's list and log the loss; (b) keep oriko's list
+  choice: a, W71, kind loss; golden calls 122 and 123 gain `path: home` by decision 97 (F4)
+  reason: oriko may not raise a code of adx (decision 95)
+- D60, adx package 5b, a root at a fixed path (chosen by the person)
+  question: how oriko reads the files it ships, the icons and the placeholder photo, with no new
+  name
+  variants: (a) a fixed absolute path as the source of `root()`, only with `readOnly: true`,
+  built as a small adx package before the oriko part of package 5; (b) a source of a new name
+  choice: a, written into decision 96: no option, `schema` shows no place, the kit reads the real
+  folder and a seed of it is `SCHEMA`, a non-absolute string or a NUL is `DECLARATION`
+  reason: the person's word, "Nur mit readOnly"; closes gap 6 and W39, and W11 for the icons and
+  the placeholder (the fonts stay open, W74)
+- D61, adx package 5b, a relative path of a root that only reads (decided, then withdrawn by the
+  person)
+  question: from where a relative path of a root that only reads counts
+  variants: (a) from the working directory, as an exception to "relative to its root"; (b) a root
+  of its own on `cwd` that only reads, so every path field stays relative to its root
+  choice: first a (03976c4, d97fef7); withdrawn by the person for b, the root `here` (the
+  person's name), `root('here', cwd, { does, readOnly: true })`. The exception's start of the kit
+  in a root folder and its naming went with it; `schema` gets no `root` field; `..` out of the
+  working directory is `PATH_OUTSIDE`; a step names the path from `/`. The withdrawn line stays
+  in decision 96 as history
+  reason: the person's word: no exception to a rule every path field follows
+- D62, adx package 5b, a field over two roots
+  question: with `here`, a picture in the working directory and one below `~` need two roots in
+  one field
+  variants: (a) `inFile` and `dir` take one root or a list, `inFile([here, files], { as })`;
+  (b) two fields
+  choice: a, written into decision 96: a relative path counts from the first root, `..` out of it
+  is `PATH_OUTSIDE` unless it leads into a later root, from the real folder; an absolute path
+  belongs to the first root its way leads into; in none, `PATH_OUTSIDE` named as typed; `rel`
+  relative to the root it lies in; `outFile` keeps one root; a listed root the tool lacks is
+  `DECLARATION` at startup
+  reason: one field keeps one flag, `--file`, as before
+- D63, adx package 5b, the worker's forms and the fourth fix round
+  question: the worker chose no `place` in `schema` for a fixed root and a brand `sourceOf` that
+  exists only as a type; and does the fourth round get a review
+  variants: (a) accept the forms, and no review, by D47; (b) a review
+  choice: a
+  reason: the forms add no name a caller sees; the coordinator ran the round's probes and the
+  mutations M1, M3 and M8 (M1 equivalent after B1)
+- D64, adx package 5c, a missing file a root at a fixed path ships (B1 of the oriko review)
+  question: a missing icon was `FILE_NOT_FOUND`, kind fix, at `assets`, which no call can fix
+  variants: (a) adx answers a refusal at a root at a fixed path for a file or folder no field
+  chose as kind bug, the install is broken; (b) log a loss and wait
+  choice: a, written into decision 96; a path field keeps its kinds, a system error stays
+  `SYSTEM_REFUSED`, kind ask (94); `root.list` of a missing folder there is refused
+  reason: the cause lies in adx, and the agent's kind-fix loop would retry for nothing
+- D65, oriko package 5, the third and fourth fix rounds
+  question: do the rounds after the review get a review of their own
+  variants: (a) no, the coordinator verifies them; (b) yes
+  choice: a, by D47
+  reason: they were named by the review; the coordinator ran the checks, the review's M12, M10
+  and M11 against the new tests, which fail under each, and found the golden unchanged
