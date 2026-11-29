@@ -20,8 +20,8 @@ from the other folders, so every feature can rely on it.
   the largest sizes a CV may have.
 - `check.ts`: checks a CV and its profile, applies the profile, and gives back the CV to build or
   the list of problems.
-- `files.ts`: reads files and pipes up to a size limit, such as a picture or a source of `read`
-  the person names anywhere on the disk.
+- `files.ts`: reads files and pipes up to a size limit, such as a source of `read` the person
+  names anywhere on the disk.
 - `files.limits.ts`: sets how large the JSON input, a photo, and a posting, notes or an old CV may
   be.
 - `metrics.ts`: holds every distance of the page, so the estimate and the finished file use the
@@ -31,8 +31,10 @@ from the other folders, so every feature can rely on it.
   Google Docs lays it out right.
 - `errors.ts`: holds the refusal of oriko's own code, the issues it found and the error behind
   them, and the `Result` that holds either `data` or an `error`.
-- `home.ts`: names the data folder and the working directory for adx, with what each holds, and
-  the CV, profile and posting files in the data folder, each with the field its refusals stand at.
+- `home.ts`: names the folders oriko uses for adx, with what each holds: the data folder, the
+  working directory, the folders of the files a person names, which oriko only reads, and
+  `assets/` of the package; and the CV, profile and posting files in the data folder, each with
+  the field its refusals stand at.
 - `issues.ts`: declares the codes `core/` and several folders raise on adx, holds the input to
   the byte limit of a stored file, and turns an issue of the check or of the page plan into one
   of adx, below the field that names its file or at a place the command picks.
@@ -69,9 +71,9 @@ issues of their own, made by `issues.data.ts`, since an edit answers what does n
 
 - **Uses:** nothing outside itself.
 - **Used by:**
-  - [classic/](../classic/README.md): imports `cv.limits.ts`, `cv.schema.ts`, `errors.ts`,
-    `files.limits.ts`, `files.ts`, `home.ts`, `issues.ts`, `load.ts`, `measure.ts`, `metrics.ts`,
-    `options.ts`, `place.ts`, `sources.ts`, `zip.ts`
+  - [classic/](../classic/README.md): imports `cv.limits.ts`, `cv.schema.ts`, `files.limits.ts`,
+    `home.ts`, `issues.ts`, `load.ts`, `measure.ts`, `metrics.ts`, `options.ts`, `place.ts`,
+    `sources.ts`, `zip.ts`
   - [cli/](../cli/README.md): imports `cv.schema.ts`, `files.limits.ts`, `home.ts`, `issues.ts`,
     `load.ts`, `options.ts`, `place.ts`, `sources.ts`
   - [cv/](../cv/README.md): imports `check.ts`, `cv.limits.ts`, `cv.schema.ts`, `files.limits.ts`,

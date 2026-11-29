@@ -19,7 +19,6 @@ import { shown } from '@honeyglass/utils/ts';
 import type { Rejection } from '../core/errors.ts';
 import { readBounded } from '../core/files.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
-import { sourceRefused } from '../core/issues.ts';
 import type { Issues } from '../core/issues.ts';
 import * as issue from './issues.ts';
 import { textOf } from './text.ts';
@@ -75,7 +74,7 @@ const TURNED: Record<string, Code | undefined> = {
   FILE_NOT_FOUND: issue.sourceNotFound,
   NOT_A_FILE: issue.sourceNotAFile,
   INPUT_TOO_LARGE: issue.sourceTooLarge,
-  PATH_REFUSED: sourceRefused,
+  PATH_REFUSED: issue.sourceRefused,
   UNSUPPORTED_KIND: issue.unsupportedKind,
   DOCUMENT_UNREADABLE: issue.unreadable,
   NO_TEXT: issue.noText,

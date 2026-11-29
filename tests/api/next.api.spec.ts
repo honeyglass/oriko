@@ -153,16 +153,10 @@ test('a success names its next steps, each a command with what it still needs', 
       ['photo', 'set', '--cv', 'jane', '--file', picture, '--replace', '--dry-run'],
       [[`oriko photo set --file ${picture} --cv jane --home ${space.home} --replace`, []]],
     ],
-    // A value that starts with a dash goes after '='; this one resolves against the working
-    // directory of the process to the placeholder of the package.
+    // A step names the picture from /, so it holds in any folder.
     [
-      ['photo', 'set', '--profile', 'acme', '--file=-/../assets/placeholder.png', '--dry-run'],
-      [
-        [
-          `oriko photo set --file=-/../assets/placeholder.png --profile acme --home ${space.home}`,
-          [],
-        ],
-      ],
+      ['photo', 'set', '--profile', 'acme', '--file', 'me.png', '--dry-run'],
+      [[`oriko photo set --file ${picture} --profile acme --home ${space.home}`, []]],
     ],
     [
       ['photo', 'set', '--profile', 'acme', '--file', picture],
@@ -306,30 +300,31 @@ const shellWords = (text: string) =>
     .split('\0')
     .slice(0, -1);
 
-// The command of a refused photo set carries the --file of the call. adx writes a character that
-// does not show as itself, such as a bidi override, as its bytes in $'...', which bash reads back.
+// The command of a read refused for its missing --profile carries the --posting of the call. adx
+// writes a character that does not show as itself, such as a bidi override, as its bytes in
+// $'...', which bash reads back.
 test('a value in a command comes back from the shell as itself, on one line', async () => {
   const space = workspace();
   for (const [value, kind] of VALUES) {
-    const argv = ['photo', 'set', `--file=${value}`, '--profile', 'nobody'];
+    const argv = ['read', `--posting=${value}`];
     const [issue] = (await call(space, argv)).answer.issues ?? [];
     const shown = JSON.stringify(value);
     if (kind === 'refused') {
-      assert.deepEqual([issue?.code, issue?.path], ['SCHEMA', 'file'], shown);
+      assert.deepEqual([issue?.code, issue?.path], ['SCHEMA', 'posting'], shown);
       continue;
     }
     const command = issue?.command ?? '';
     const bytes = command.includes("$'");
     assert.deepEqual([UNSAFE_CHAR.test(command), bytes], [false, kind === 'invisible'], shown);
     const words = shellWords(command);
-    const joined = words.find(word => word.startsWith('--file='))?.slice('--file='.length);
-    assert.equal(joined ?? words[words.indexOf('--file') + 1], value, shown);
+    const joined = words.find(word => word.startsWith('--posting='))?.slice('--posting='.length);
+    assert.equal(joined ?? words[words.indexOf('--posting') + 1], value, shown);
   }
-  const bidi = ['photo', 'set', '--file=bidi‮evil', '--profile', 'nobody'];
+  const bidi = ['read', '--posting=bidi‮evil'];
   const [issue] = (await call(space, bidi)).answer.issues ?? [];
   assert.equal(
     issue?.command,
-    `oriko photo set --file $'bidi\\342\\200\\256evil' --home ${space.home} --profile`,
+    `oriko read --posting $'bidi\\342\\200\\256evil' --home ${space.home} --profile`,
   );
 });
 
