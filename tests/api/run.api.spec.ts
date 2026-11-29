@@ -1863,16 +1863,15 @@ test('writes never follow a link out of the data folder', async () => {
   const space = workspace();
   const victim = join(space.cwd, 'victim.txt');
   writeFileSync(victim, 'untouched');
-  // init keeps whatever stands at the placeholder, a link out of the root too, and writes nothing
-  // through it; a link at the CV is a CV that exists, which init never replaces.
+  // init reads a placeholder that stands there, and adx refuses a link out of the root at the
+  // read; a link at the CV is a CV that exists, which init never replaces.
   symlinkSync(victim, join(space.home, 'placeholder.png'));
   const outside = await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
   assert.deepEqual(
-    [outside.exit, lstatSync(join(space.home, 'placeholder.png')).isSymbolicLink()],
-    [0, true],
+    [outside.exit, outside.codes, existsSync(join(space.home, 'cvs', 'erika.json'))],
+    [1, ['NOT_A_FILE'], false],
   );
   rmSync(join(space.home, 'placeholder.png'));
-  rmSync(join(space.home, 'cvs', 'erika.json'));
   symlinkSync(victim, join(space.home, 'cvs', 'eva.json'));
   const linked = await call(space, ['init', '--cv', 'eva', '--json', NEW_CV]);
   assert.deepEqual([linked.exit, linked.codes], [1, ['CV_EXISTS']]);
@@ -1914,9 +1913,9 @@ test('a refused write leaves none of the files of the command', async () => {
 });
 
 // adx lists every entry of cvs/, so a link or a folder at a CV is a CV that exists, and init never
-// replaces one. The placeholder is written only when nothing stands there, so whatever stands
-// there is kept, and nothing is written through a link.
-test('init refuses a link or a folder at the CV, and keeps what stands at the placeholder', async () => {
+// replaces one. The placeholder is written only when nothing stands there, and one that stands
+// there is read, so a link or a folder there is refused before either file is written.
+test('init refuses a link or a folder at the CV or at the placeholder, and writes nothing', async () => {
   const space = workspace();
   const cvs = join(space.home, 'cvs');
   symlinkSync('jane.json', join(cvs, 'linked.json'));
@@ -1940,7 +1939,7 @@ test('init refuses a link or a folder at the CV, and keeps what stands at the pl
     ],
     ['{}', jane, true],
   );
-  // A placeholder that stands as a link inside or nowhere, or as a folder, is kept and named.
+  // A placeholder that stands as a link inside or nowhere, or as a folder, is no regular file.
   const linked = mkdtempSync(join(tmpdir(), 'oriko-home-'));
   writeFileSync(join(linked, 'mine.png'), photo());
   symlinkSync('mine.png', join(linked, 'placeholder.png'));
@@ -1949,15 +1948,16 @@ test('init refuses a link or a folder at the CV, and keeps what stands at the pl
   const folder = mkdtempSync(join(tmpdir(), 'oriko-home-'));
   mkdirSync(join(folder, 'placeholder.png'));
   for (const at of [linked, nowhere, folder]) {
-    const kept = await call(space, ['init', '--cv', 'eva', '--json', NEW_CV, '--home', at]);
-    assert.deepEqual(
-      [kept.answer.result, lstatSync(join(at, 'placeholder.png')).isFile()],
-      [
-        { cv: { file: 'cvs/eva.json', bytes: 243, replaces: false }, photo: 'placeholder.png' },
-        false,
-      ],
-      at,
-    );
+    for (const dryRun of [[], ['--dry-run']]) {
+      const argv = ['init', '--cv', 'eva', '--json', NEW_CV, '--home', at, ...dryRun];
+      const { exit, answer } = await call(space, argv);
+      const [issue] = answer.issues ?? [];
+      assert.deepEqual(
+        [exit, issue?.code, issue?.path, existsSync(join(at, 'cvs', 'eva.json'))],
+        [1, 'NOT_A_FILE', undefined, false],
+        `${at} ${dryRun}`,
+      );
+    }
   }
   assert.deepEqual(
     [readFileSync(join(linked, 'mine.png')), existsSync(join(nowhere, 'missing.png'))],
@@ -2307,6 +2307,18 @@ test('read replaces a link at the posting only with --replace, and appends no no
   symlinkSync(outside, join(space.home, 'cvs', 'jane.notes.md'));
   assert.deepEqual((await call(space, ['read', '--notes', a])).codes, ['NOT_A_FILE']);
   assert.equal(readFileSync(outside, 'utf8'), 'untouched');
+  // A CV that is a link or a folder is listed, but no command reads it, so it gets no notes.
+  symlinkSync('jane.json', join(space.home, 'cvs', 'linkcv.json'));
+  mkdirSync(join(space.home, 'cvs', 'foldercv.json'));
+  for (const cv of ['linkcv', 'foldercv']) {
+    const { exit, answer } = await call(space, ['read', '--notes', a, '--cv', cv]);
+    const [issue] = answer.issues ?? [];
+    assert.deepEqual(
+      [exit, issue?.code, issue?.path, existsSync(join(space.home, 'cvs', `${cv}.notes.md`))],
+      [1, 'NOT_A_FILE', undefined, false],
+      cv,
+    );
+  }
 });
 
 // The notes of a CV stay within the size of a read file, as each source does.

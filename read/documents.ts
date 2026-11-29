@@ -16,7 +16,7 @@ import type { File, Files } from '@honeyglass/adx';
 import { z } from 'zod';
 import { Id } from '../core/cv.schema.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
-import { cvNames, home, postingFile, profileNames } from '../core/home.ts';
+import { cvFile, cvNames, home, postingFile, profileNames } from '../core/home.ts';
 import type { Issues, Stored } from '../core/issues.ts';
 import { chosenName, noStoredCv, profileCvOf } from '../core/load.ts';
 import { cv } from '../core/options.ts';
@@ -118,11 +118,14 @@ const notesTooLarge = `The input is larger than ${FILE_LIMITS.readBytes} bytes`;
 /**
  * Notes go to the CV the profile names, so a --cv that differs is refused, as for every command.
  * A name of a profile need be no id here, so only a profile the list of the data folder names is
- * read: a name such as ../x never becomes a path.
+ * read: a name such as ../x never becomes a path. The list names every entry of cvs/, so the CV
+ * is read once: adx refuses a link, a folder or a special file there, and no notes are written
+ * for a CV that no command can read.
  *
  * @param cv - the name `--cv` gives, which adx found among the stored CVs
  * @param profile - the name `--profile` gives, stored, new, or any other text
  * @returns the CV of the notes; NO_CV, CV_REQUIRED, CV_MISMATCH or UNKNOWN_CV
+ * @throws adx's refusal of the CV's file, such as NOT_A_FILE
  */
 async function notesCv(
   cv: string | undefined,
@@ -131,7 +134,9 @@ async function notesCv(
   const names = await cvNames();
   if (names.length === 0) return [noStoredCv()];
   const stored = (await profileNames()).find(name => name === profile);
-  return chosenName(names, cv, await profileCvOf(stored));
+  const name = chosenName(names, cv, await profileCvOf(stored));
+  if (typeof name === 'string') await cvFile(name).bytes(FILE_LIMITS.inputBytes);
+  return name;
 }
 
 // Notes append: update for a CV that has notes, write for the first ones.

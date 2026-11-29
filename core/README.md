@@ -73,8 +73,8 @@ issues of their own, made by `issues.data.ts`, since an edit answers what does n
     `options.ts`, `place.ts`, `sources.ts`, `zip.ts`
   - [cli/](../cli/README.md): imports `cv.schema.ts`, `files.limits.ts`, `home.ts`, `issues.ts`,
     `load.ts`, `options.ts`, `place.ts`, `sources.ts`
-  - [cv/](../cv/README.md): imports `check.ts`, `cv.limits.ts`, `cv.schema.ts`, `home.ts`,
-    `issues.ts`, `load.ts`, `options.ts`, `place.ts`, `sources.ts`
+  - [cv/](../cv/README.md): imports `check.ts`, `cv.limits.ts`, `cv.schema.ts`, `files.limits.ts`,
+    `home.ts`, `issues.ts`, `load.ts`, `options.ts`, `place.ts`, `sources.ts`
   - [edit/](../edit/README.md): imports `check.ts`, `cv.limits.ts`, `cv.schema.ts`, `errors.ts`,
     `files.limits.ts`, `home.ts`, `issues.ts`, `load.ts`, `options.ts`, `place.ts`, `sources.ts`
   - [pdf/](../pdf/README.md): imports `issues.ts`
