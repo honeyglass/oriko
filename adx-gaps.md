@@ -47,7 +47,8 @@ roots `here`, the working directory, and `files`, below `~`, both only reading, 
 the placeholder photo come through the root `assets` at the folder the package ships. The log
 closes W11 for the icons and the placeholder, W19, W20, W21, W23, W24 and W39, and logs W73 (a
 picture that is a link), W74 (the fonts, still a path for LibreOffice) and W75 (a missing folder
-of `--files` refuses every command). The file part of `read` waits for 99
+of `--files` refuses every command). adx 7675650 sorts a refusal of a file the package ships as
+kind bug, the install is broken, and oriko runs on it. The file part of `read` waits for 99
 (W45, W46, W49, W57, W72), since one field takes a path or an address.
 
 How to read the rest of this file:
@@ -169,6 +170,7 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
   Closed by 96 in adx 91224dc, a root at a fixed absolute path that only reads, as the person
   decided (2026-11-29): `root('assets', join(import.meta.dirname, '..', 'assets'), { does,
   readOnly: true })`. Both reads fall away; the fonts stay a path for LibreOffice (gap 7, W74).
+  Since adx 7675650 a refusal of a file the package ships is kind bug, the install is broken.
 
 ## 7. A tool cannot declare a program it runs
 
