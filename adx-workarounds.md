@@ -206,13 +206,14 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W2
-  closed: adx decision 93 (adx b2894e5), the photo stands at the field of the file that names it, as `fileOf` finds
-  it: `oriko build --profile piped --out p.docx --dry-run` is `NOT_A_FILE` at `profile`, a missing
-  photo of a profile `FILE_NOT_FOUND` at `profile`, a photo past the limit `STORED_INVALID` at
-  `profile` (tests/api/run.api.spec.ts), and the photo of the CV, `oriko build --cv jane --out
-  cv.docx --dry-run --home …/h` without `photo.png`, `FILE_NOT_FOUND` at `cv`, "The photo photo.png
-  is not in the root home" (measured). The issue stands at the top field, not below it at
-  `person.photo`, since `at` takes a top field or a root (93). The byte limit stays
+  closed: adx decision 93 (adx b2894e5), the photo stands at the field of the file that names
+  it: the profile when it sets the photo, else where the CV stands, which for a CV only a profile
+  names is `profile` (W70): `oriko build --profile piped --out p.docx --dry-run` is `NOT_A_FILE`
+  at `profile`, a missing photo of a profile `FILE_NOT_FOUND` at `profile`, a photo past the limit
+  `STORED_INVALID` at `profile` (tests/api/run.api.spec.ts), and the photo of the CV, `oriko build
+  --cv jane --out cv.docx --dry-run --home …/h` without `photo.png`, `FILE_NOT_FOUND` at `cv`, "The
+  photo photo.png is not in the root home" (measured). The issue stands at the top field, not
+  below it at `person.photo`, since `at` takes a top field or a root (93). The byte limit stays
 - W13 classic/docx.ts:135
   gap: adx fills the command of an issue below a field from the source of that field (decision 69,
   "adx fills `command` from the source of the first part")
@@ -1268,7 +1269,10 @@ each move, with their sources.
   --notes … --profile q` where q names jane and `cvs/jane.notes.md` is a link (`NOT_A_FILE` at
   `profile`, at `cv` with `--cv jane`), and in the photo of that CV, `build --profile q --out
   q.docx --dry-run` (`FILE_NOT_FOUND` at `profile`) (all measured; tests/api/run.api.spec.ts).
-  `photo set` reads no CV a profile names. Golden: no difference
+  `photo set` reads no CV a profile names. Golden: no difference. An issue inside such a CV,
+  such as `SCHEMA`, `PHOTO_UNREADABLE` or a page issue, stays below `cv`, by oriko's rule in
+  `fileOf` that a path leads to a value in the file its first part names; only the refusal of the
+  file itself (93) moves to `profile` (coordinator, 2026-11-29)
 
 ## Passing outside the golden
 

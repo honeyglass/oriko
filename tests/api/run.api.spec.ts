@@ -194,12 +194,22 @@ test('a CV is chosen by --cv, by the profile, or as the only one', async () => {
   assert.deepEqual((await call(space, ['plan', '--cv', 'nobody'])).codes, ['NOT_IN_LIST']);
 });
 
-// The field that named a CV is where its refusal stands (adx decision 93): --cv, or the profile
-// when only the profile names it, whose step then lists the profiles.
-test('a broken CV stands at --cv when the call names it, else at the profile that names it', async () => {
+// The field that named a CV is where a refusal of its file stands (adx decision 93): --cv, or
+// the profile when only the profile names it, whose step then lists the profiles. The same holds
+// for every reader of such a CV: plan, show and its --block, the notes of read, and the photo the
+// CV names in build.
+test('a CV file stands at --cv when the call names it, else at the profile that names it', async () => {
   const space = workspace();
+  const a = join(space.cwd, 'a.md');
+  writeFileSync(a, 'Led the move to Go');
   writeFileSync(join(space.home, 'cvs', 'bad.json'), '{');
   writeFileSync(join(space.home, 'profiles', 'p.json'), JSON.stringify({ cv: 'bad' }));
+  symlinkSync('jane.json', join(space.home, 'cvs', 'jane.notes.md'));
+  writeFileSync(join(space.home, 'profiles', 'q.json'), JSON.stringify({ cv: 'jane' }));
+  const master = readFileSync(join(space.home, 'cvs', 'jane.json'), 'utf8');
+  const nophoto = master.replace('"cvs/jane.png"', '"cvs/gone.png"');
+  writeFileSync(join(space.home, 'cvs', 'nophoto.json'), nophoto);
+  writeFileSync(join(space.home, 'profiles', 'np.json'), JSON.stringify({ cv: 'nophoto' }));
   const byProfile = await call(space, ['plan', '--profile', 'p']);
   const byCv = await call(space, ['plan', '--profile', 'p', '--cv', 'bad']);
   assert.deepEqual(
@@ -211,6 +221,22 @@ test('a broken CV stands at --cv when the call names it, else at the profile tha
       [['STORED_INVALID', 'cv', `oriko plan --profile p --home ${space.home} --cv`]],
     ],
   );
+  const build = ['build', '--out', 'x.docx', '--dry-run'];
+  const cases: [string[], string, string][] = [
+    [['show', '--profile', 'p'], 'STORED_INVALID', 'profile'],
+    [['show', '--profile', 'p', '--cv', 'bad'], 'STORED_INVALID', 'cv'],
+    [['show', '--profile', 'p', '--block', 'awards'], 'STORED_INVALID', 'profile'],
+    [['show', '--profile', 'p', '--cv', 'bad', '--block', 'awards'], 'STORED_INVALID', 'cv'],
+    [['read', '--notes', a, '--profile', 'q'], 'NOT_A_FILE', 'profile'],
+    [['read', '--notes', a, '--profile', 'q', '--cv', 'jane'], 'NOT_A_FILE', 'cv'],
+    [[...build, '--profile', 'np'], 'FILE_NOT_FOUND', 'profile'],
+    [[...build, '--profile', 'np', '--cv', 'nophoto'], 'FILE_NOT_FOUND', 'cv'],
+  ];
+  for (const [argv, code, path] of cases) {
+    const { exit, answer } = await call(space, argv);
+    const [issue] = answer.issues ?? [];
+    assert.deepEqual([exit, issue?.code, issue?.path], [1, code, path], argv.join(' '));
+  }
 });
 
 // A missing default folder holds no CV; ORIKO_HOME moves the folder as --home does.

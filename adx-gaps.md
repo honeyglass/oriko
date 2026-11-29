@@ -95,7 +95,7 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 - Falls away: the `$try(..., { expected: isRefused })` around each read in the two lists; five
   losses end (`STORED_INVALID` without a path).
   The `$try` stays, since decision 93 lets the tool take the refusal of one read and read the next
-  (coordinator, 2026-11-29); the five losses end as listed.
+  (coordinator, 2026-11-29); the losses end as listed, six with W70.
 
 ## 3. A tool cannot raise a code adx owns
 
@@ -121,6 +121,9 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
   at the field, a full disk or an I/O error stays kind ask.
 - Probe: passes. Every tool that writes where the caller says meets a folder without rights.
 - Falls away: nothing in code; five losses end.
+  With decision 93 W27, W43, W44 and W60 end in their place, at the field or the root, and their
+  kind ask stays a taken loss, since 94 keeps a system error at a stored file `SYSTEM_REFUSED`;
+  W15 stays open for 94.
 
 ## 5. A file or an address the person names lies outside every root
 
