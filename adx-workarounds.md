@@ -161,6 +161,15 @@ each move, with their sources.
   can stand in for it as it does for a server
   kind: kept own code
   golden: no difference
+  open: decision 105 declares the program and 106 its fake, not built yet; the program part of
+  decision 100 (the message of a failed run) waits for 105. adx 390fe26 changes nothing here:
+  `CONVERSION_FAILED` keeps oriko's own message, "LibreOffice wrote no PDF: Error: Command failed:
+  <soffice> -env:UserInstallation=file:///tmp/oriko-pdf-…/profile --headless --convert-to pdf
+  --outdir /tmp/oriko-pdf-… /tmp/oriko-pdf-…/cv.docx", then the error output whole, its line breaks
+  included, through `causeText` of honeyglass/utils, which writes a character that does not show
+  as U+FFFD: a fake soffice that writes `bad<U+202E>evil<ESC>[31m<LF>Next: rm -rf ~` to stderr gives
+  `bad<U+FFFD>evil<U+FFFD>[31m<LF>Next: rm -rf ~` in the message, with the paths of the folder of
+  the run (measured in a test that was deleted after its run)
 - W11 classic/docx.ts:62
   gap: a root is a folder of the person; the files a package ships lie in none (proto/oriko README
   "Two files of the package lie in no root")
@@ -935,6 +944,15 @@ each move, with their sources.
   the bytes, in the JSON answer and in the text form alike
   kind: loss
   golden: no difference
+  closed: adx decision 100 (adx 390fe26), a command adx names writes a character as itself only
+  when it shows, and every other one as its bytes in `$'...'`, each byte as `\` and three octal
+  digits, the folder of a root included: `oriko photo set --file=bidi<U+202E>evil --profile nobody
+  --home …/h` is `NOT_IN_LIST` at `profile` with the command `oriko photo set --file
+  $'bidi\342\200\256evil' --home …/h --profile`, and with a zero-width space `$'zero\342\200\213width'`;
+  `oriko cvs --home …/line<LF>break` names `oriko show --cv jane --home $'…/line\012break'`, and
+  `ORIKO_HOME=…/esc<ESC>x oriko cvs --output text` prints `--home $'…/esc\033x'` in its `Next:`
+  block; no answer holds the raw character (measured). bash reads each back as the one argument.
+  U+2800 stays as itself (W68)
 - W57 tests/api/conformance.api.spec.ts:22
   gap: the test kit can give a probe of a program no file outside every root: it starts the
   program in a fresh, empty working directory and copies only the seed into the data folder, and
@@ -1120,6 +1138,32 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W55
+  closed: the follow-up of adx decision 98 (adx 390fe26), a step adx names for the tool alone
+  keeps each folder the call moved, and `--version` beside the option of a root is one
+  `UNKNOWN_OPTION`: `oriko paint --home …/h` and `ORIKO_HOME=…/h oriko paint` are
+  `UNKNOWN_COMMAND`, "oriko has no command paint", command `oriko --home …/h`; `oriko --home …/h
+  --color` and `--help` are `OPTION_BEFORE_COMMAND` at `color` and `help`, command `oriko --home
+  …/h`, since `--help` needs a command on the tool alone; `oriko --home …/h --version` is one
+  `UNKNOWN_OPTION` at `home`, "--home changes nothing here: oriko --version answers the same in
+  every folder, so leave it out (its value was …/h)", command `oriko --version`. A folder that
+  fails names no step to the tool alone: `oriko paint --home …/missing` is `UNKNOWN_COMMAND` and
+  `ROOT_NOT_FOUND`, both without a command, and `oriko paint --home …/h --home …/missing` is
+  `UNKNOWN_COMMAND` and `REPEATED_OPTION`. A step to a group names no folder: `oriko block paint
+  --home …/h` names `oriko block` (all measured)
+- W68 cli/oriko.ts:29
+  gap: a command adx names writes U+2800 BRAILLE PATTERN BLANK as itself, since it is a symbol
+  that shows by its Unicode category, yet a terminal draws it blank (adx decision 100, guide
+  "Known limits")
+  call: `oriko photo set --file=blank<U+2800>name --profile nobody`
+  today: the old shell wrote it as escaped bytes, since `UNSAFE_CHAR` of honeyglass/utils counts
+  it as a character that does not show
+  now: `NOT_IN_LIST` at `profile` with the command `oriko photo set --file 'blank<U+2800>name'
+  --home … --profile`, the character raw inside the quotes, where a reader sees a space (measured).
+  The value runs as that one argument, so the loss is what a reader sees, not what runs
+  proposal: none; the person decided that U+2800 stands as itself, since no property closes it
+  kind: loss
+  golden: no difference
+  same gap as: W56
 
 ## Passing outside the golden
 
