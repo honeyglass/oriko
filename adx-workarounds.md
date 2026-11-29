@@ -83,6 +83,14 @@ each move, with their sources.
   of a root that is no folder is refused instead of counted as empty
   kind: loss
   golden: no difference
+  closed: adx decision 92 (adx 20bf3d9), `oriko cvs` and `oriko profiles` list a link inside or
+  out of the data folder, a folder and a pipe at `cvs/NAME.json` or `profiles/NAME.json` with
+  `fits: false` and `issues: ["NOT_A_FILE"]`, and `--cv` and `--profile` list them; `oriko plan
+  --cv inlink` is `NOT_A_FILE`, kind fix, no path, "cvs/inlink.json is a link, not a regular file"
+  ("a folder", "a special file" for the others), and so is `oriko profile show --profile acme`
+  when `profiles/acme.posting.md` is a folder; a regular file `cvs` is `NOT_A_FOLDER`, kind fix,
+  no path, "cvs is a file, not a folder" (measured). A CV is no longer read through a link inside
+  the data folder, as decision 92 states; an entry that is no regular file counts as a CV (W63)
 - W7 core/options.ts:13
   gap: `--cv` and `--profile` are no global input, since a global field with a source would
   refuse the new name `init` takes (proto/oriko README "What does not fit yet")
@@ -203,6 +211,8 @@ each move, with their sources.
   proposal: a link at the target of a write that leads nowhere is replaced like any other link
   kind: loss
   golden: no difference
+  closed: adx decision 92 (adx 20bf3d9), `oriko build --out loop.docx --dry-run` is exit 0 with
+  `replaces: true`, and the real run replaces the link with the file (measured)
 - W17 cli/build.ts:98
   gap: a write answers its file as the call named it, cleaned, not by its real place inside the root
   (guide "Files the call names")
@@ -214,6 +224,10 @@ each move, with their sources.
   proposal: a write answers the real place of its file inside the root beside the path the call gave
   kind: loss
   golden: no difference
+  closed: adx decision 92 (adx 20bf3d9), `oriko build --out latest/cv.docx` is `NOT_A_FOLDER` at
+  `out`, kind fix, "latest/cv.docx goes through latest, which is a link, not a folder", and
+  nothing is written (measured): no write goes through a link, so the file a write answers always
+  lies at the path the call gave. The write through the folder link is lost (W61)
 - W18 cli/build.ts:93
   gap: a write follows a link at its target to a file inside the root and writes through it, while
   the guide says a link at the target is replaced and adx never writes through a link (guide "Files
@@ -232,6 +246,9 @@ each move, with their sources.
   kind: workaround
   golden: no difference
   same gap as: W17
+  closed: adx decision 92 (adx 20bf3d9), `oriko build --style terminal --out link.docx` is exit 0:
+  the link is replaced by the built file, mode 644, and `real.docx` keeps its 8 bytes and mode
+  600, the behavior of the old program (measured)
 - W19 classic/images.ts:59
   gap: adx reads a file only inside a root (guide "Reading a file"; proto/oriko README "`photo set`
   has the same gap", adx TODO #6)
@@ -328,6 +345,10 @@ each move, with their sources.
   kind: workaround
   golden: no difference
   same gap as: W17
+  closed: adx decision 92 (adx 20bf3d9), `oriko photo set --file me.png` at a link `cvs/jane.png`
+  to `store/jane.png` is adx's `ALREADY_EXISTS`, kind fix, no path, "cvs/jane.png is a link"; with
+  `--replace` the link itself is replaced by the photo, mode 600, and `store/jane.png` stays
+  byte-equal; the same for a link to `../profiles/acme.json`, which stays byte-equal (measured)
 - W26 edit/apply.ts:84
   gap: adx fills the command of an issue below a field from the source of that field (decision
   69, "adx fills `command` from the source of the first part")
@@ -460,6 +481,11 @@ each move, with their sources.
   kind: workaround
   golden: no difference
   same gap as: W17
+  closed: adx decision 92 (adx 20bf3d9), `oriko profile set --profile evil --cv jane` at a link
+  `profiles/evil.json` to `../cvs/jane.json` is adx's `ALREADY_EXISTS`, kind fix, no path,
+  "profiles/evil.json is a link"; with `--replace` the link itself is replaced by the profile,
+  mode 600, and `cvs/jane.json` stays byte-equal, the behavior of the old program; a folder at the
+  target with `--replace` is adx's `NOT_A_FILE` at no field (measured)
 - W35 core/issues.ts:81
   gap: adx reads the input itself, `--json -` up to 1,048,576 characters (adx `STDIN_LIMIT`), and
   hands a handler its value only, so a tool cannot set the limit of its input (guide "What every
@@ -535,6 +561,9 @@ each move, with their sources.
   kind: workaround
   golden: no difference
   same gap as: W17
+  closed: adx decision 92 (adx 20bf3d9), `CV_EXISTS` at `cv` for all four, with and without
+  `--dry-run`, "The data folder already holds a CV linked", since the list of CVs names every
+  entry of `cvs/`: the answer of the old program; the target of a link stays byte-equal (measured)
 - W39 cv/init.ts:48
   gap: a root is a folder of the person; the files a package ships lie in none (proto/oriko README
   "Two files of the package lie in no root")
@@ -737,6 +766,13 @@ each move, with their sources.
   kind: workaround
   golden: no difference
   same gap as: W17
+  closed: adx decision 92 (adx 20bf3d9), a posting at any link, to a stored file, nowhere or out
+  of the data folder, is adx's `ALREADY_EXISTS`, kind fix, no path, "profiles/linked.posting.md is
+  a link", and `--replace` replaces the link itself, mode 600, while `cvs/jane.json` stays
+  byte-equal; notes at any link are adx's `NOT_A_FILE` at no field, "cvs/jane.notes.md is a link,
+  not a regular file", since `files.update` at a link is `NOT_A_FILE` (decision 92), and the
+  posting of the same call is not written; a folder at the posting stays adx's `NOT_A_FILE` at no
+  field (measured)
 - W51 core/sources.ts:17
   gap: one source answers both the list of an option given without a value and the check of a
   value the call gives (guide "Options and their values")
@@ -882,6 +918,10 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W6
+  closed: adx decision 92 (adx 20bf3d9), `ORIKO_HOME=…/flat oriko`, `oriko cvs --home …/flat`,
+  `oriko show --home …/flat` and `oriko init … --home …/flat` are `NOT_A_FOLDER`, kind fix, no
+  path, "cvs is a file, not a folder", where the start answered exit 0 (measured); the issue
+  stands at the root with decision 97
 - W60 cli/oriko.ts:64
   gap: adx answers a system error of a read as `SYSTEM_REFUSED`, kind ask, at no field, whatever the
   error (guide "Reading a file", "Errors you did not map")
@@ -896,6 +936,53 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W15, as W44 for the read of a stored file
+
+- W61 cli/build.ts:64
+  gap: adx follows no link at any part of a path below a root (adx decision 92, D31), so a link
+  to a folder on the way of a path field is no folder
+  call: `oriko build --out latest/cv.docx`, where `latest` is a link to the folder `reports` of the
+  working directory
+  today: before adx 20bf3d9 the file was written into `reports/` and answered as `latest/cv.docx`
+  (W17); the old program wrote it there too
+  now: `NOT_A_FOLDER` at `out`, kind fix, "latest/cv.docx goes through latest, which is a link, not
+  a folder", and nothing is written; `--out reports/cv.docx` writes it (measured)
+  proposal: none; decision 92 states that it is stricter for a folder that holds links
+  kind: loss
+  golden: no difference
+  same gap as: W17
+- W62 cv/init.ts:46
+  gap: `exists` of adx is true for every entry that stands at its place, a link and a folder too,
+  and a read follows no link (adx decision 92, D31)
+  call: `oriko init --cv erika --json '{"language":"de","firstName":"Erika","lastName":"Muster","role":"Entwicklerin"}'`,
+  where `placeholder.png` of the data folder is a link out of it, a link that leads nowhere, a
+  folder, or a link to a picture inside it, then `oriko build --out e.docx`
+  today: before adx 20bf3d9 init refused the first three with `PATH_OUTSIDE`, `ALREADY_EXISTS` and
+  `NOT_A_FILE` at no field and wrote neither file, and kept the link inside, which build read
+  through (W39)
+  now: init writes the CV, exit 0, keeps whatever stands at `placeholder.png` and writes nothing
+  through it; the CV names it, and the classic `build` is adx's `NOT_A_FILE` at no field,
+  "placeholder.png is a link, not a regular file" (or "a folder"), for all four; `--style terminal`,
+  which shows no photo, builds (measured for the link inside). The target of a link stays as it was
+  proposal: none; the person replaces what stands at `placeholder.png`, as the hint of `NOT_A_FILE`
+  says
+  kind: loss
+  golden: no difference
+  same gap as: W39
+- W63 core/home.ts:22
+  gap: `root.list()` of adx names every entry with the suffix, whatever it is (adx decision 92),
+  so the names of the CVs and of the profiles hold entries oriko cannot read
+  call: `oriko plan` on a data folder with the CV `jane` and a link, a folder or a pipe at
+  `cvs/NAME.json`, and `oriko profiles` there with a profile that names no CV
+  today: before adx 20bf3d9 the entry was left out (W6), so `jane` was the only CV and was taken
+  without `--cv`
+  now: `CV_REQUIRED` at `cv`, "The data folder holds several CVs and the call names none", and
+  `oriko profiles` lists the profile without a CV with `issues: ["CV_REQUIRED"]`; `--cv` lists the
+  entry beside `jane`, and `--cv NAME` of it is `NOT_A_FILE` (measured). An entry no command can
+  read counts as a CV until the person removes it
+  proposal: none; decision 92 states that it is stricter for a data folder that holds links
+  kind: loss
+  golden: no difference
+  same gap as: W6
 
 ## Passing outside the golden
 
@@ -994,6 +1081,8 @@ Every record that differs from the golden before the move, by its call number in
 | 61 | `block frobnicate` | refusal shape; adx's `UNKNOWN_COMMAND` wording, "oriko block has no command frobnicate", no path; the command `oriko block` stays | adx's own: guide "The answer", "How adx reads a call" (an unknown command) |
 | 62 | `plna --nmae x again` | refusal shape; `UNKNOWN_COMMAND` alone, "oriko has no command plna", no path, with the command `oriko` in place of `oriko schema`; the issue `UNKNOWN_OPTION` at `nmae` is gone | adx's own: guide "The answer", "How adx reads a call" (an unknown command), "Refusing bad input with a hint" (the layers) |
 | 127 | `--version` | exit 0 with `{ ok, result: "0.1.0" }` in place of `UNKNOWN_OPTION` | adx's own: guide "What every tool gets" (`tool --version`) |
+| 2 | `schema` | `NOT_A_FILE` and `NOT_A_FOLDER` hold adx's new hints, `--replace` says "lets a write replace a file that holds other bytes, or a link", and `TARGET_NOT_A_FILE` is gone from `codes` | listed: adx decision 92 (gaps 1 and 15; `TARGET_NOT_A_FILE` falls away, adx-gaps.md gap 1); adx's own: the hints of `src/core/codes.ts` and the help of `--replace` in `src/command/runner.ts`, adx 20bf3d9 |
+| 11, 12, 14 | `schema read`, `schema profile set`, `schema photo set` | the option `--replace` says "lets a write replace a file that holds other bytes, or a link" | adx's own: the help of `--replace` in `src/command/runner.ts`, adx 20bf3d9 (decision 92) |
 
 ## Decisions of the coordinator
 

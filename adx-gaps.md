@@ -9,7 +9,10 @@ Counts: 60 entries, 15 gaps. By kind: 35 losses, 19 workarounds, 6 kept own code
 
 ## Where this stands
 
-Every gap is decided (2026-11-28) and none is built. What adx gets stands in adx,
+Every gap is decided (2026-11-28). Gaps 1 and 15 are built, as decision 92 in adx 20bf3d9, and
+oriko runs on it: `targetIssue`, `isListed` and `TARGET_NOT_A_FILE` are gone, the log closes W6,
+W16 to W18, W25, W34, W38, W50 and W59, and W61 to W63 log what decision 92 made stricter. The
+other gaps are not built yet. What adx gets stands in adx,
 `design/decisions.md`, decisions 92 to 106: that file is the one source for the API. adx
 `TODO.md` #25 builds them and names the measurements to make first. This file keeps what belongs
 to oriko: the gaps, the entries behind them and what oriko drops.
