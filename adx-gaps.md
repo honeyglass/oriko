@@ -1,17 +1,19 @@
 # What adx lacks, grouped by gap
 
-A review sheet for the log `adx-workarounds.md` (W1 to W60) after the last package. One section
+A review sheet for the log `adx-workarounds.md` (W1 to W66) after the last package. One section
 per gap. The capability and the API form name no tool; "Falls away" says what oriko drops once
 the gap is closed. "Probe" names a second tool that would need the same; a gap that only oriko
 needs stays oriko's own code and says so.
 
-Counts: 60 entries, 15 gaps. By kind: 35 losses, 19 workarounds, 6 kept own code.
+Counts: 66 entries, 15 gaps. By kind: 41 losses, 19 workarounds, 6 kept own code. W61 to W66 were
+logged when oriko took decision 92 (gaps 1 and 15), after the gaps were decided.
 
 ## Where this stands
 
 Every gap is decided (2026-11-28). Gaps 1 and 15 are built, as decision 92 in adx 20bf3d9, and
 oriko runs on it: `targetIssue`, `isListed` and `TARGET_NOT_A_FILE` are gone, the log closes W6,
-W16 to W18, W25, W34, W38, W50 and W59, and W61 to W63 log what decision 92 made stricter. The
+W16 to W18, W25, W34, W38, W50 and W59, and W61 to W66 log what decision 92 made stricter or left
+open. The
 other gaps are not built yet. What adx gets stands in adx,
 `design/decisions.md`, decisions 92 to 106: that file is the one source for the API. adx
 `TODO.md` #25 builds them and names the measurements to make first. This file keeps what belongs
@@ -51,9 +53,10 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 1. A write follows a link at its target
 
-- Entries: W18, W25, W34, W38, W50 (workarounds), W16, W17 (losses).
-- Capability: a write never changes another file than the one its answer names. Today a link
-  at the target that leads to a file inside the root is written through, against the guide.
+- Entries: W18, W25, W34, W38, W50 (workarounds), W16, W17, W61, W64, W66 (losses).
+- Capability: a write never changes another file than the one its answer names. Before decision
+  92 a link at the target that led to a file inside the root was written through, against the
+  guide.
 - API form: no new API. `files.write(file, bytes)` replaces a link at its target, a dangling
   one too, and the answer holds the real place: `{ file, real, bytes, replaces }`.
 - Probe: passes. A notes tool that stores `notes/NAME.md` has the same hole: a link there
@@ -207,7 +210,7 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 15. A list passes over what is no regular file
 
-- Entries: W6, W59 (losses).
+- Entries: W6, W59, W62, W63, W65 (losses).
 - Capability: a list of a root names a link whose target is a regular file inside the root,
   and refuses a folder of the root that is no folder instead of counting it as empty.
 - API form: `root.list(folder, suffix, { links: 'inside' })`, and a refusal at the root for a
