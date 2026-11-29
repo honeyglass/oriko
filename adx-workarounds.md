@@ -38,6 +38,8 @@ each move, with their sources.
   proposal: a path can start at a root, for a folder no field of the call names
   kind: loss
   golden: no difference
+  open: decision 97, not built yet: an issue stands at a root with `.at(home, …)`; `oriko plan
+  --home …/empty` still answers `NO_CV` with no path
 - W4 core/load.ts:137
   gap: a handler cannot see the folder of a root: the type `Root` of adx answers its name, its
   files and a list, and no path (guide "Reading a file")
@@ -49,6 +51,8 @@ each move, with their sources.
   proposal: a handler can ask a root for the place it lies at, to show it in a message
   kind: loss
   golden: no difference
+  open: decision 97, not built yet: adx ends the message of an issue at a root with the place of
+  the root; the message is still "The data folder holds no CV"
 - W5 core/sources.ts:17
   gap: one source answers both the list of an option given without a value and the check of a
   value the call gives (guide "Options and their values")
@@ -59,6 +63,9 @@ each move, with their sources.
   proposal: a source can answer the list of an option apart from the check of a value
   kind: loss
   golden: no difference
+  open: decision 101 keeps that one source lists and checks a field (rule 13: what a list shows is
+  what a call may give), so this loss is taken: `oriko plan --profile acme --cv` lists erika and
+  jane on adx 0103ea0 (measured)
 - W6 core/home.ts:21
   gap: `root.list()` answers regular files only, and a walk and a list follow no link (adx
   `src/files/handle.ts:12`, guide "A command that changes something"); everything in the data
@@ -101,6 +108,8 @@ each move, with their sources.
   proposal: one command can take a global field without its source
   kind: workaround
   golden: no difference
+  open: decision 103 keeps `global: false` as the way for `init`; oriko has not moved `cv` and
+  `profile` to global input yet, a change of oriko alone
 - W8 core/sources.ts:19
   gap: a tool cannot give a code of adx a hint, and a value outside the list of a field is adx's
   `NOT_IN_LIST` (proto/oriko README "A value outside a list is `NOT_IN_LIST`")
@@ -114,6 +123,10 @@ each move, with their sources.
   command
   kind: loss
   golden: no difference
+  open: decision 101 makes a source that refuses a promise (gap 8c), and gap 8d, a code of oriko
+  for a data folder without a profile as `NO_CV` is for one without a CV, follows from it in oriko
+  alone; it needs a new code and is not built: `oriko plan --profile globex` is `NOT_IN_LIST` at
+  `profile` with the command `oriko plan --home … --profile` on adx 0103ea0 (measured)
 - W9 core/issues.ts:126
   gap: adx fills the command of an issue below a field from the source of that field (decision
   69, "adx fills `command` from the source of the first part")
@@ -125,6 +138,10 @@ each move, with their sources.
   proposal: adx fills the list command only for an issue at the field itself, not below it
   kind: loss
   golden: no difference
+  closed: adx decision 101 (adx 0103ea0), adx names the list command of a field only for an issue
+  at the field itself or at one item of a list: `oriko plan --cv jane --home …/one`, where
+  `cvs/jane.json` holds `"pages": 1`, is `PAGE_OVERFLOW` at `cv.pages`, kind fix, with no command
+  (measured)
 - W10 pdf/convert.ts:56
   gap: adx runs no program of the system and hands a handler no way to find one, and its test kit
   stands in only for the servers of remotes (proto/oriko README "LibreOffice runs outside adx",
@@ -183,6 +200,9 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W9
+  closed: adx decision 101 (adx 0103ea0): `oriko build --profile bad --out p.docx --home …/h`,
+  whose profile names `cvs/bad.png` that holds text, is `PHOTO_UNREADABLE` at
+  `profile.person.photo`, kind fix, with no command (measured)
 - W14 cli/build.ts:64
   gap: a path field of a root takes a path relative to the root only; an absolute path is
   `PATH_OUTSIDE` also when it leads inside the root (adx `src/files/paths.ts`, `partsOf`; guide
@@ -365,6 +385,9 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W9
+  closed: adx decision 101 (adx 0103ea0): `oriko cv update --json '{"pages":3}' --home …/twice`
+  on a CV with two blocks `awards` is `DUPLICATE_ID` at `cv.blocks.awards`, kind fix, with no
+  command (measured); `profile set` on a CV that holds two blocks of one id the same
 - W27 edit/save.ts:46
   gap: adx answers a system error of a write as `SYSTEM_REFUSED`, kind ask, at no field, whatever
   the error (guide "Files the call names", "A full disk")
@@ -529,6 +552,14 @@ each move, with their sources.
   refusal of the layer of the lists
   kind: workaround
   golden: no difference
+  closed: adx decision 101 (adx 0103ea0), a source gets `refuse` as a handler does and returns
+  `refuse(...issues)`, a promise of the guide ("Options and their values"); `blockChoices` returns
+  it, and the thrown `Refused` of oriko is gone. The answer takes the kind of its first issue;
+  every issue the source raises (`NO_CV`, `CV_REQUIRED`, `CV_MISMATCH`, `UNKNOWN_CV`, `SCHEMA`) is
+  of kind fix, as the thrown refusal was, so no answer changes: `oriko show --block --home
+  …/empty` is `NO_CV`, kind fix, command `oriko init --home …/empty`, and `oriko show --block
+  awards --home …/h` with two CVs `CV_REQUIRED` at `cv`, command `oriko show --block awards --home
+  …/h --cv` (measured)
 - W37 cv/list.ts:59
   gap: a stored file read through a root answers adx's refusals, which end the call (guide "Reading
   a file")
@@ -601,6 +632,10 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W5
+  open: as W5, a taken loss of rule 13: `oriko show --profile acme --cv --home …/h` lists erika
+  and jane. With `profileOfCvChoices` gone (W42), `oriko show --cv erika --profile acme --home
+  …/h` is `CV_MISMATCH` at `cv` again, with the command `oriko show --profile acme --home …/h
+  --cv`, where it was `NOT_IN_LIST` at `profile` (measured)
 - W41 core/issues.ts:160
   gap: a public `Issue` of adx shows its `code`, its `path` and `command()` only; its message and
   hint stay inside adx (adx `dist/core/issue.d.ts`), and an issue takes its path when it is made
@@ -638,6 +673,14 @@ each move, with their sources.
   values the target refuses stays out of the step
   kind: workaround
   golden: no difference
+  closed: adx decision 101 (adx 0103ea0), a step checks the values it carries together as one call
+  of its target and leaves out the one that does not fit: `profileOfCvChoices` is gone, and `show`
+  takes `profileChoices`. `oriko profile set --profile acme --json
+  '{"cv":"erika","blocks":{"nobody":{}}}' --home …/h` and `oriko profile set --profile acme --cv
+  erika --order nobody --replace --dry-run --home …/h`, where `profiles/acme.json` holds
+  `{"cv":"jane"}`, name `oriko show --cv erika --home …/h --block`; the cost is gone: `oriko show
+  --cv erika --profile --home …/h` lists acme and bad, every profile, and `oriko show --cv erika
+  --profile acme` is `CV_MISMATCH` at `cv` (measured)
 - W43 cv/init.ts:50
   gap: adx answers a system error of a write as `SYSTEM_REFUSED`, kind ask, at no field, whatever
   the error (guide "Files the call names", "A full disk")
@@ -792,6 +835,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W5
+  open: as W5, a taken loss of rule 13; `oriko read --profile acme --cv` lists every stored CV
 - W52 read/documents.ts:150
   gap: `--replace` is refused with `UNKNOWN_OPTION` on a call whose plan stages no `files.write`,
   and `files.update` takes none (guide "A command that changes something")
@@ -855,6 +899,17 @@ each move, with their sources.
   keeps the root the call named
   kind: workaround
   golden: no difference
+  closed: adx decision 98 (adx 0103ea0), the tool called alone takes the option of a root:
+  `oriko --home …/h` is exit 0 with the first steps `oriko profiles --home …/h` and `oriko read
+  --home …/h`, and `oriko --home …/empty` names `oriko read --home …/empty` and `oriko init --home
+  …/empty`. A group alone and `schema` keep refusing it, as 98 decides, since their answer is the
+  same in every folder: `oriko block --home …/h` is one `UNKNOWN_OPTION` at `home`, "--home changes
+  nothing here: oriko block answers the same in every folder, so leave it out (its value was
+  …/h)", command `oriko block`, and `oriko schema --home …/h` the same with `oriko schema`; the
+  folder is no longer read as a command word, and `oriko --home …/h plan` is one
+  `OPTION_BEFORE_COMMAND` at `home` with the command `oriko schema plan` (measured). docs/cli.md
+  and the skill name `--home` for `oriko` alone; `--version` and `--help` beside it stay refused
+  (W67)
 - W56 cli/oriko.ts:29
   gap: a command adx names puts every value in single quotes for the shell, and leaves a character
   that does not show as itself in the line as it is, the folder of a root too (guide "Commands adx
@@ -911,6 +966,8 @@ each move, with their sources.
   kind: loss
   golden: call 2 and the options of calls 4 to 27
   same gap as: W4
+  open: decision 97, not built yet: a root takes `does`, and `schema` shows it with the default
+  place; `oriko schema` still says "the folder of the root home"
 - W59 cli/oriko.ts:64
   gap: `root.list()` answers regular files only, and a folder of a root that is no folder counts as
   empty (adx `src/files/handle.ts:12`, guide "A command that changes something")
@@ -1034,6 +1091,20 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W17
+- W67 cli/oriko.ts:55
+  gap: the tool called alone takes the option of a root (adx decision 98), but `--version` and
+  `--help` are read as one token on their own: beside any other option they need a command (adx
+  `src/tool/version.ts:20`, worker report of adx decision 98, N4)
+  call: `oriko --home …/h --version` and `oriko --home …/h --help`
+  today: before adx 0103ea0 the same refusal, behind `OPTION_BEFORE_COMMAND` at `home`
+  now: `OPTION_BEFORE_COMMAND` at `version`, kind fix, "--version needs a command, and oriko names
+  none", and the same at `help`, each with the command `oriko`, which drops `--home` and reads the
+  default data folder; `oriko --version` alone is exit 0 with `"0.1.0"` (measured)
+  proposal: the tool called alone takes `--version` and `--help` beside the option of a root, and
+  a refusal there names a command that keeps the root the call named
+  kind: loss
+  golden: no difference
+  same gap as: W55
 
 ## Passing outside the golden
 

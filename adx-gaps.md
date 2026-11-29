@@ -1,20 +1,25 @@
 # What adx lacks, grouped by gap
 
-A review sheet for the log `adx-workarounds.md` (W1 to W66) after the last package. One section
+A review sheet for the log `adx-workarounds.md` (W1 to W67) after the last package. One section
 per gap. The capability and the API form name no tool; "Falls away" says what oriko drops once
 the gap is closed. "Probe" names a second tool that would need the same; a gap that only oriko
 needs stays oriko's own code and says so.
 
-Counts: 66 entries, 15 gaps. By kind: 41 losses, 19 workarounds, 6 kept own code. W61 to W66 were
-logged when oriko took decision 92 (gaps 1 and 15), after the gaps were decided.
+Counts: 67 entries, 15 gaps. By kind: 42 losses, 19 workarounds, 6 kept own code. W61 to W66 were
+logged when oriko took decision 92 (gaps 1 and 15), W67 when it took decisions 98 and 101, after
+the gaps were decided.
 
 ## Where this stands
 
 Every gap is decided (2026-11-28). Gaps 1 and 15 are built, as decision 92 in adx 20bf3d9, and
 oriko runs on it: `targetIssue`, `isListed` and `TARGET_NOT_A_FILE` are gone, the log closes W6,
 W16 to W18, W25, W34, W38, W50 and W59, and W61 to W66 log what decision 92 made stricter or left
-open. The
-other gaps are not built yet. What adx gets stands in adx,
+open. Decisions 98 and 101 are built in adx 0103ea0, and oriko runs on it: the tool called alone
+takes `--home`, `profileOfCvChoices` and the thrown `Refused` of `core/sources.ts` are gone, and the
+log closes W9, W13, W26, W36, W42 and W55. Of gap 8, W5, W40 and W51 stay as taken losses (8e) and
+W8 waits for oriko's own code for no profile (8d); of gap 12, W3, W4 and W58 wait for decision 97,
+W7 for oriko's move to global input (103), and W67 logs what 98 left open. The other gaps are not
+built yet. What adx gets stands in adx,
 `design/decisions.md`, decisions 92 to 106: that file is the one source for the API. adx
 `TODO.md` #25 builds them and names the measurements to make first. This file keeps what belongs
 to oriko: the gaps, the entries behind them and what oriko drops.
