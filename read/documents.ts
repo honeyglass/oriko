@@ -18,7 +18,7 @@ import { Id } from '../core/cv.schema.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { cvFile, cvNames, home, postingFile, profileNames } from '../core/home.ts';
 import type { Issues, Stored } from '../core/issues.ts';
-import { chosenName, noStoredCv, profileCvOf } from '../core/load.ts';
+import { chosenName, cvField, noStoredCv, profileCvOf } from '../core/load.ts';
 import { cv } from '../core/options.ts';
 import { cvChoices } from '../core/sources.ts';
 import { cleanText } from './clean.ts';
@@ -94,7 +94,7 @@ export const read = effect({
       notes:
         owner === undefined
           ? undefined
-          : home.file(`cvs/${owner}.notes.md`, { at: 'cv', as: 'notes file' }),
+          : home.file(`cvs/${owner.name}.notes.md`, { at: owner.at, as: 'notes file' }),
       resume: undefined,
     };
     const kept =
@@ -109,7 +109,7 @@ export const read = effect({
     return {
       read: read.documents.map(document => answerOf(document, stored[document.role])),
       profile,
-      cv: owner,
+      cv: owner?.name,
       posting: kept,
       notes: appended,
     };
@@ -127,19 +127,23 @@ const notesTooLarge = `The input is larger than ${FILE_LIMITS.readBytes} bytes`;
  *
  * @param cv - the name `--cv` gives, which adx found among the stored CVs
  * @param profile - the name `--profile` gives, stored, new, or any other text
- * @returns the CV of the notes; NO_CV, CV_REQUIRED, CV_MISMATCH or UNKNOWN_CV
+ * @returns the CV of the notes and the field that names it, where the notes stand too; NO_CV,
+ *   CV_REQUIRED, CV_MISMATCH or UNKNOWN_CV
  * @throws adx's refusal of the CV's file, such as NOT_A_FILE
  */
 async function notesCv(
   cv: string | undefined,
   profile: string | undefined,
-): Promise<string | Issues<Stored>> {
+): Promise<{ name: string; at: Stored } | Issues<Stored>> {
   const names = await cvNames();
   if (names.length === 0) return [noStoredCv()];
   const stored = (await profileNames()).find(name => name === profile);
-  const name = chosenName(names, cv, await profileCvOf(stored, 'profile'));
-  if (typeof name === 'string') await cvFile(name, 'cv').bytes(FILE_LIMITS.inputBytes);
-  return name;
+  const fromProfile = await profileCvOf(stored, 'profile');
+  const name = chosenName(names, cv, fromProfile);
+  if (typeof name !== 'string') return name;
+  const at = cvField(cv, fromProfile);
+  await cvFile(name, at).bytes(FILE_LIMITS.inputBytes);
+  return { name, at };
 }
 
 // Notes append: update for a CV that has notes, write for the first ones.

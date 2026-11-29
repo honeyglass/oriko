@@ -1259,6 +1259,16 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W2
+  closed: coordinator 2026-11-29, variant (b), by the wording of adx decision 93: a CV the call
+  names with `--cv`, or the only one, stands at `cv`; a CV only the profile names stands at
+  `profile` (`cvField` of `core/load.ts`, in `checked`, `shownCv` and the notes of `read`). `oriko
+  plan --profile p --home …/bad` is `STORED_INVALID` at `profile`, "The CV cvs/bad.json holds no
+  JSON", command `oriko plan --home …/bad --profile`, which lists the profiles; with `--cv bad` it
+  stands at `cv`. The same cause in `show --profile p` (at `profile`), in the notes of `read
+  --notes … --profile q` where q names jane and `cvs/jane.notes.md` is a link (`NOT_A_FILE` at
+  `profile`, at `cv` with `--cv jane`), and in the photo of that CV, `build --profile q --out
+  q.docx --dry-run` (`FILE_NOT_FOUND` at `profile`) (all measured; tests/api/run.api.spec.ts).
+  `photo set` reads no CV a profile names. Golden: no difference
 
 ## Passing outside the golden
 
