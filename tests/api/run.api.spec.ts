@@ -24,6 +24,7 @@ import { PNG } from 'pngjs';
 import { run } from '@honeyglass/adx/test';
 import { z } from 'zod';
 import { oriko } from '../../cli/oriko.ts';
+import { assets } from '../../core/home.ts';
 import { NODE_WEB } from '../../read/web.ts';
 import { NEW_CV, call, workspace } from '../utils/cli.ts';
 import type { Space } from '../utils/cli.ts';
@@ -2089,6 +2090,33 @@ test('init refuses a link or a folder at the CV or at the placeholder, and write
     [readFileSync(join(linked, 'mine.png')), existsSync(join(nowhere, 'missing.png'))],
     [photo(), false],
   );
+});
+
+// The root assets holds the files oriko ships, so a missing one is a broken install, which no
+// call fixes (adx decision 96). The test makes adx look for each shipped file in a missing folder.
+test('a missing icon or placeholder photo oriko ships is a bug at the root assets', async t => {
+  const file = assets.file.bind(assets);
+  t.mock.method(assets, 'file', (rel: string, named: Parameters<typeof file>[1]) =>
+    file(`gone/${rel}`, named),
+  );
+  const space = workspace();
+  const empty = mkdtempSync(join(tmpdir(), 'oriko-home-'));
+  const init = await call(space, ['init', '--cv', 'erika', '--json', NEW_CV, '--home', empty]);
+  const build = await call(space, ['build', '--out', 'x.docx', '--dry-run']);
+  const broken =
+    'Stop and tell the person: the files the tool ships are missing or wrong, so its install is broken';
+  const folder = fileURLToPath(new URL('../../assets', import.meta.url));
+  for (const [{ exit, answer }, message] of [
+    [init, `The placeholder photo gone/placeholder.png is not in the root assets, in ${folder}`],
+    [build, `The icon gone/job-pin.png is not in the root assets, in ${folder}`],
+  ] as const) {
+    const [issue] = answer.issues ?? [];
+    assert.deepEqual(
+      [exit, answer.kind, issue?.code, issue?.path, issue?.hint, issue?.message],
+      [2, 'bug', 'FILE_NOT_FOUND', 'assets', broken, message],
+    );
+  }
+  assert.equal(existsSync(join(empty, 'cvs', 'erika.json')), false);
 });
 
 const PAGE = '<!doctype html><html><body><h1>Senior Go Engineer</h1><p>Berlin</p></body></html>';

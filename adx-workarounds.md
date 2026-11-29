@@ -199,6 +199,14 @@ each move, with their sources.
   read of a root outside a call (`DECLARATION`, measured). The root takes no option and `schema`
   shows no place. This closes the icons and the placeholder (W39) only: the fonts stay a path in
   `fonts.conf` for LibreOffice, no read, which W74 keeps open (gap 7, decision 105)
+  closed: adx decision 96 (adx 7675650), a refusal of a file no field chose in a root at a fixed
+  path is kind bug, hint "Stop and tell the person: the files the tool ships are missing or wrong,
+  so its install is broken", so a missing icon is no longer `FILE_NOT_FOUND` of kind fix, "Name a
+  file that exists" (review B1). `build --out x.docx --dry-run` with the icons missing answers
+  `FILE_NOT_FOUND` at `assets`, kind bug, exit 2, "The icon gone/job-pin.png is not in the root
+  assets, in <repo>/assets"; an icon that is a folder `NOT_A_FILE` at `assets`, kind bug, with
+  the same hint (measured). The message still ends with the install folder, which adx decision 97
+  allows at a root (tests/api/run.api.spec.ts)
 - W12 cli/build.ts:150
   gap: a file read through a root answers adx's refusals, which stand at no field, and a file past
   the limit is `STORED_INVALID` (guide "Reading a file")
@@ -726,6 +734,10 @@ each move, with their sources.
   closed: adx decision 96 (adx 91224dc): init reads `placeholder.png` through the root `assets`, as
   "placeholder photo", at the root `assets`, with the photo byte limit, only when the data folder
   has none
+  closed: adx decision 96 (adx 7675650): a missing `placeholder.png` of the package is
+  `FILE_NOT_FOUND` at `assets`, kind bug, exit 2, "The placeholder photo gone/placeholder.png is
+  not in the root assets", with the hint of W11, and init writes neither file (review B1;
+  tests/api/run.api.spec.ts)
 - W40 cv/show.ts:43
   gap: one source answers both the list of an option given without a value and the check of a
   value the call gives (guide "Options and their values")
