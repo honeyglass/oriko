@@ -1679,3 +1679,41 @@ work stops only when an approach cannot work at all, and everything else is deci
   choice: a
   reason: it makes "its bytes" precise and holds in all three shells named; hex reads as a
   different character in ksh 93u+
+- D39, adx package 4 (decisions 93 and 97), before the build
+  question: the decisions give no form for a file no field names, for the entries of a list,
+  for a walked entry, for the place of a root in `schema` and at the end of a message, and for a
+  system error of a file
+  variants and choices, the worker's recommendation each: `at` takes a field or a root, both
+  required; `root.list(folder, suffix, { at, as })`, both required, the folder's `NOT_A_FOLDER`
+  at the root; `dir(root, { as })`, a walked entry at the `dir` field by its path alone, no
+  `as` on `walk`; `roots[].does` and `roots[].place` for every root in `schema`, and a message at
+  a root ends ", in <folder>", without it when the call finds no folder; `SYSTEM_REFUSED` at its
+  field, its message left to 94. Each is written into decision 93 or 97 as the coordinator's
+  reason: each keeps both fields required and uses names adx and the decisions already have
+- D40, adx package 4 (decisions 93 and 97), after the review
+  question: the review found that `at` takes any word and any root, so a typo stands as a path,
+  and that a root found nowhere stood at the field of a file with a list step that cannot help
+  variants: (a) check `at` at run time against an allow-list before the work: the file's own
+  root or a top field of the command that runs, anything else `DECLARATION`; let the type checker
+  refuse another root where it needs no API change a tool notices; (b) leave `at` to the author
+  choice: a; and `ROOT_NOT_FOUND` and the `NOT_A_FOLDER` of a root's own folder stand at the root
+  for every use, written into decision 97
+  reason: the system enforces the rule, not the author's discipline; an issue of the root is no
+  issue of the field, and another value of the field cannot help
+- D41, oriko side of package 3, after the review
+  question: a combining mark and a number other than a decimal digit go as bytes since decision
+  100, where the old shell wrote them raw (W69). Log or change
+  variants: (a) keep decision 100 as written; (b) count `\p{M}` and every `\p{N}` as showing, as
+  the old shell did, which lets more characters pass raw and so is the person's to decide
+  choice: put to the person, who chose b (2026-11-29); adx builds it as a follow-up of 100, and
+  oriko takes it with package 4, which closes W69
+  reason: names in many scripts and decomposed accents stay readable; the risk is what a reader
+  sees, a mark lying on the opening quote, never what runs
+- D42, the order of the packages that remain in adx
+  question: 93, 94, 96, 97 and 104 all change `src/files/`; how to cut them without two workers
+  at the same files
+  variants: (a) package 4 holds 93 and 97, package 5 holds 94, 96 and 104, one after the other;
+  (b) one package per decision
+  choice: a
+  reason: 93 and 97 change the same API of roots and files and settle the places 94 and 96 then
+  use; 104's seed per root needs the root of 96
