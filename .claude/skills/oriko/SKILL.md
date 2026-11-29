@@ -49,7 +49,8 @@ An option without a value lists the values it accepts, such as `oriko show --cv`
 ## The data folder
 
 The data folder is `~/.oriko`; when the user names another one, pass `--home <folder>` to every command, as an absolute path.
-`oriko --home <folder>` alone takes it too; a group without its action and `oriko schema` answer the same in every folder and refuse `--home`, so leave it out there.
+`oriko --home <folder>` alone takes it too; a group without its action, `oriko schema` and `oriko --version` answer the same in every folder and refuse `--home`, so leave it out there.
+A command oriko names already holds the folder; it writes a character that does not show as itself as its bytes in `$'...'`, so run it in bash or zsh as it stands.
 
 | Path                 | Content                                                                              |
 | :------------------- | :----------------------------------------------------------------------------------- |

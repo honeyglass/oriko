@@ -1293,11 +1293,14 @@ test('a refusal names a command that lists the fitting values, and that command 
   const space = workspace();
   await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
   const picture = tall(space.cwd);
-  // schema takes no data folder, and a step to oriko alone drops it today (W67), so these commands
-  // name none.
+  // A group, schema and --version answer the same in every data folder, so their commands name
+  // none. oriko alone answers by the folder, so its step keeps the one of ORIKO_HOME or --home.
   const cases: [string[], string, string][] = [
     [['schema', '--output', 'pdf'], 'NOT_IN_LIST', 'oriko --output'],
-    [['paint'], 'UNKNOWN_COMMAND', 'oriko'],
+    [['paint'], 'UNKNOWN_COMMAND', `oriko --home ${space.home}`],
+    [['paint', '--home', space.home], 'UNKNOWN_COMMAND', `oriko --home ${space.home}`],
+    [['--help', '--home', space.home], 'OPTION_BEFORE_COMMAND', `oriko --home ${space.home}`],
+    [['--version', '--home', space.home], 'UNKNOWN_OPTION', 'oriko --version'],
     [['block', 'paint'], 'UNKNOWN_COMMAND', 'oriko block'],
     [['schema', '--color'], 'UNKNOWN_OPTION', 'oriko schema'],
     [['schema', 'nope'], 'UNKNOWN_COMMAND', 'oriko schema'],
@@ -1799,6 +1802,15 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
           hint: 'Ask the person for the folder: the one the message names is not there',
         },
       ],
+    ],
+  );
+  // A folder that is not there stands beside the mistake, and no step leads to oriko alone in it.
+  const lost = await call(space, ['paint', '--home', missing]);
+  assert.deepEqual(
+    lost.answer.issues?.map(issue => [issue.code, issue.command]),
+    [
+      ['UNKNOWN_COMMAND', undefined],
+      ['ROOT_NOT_FOUND', undefined],
     ],
   );
   const flatInit = ['init', '--cv', 'erika', '--json', NEW_CV, '--home', join(space.cwd, 'flat')];
