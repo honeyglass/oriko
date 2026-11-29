@@ -1584,3 +1584,33 @@ work stops only when an approach cannot work at all, and everything else is deci
   check; (b) keep `kind !== 'bug'`
   choice: a, with the same behaviour for every kind there is today
   reason: the type checker enforces it, where (b) relies on the author who adds a kind
+- D36, oriko side of package 2 (decision 98), after the review
+  question: since 98 the answer of `oriko` alone depends on the folder, yet a refusal that names
+  the tool alone (`oriko paint --home D`, `oriko --home D --color`) names `oriko` without
+  `--home` (W67). Where is it fixed
+  variants: (a) in adx, as a follow-up of 98: every step adx names for the tool alone carries
+  the folders the call moved, as every other step does (decision 13), and `--version` beside a
+  root option is refused as on a group, since its answer does not depend on the folder (98,
+  rule 15); (b) oriko logs it as a loss and leaves it
+  choice: a; a step to a group names no folder, since a group answers the same in every folder
+  and 98 refuses the option there; until oriko takes the follow-up, W67 logs the case
+  reason: the cause lies in adx, and both parts follow from decisions 13, 98 and rule 15
+  without a new rule
+- D37, adx package 3 (decision 100), after the review
+  question: how far the parts of 100 reach that the worker narrowed or left open
+  variants and choices, one per point: the property of a character that shows also leaves out
+  `Default_Ignorable_Code_Point`, so the four Hangul fillers go as bytes (a property, no
+  list); a digit stays `Nd`; a 2xx that adx cannot read is a failed request and quotes the
+  server's text with its seconds, no narrowing; the server's keys in a schema problem stand
+  quoted; every command line the test kit names goes through the quoting, and its finding of
+  a run quotes the tool's text now; a lone surrogate becomes U+FFFD before the platform's
+  UTF-8 encoder; NUL is a known limit. U+2800 stays as itself, decided by the person
+  reason: each closes a case of the cause the decision names, by a property, or follows its
+  text where the worker had narrowed it
+- D38, adx package 3 (decision 100)
+  question: the worker wrote into decision 100 that each byte stands as `\` and three octal
+  digits, measured in bash, zsh and ksh, without a mark of who decided
+  variants: (a) accept and mark it as the coordinator's; (b) take it out
+  choice: a
+  reason: it makes "its bytes" precise and holds in all three shells named; hex reads as a
+  different character in ksh 93u+
