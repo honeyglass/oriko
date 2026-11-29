@@ -22,7 +22,7 @@ import { PNG } from 'pngjs';
 import type { Rejection } from '../core/errors.ts';
 import { readBounded } from '../core/files.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
-import { pathRefused } from '../core/issues.ts';
+import { sourceRefused } from '../core/issues.ts';
 import type { Issues } from '../core/issues.ts';
 import * as issue from './issues.ts';
 
@@ -52,7 +52,7 @@ function encoded({ width, height, data }: Pixels) {
  *
  * @param path - the picture; a relative path starts at the working directory of the process
  * @returns the square PNG; at `file` NO_PICTURE, PICTURE_NOT_A_FILE, PICTURE_TOO_LARGE,
- *   PATH_REFUSED or PHOTO_UNREADABLE
+ *   SOURCE_REFUSED or PHOTO_UNREADABLE
  * @throws adx's SYSTEM_REFUSED, kind ask, for any other refusal of the system
  */
 export async function squarePhoto(path: string): Promise<Uint8Array | Issues<'file'>> {
@@ -68,7 +68,7 @@ const UNREAD: Record<string, Code | undefined> = {
   FILE_NOT_FOUND: issue.noPicture,
   NOT_A_FILE: issue.pictureNotAFile,
   INPUT_TOO_LARGE: issue.pictureTooLarge,
-  PATH_REFUSED: pathRefused,
+  PATH_REFUSED: sourceRefused,
 };
 
 // A system error only the person solves holds no issue, so it goes to adx whole, which sorts it.

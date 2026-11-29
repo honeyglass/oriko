@@ -398,6 +398,9 @@ test('build writes the .docx, and with --dry-run it writes nothing', async () =>
   assert.equal(statSync(join(space.cwd, 'out.docx')).mode & 0o777, 0o644);
   assert.equal((await call(space, ['build', '--out', 'sub/x.docx'])).exit, 0);
   assert.equal(existsSync(join(space.cwd, 'sub', 'x.docx')), true);
+  // An absolute path inside the working directory is taken and answered relative to it.
+  const absolute = await call(space, ['build', '--out', join(space.cwd, 'abs.docx')]);
+  assert.deepEqual([absolute.exit, Built.parse(absolute.answer.result).file], [0, 'abs.docx']);
 });
 
 // adx follows no link at the target of a write, and build replaces its file without --replace,
@@ -1154,7 +1157,7 @@ test('refuses bad input with exit code 1 and the code of the reason', async () =
     [['plan', '--profile', 'split'], 'SCHEMA'],
     [['plan', '--profile', 'absolute'], 'SCHEMA'],
     [['build', '--out', '../out.docx'], 'PATH_OUTSIDE'],
-    [['build', '--out', join(space.cwd, 'out.docx')], 'PATH_OUTSIDE'],
+    [['build', '--out', join(space.home, 'out.docx')], 'PATH_OUTSIDE'],
     [['build', '--out', 'out.txt'], 'WRONG_EXTENSION'],
     [['build'], 'SCHEMA'],
     [['build', '--out', 'out.docx', '--style', 'neon'], 'NOT_IN_LIST'],
@@ -1774,6 +1777,7 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
   symlinkSync(join(space.cwd, 'd.docx'), join(space.cwd, 'dirlink.docx'));
   symlinkSync('loop.docx', join(space.cwd, 'loop.docx'));
   mkdirSync(join(space.cwd, 'sealed'), { mode: 0o555 });
+  mkdirSync(join(space.cwd, 'barred'), { mode: 0o000 });
   mkdirSync(join(space.cwd, 'sealed-home'), { mode: 0o555 });
   execFileSync('mkfifo', [join(space.cwd, 'pipe.png')]);
   mkdirSync(join(space.cwd, 'piped', 'cvs'), { recursive: true });
@@ -1782,8 +1786,8 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
   const piped = { cv: 'jane', person: { photo: 'cvs/pipe.png' } };
   writeFileSync(join(space.home, 'profiles', 'piped.json'), JSON.stringify(piped));
   const cases: [string[], string, string | undefined][] = [
-    [['show', '--home', join(space.cwd, 'notes.txt')], 'ROOT_NOT_FOUND', undefined],
-    [['show', '--home', join(space.cwd, 'notes.txt', 'x')], 'ROOT_NOT_FOUND', undefined],
+    [['show', '--home', join(space.cwd, 'notes.txt')], 'ROOT_NOT_FOUND', 'home'],
+    [['show', '--home', join(space.cwd, 'notes.txt', 'x')], 'ROOT_NOT_FOUND', 'home'],
     // adx lists every entry and follows no link: a file cvs is no folder, and a folder or a pipe
     // at a CV is listed and no file.
     [['cvs', '--home', join(space.cwd, 'flat')], 'NOT_A_FOLDER', 'home'],
@@ -1793,20 +1797,21 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
     [['photo', 'set', '--file', join(space.cwd, 'pipe.png')], 'PICTURE_NOT_A_FILE', 'file'],
     [['show', '--home', join(space.cwd, 'piped')], 'NOT_A_FILE', 'cv'],
     [['build', '--profile', 'piped', '--out', 'p.docx', '--dry-run'], 'NOT_A_FILE', 'profile'],
-    [['photo', 'set', '--file', join(space.cwd, 'locked.png')], 'PATH_REFUSED', 'file'],
-    [['photo', 'set', '--file', join(space.cwd, 'notes.txt', 'x.png')], 'PATH_REFUSED', 'file'],
-    [['photo', 'set', '--file', join(space.cwd, `${'a'.repeat(300)}.png`)], 'PATH_REFUSED', 'file'],
+    [['photo', 'set', '--file', join(space.cwd, 'locked.png')], 'SOURCE_REFUSED', 'file'],
+    [['photo', 'set', '--file', join(space.cwd, 'notes.txt', 'x.png')], 'SOURCE_REFUSED', 'file'],
     [
-      ['show', '--profile', 'acme', '--home', join(space.cwd, 'nowhere')],
-      'ROOT_NOT_FOUND',
-      undefined,
+      ['photo', 'set', '--file', join(space.cwd, `${'a'.repeat(300)}.png`)],
+      'SOURCE_REFUSED',
+      'file',
     ],
+    [['show', '--profile', 'acme', '--home', join(space.cwd, 'nowhere')], 'ROOT_NOT_FOUND', 'home'],
     [['show', '--profile', 'ghost'], 'UNKNOWN_CV', 'profile.cv'],
-    [['plan', '--home', join(space.cwd, 'notes.txt')], 'ROOT_NOT_FOUND', undefined],
+    [['plan', '--home', join(space.cwd, 'notes.txt')], 'ROOT_NOT_FOUND', 'home'],
     [['plan', '--profile', 'ghost'], 'UNKNOWN_CV', 'profile.cv'],
     [['build', '--out', 'notes.txt/x.docx', '--dry-run'], 'NOT_A_FOLDER', 'out'],
     [['build', '--out', 'd.docx', '--dry-run'], 'NOT_A_FILE', 'out'],
-    [['build', '--out', 'sealed/x.docx'], 'SYSTEM_REFUSED', 'out'],
+    [['build', '--out', 'sealed/x.docx'], 'PATH_REFUSED', 'out'],
+    [['build', '--out', 'barred/x.docx', '--dry-run'], 'PATH_REFUSED', 'out'],
     [
       ['init', '--cv', 'erika', '--json', NEW_CV, '--home', join(space.cwd, 'sealed-home')],
       'SYSTEM_REFUSED',
@@ -1852,6 +1857,7 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
       [
         {
           code: 'ROOT_NOT_FOUND',
+          path: 'home',
           message: `--home names ${missing}, and no folder is there`,
           hint: 'Ask the person for the folder: the one the message names is not there',
         },
@@ -2198,7 +2204,7 @@ test('read picks the CV its notes belong to, and refuses a call that names no CV
     [['read', '--notes', a, '--home', empty], 'NO_CV', 'home'],
     [['read', '--posting'], 'MISSING_VALUE', 'posting'],
     [['read', 'extra'], 'UNEXPECTED_ARGUMENT', 'extra'],
-    [['read', '--home', 'a.md'], 'ROOT_NOT_FOUND', undefined],
+    [['read', '--home', 'a.md'], 'ROOT_NOT_FOUND', 'home'],
   ];
   for (const [argv, code, path] of cases) {
     const [issue] = (await call(space, argv)).answer.issues ?? [];
@@ -2283,7 +2289,7 @@ test('read refuses with every issue of every input, and then stores nothing', as
     [[...posting, at('missing.pdf')], ['SOURCE_NOT_FOUND'], 'fix'],
     [[...posting, at('empty')], ['SOURCE_NOT_A_FILE'], 'fix'],
     [[...posting, at('huge.txt')], ['SOURCE_TOO_LARGE'], 'fix'],
-    [[...posting, at('locked.md')], ['PATH_REFUSED'], 'fix'],
+    [[...posting, at('locked.md')], ['SOURCE_REFUSED'], 'fix'],
     [
       ['read', '--notes', at('missing.md'), '--home', at('empty')],
       ['NO_CV', 'SOURCE_NOT_FOUND'],
