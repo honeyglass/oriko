@@ -24,7 +24,7 @@ import { FIXTURE_URL, photo } from './fixture.ts';
 
 const Answer = z.looseObject({
   ok: z.boolean(),
-  // An issue of adx at no field, such as ROOT_NOT_FOUND, has no path.
+  // An issue of adx at no field, such as UNKNOWN_COMMAND, has no path.
   issues: z
     .array(
       z.looseObject({

@@ -1196,6 +1196,11 @@
               "hint": "Add --replace to overwrite the file, or pick another name"
             },
             {
+              "code": "PATH_REFUSED",
+              "kind": "fix",
+              "hint": "Pass another path, or ask the person for the rights on this one"
+            },
+            {
               "code": "URL_NOT_ALLOWED",
               "kind": "fix",
               "hint": "Give a value that names one item, and an http or https address for the server"
@@ -1276,7 +1281,7 @@
               "hint": "Leave out --cv, or change the field cv of the profile"
             },
             {
-              "code": "PATH_REFUSED",
+              "code": "SOURCE_REFUSED",
               "kind": "fix",
               "hint": "Check the path and that you may read and write there"
             },
@@ -9883,6 +9888,7 @@
         "issues": [
           {
             "code": "ROOT_NOT_FOUND",
+            "path": "home",
             "message": "--home names relative-home, no absolute path",
             "hint": "Ask the person for the folder: the one the message names is not there"
           }
@@ -9907,6 +9913,7 @@
         "issues": [
           {
             "code": "ROOT_NOT_FOUND",
+            "path": "home",
             "message": "--home names posting.txt, no absolute path",
             "hint": "Ask the person for the folder: the one the message names is not there"
           }

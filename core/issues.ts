@@ -3,7 +3,7 @@
  *
  * Issues: what a helper answers in place of its value, at least one issue at a field of the call.
  * noCv, cvRequired, unknownCv, cvMismatch: what the data folder does not hold for a call.
- * pathRefused: a file the person names that the system refuses to open.
+ * sourceRefused: a source of read, or the picture of photo set, that the system refuses to open.
  * oversized: an input past the byte limit.
  * Stored, SHAPE, raised: the field that names a stored file, the shape of each, and an issue of
  * the check of a CV or of the page plan below it.
@@ -49,10 +49,11 @@ export const cvMismatch = code(
   'Leave out --cv, or change the field cv of the profile',
 );
 
-// A file the person names anywhere on the disk, which the system refuses to open; photo set and
-// read both read one.
-export const pathRefused = code(
-  'PATH_REFUSED',
+// adx owns PATH_REFUSED for a path field. A source of read is a path or an address in one field,
+// which no path field takes, so read keeps a code of its own; photo set reads its picture the same
+// way, so it shares the code.
+export const sourceRefused = code(
+  'SOURCE_REFUSED',
   'fix',
   'Check the path and that you may read and write there',
 );

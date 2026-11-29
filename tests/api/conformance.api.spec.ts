@@ -19,6 +19,6 @@ import { seed } from '../utils/cli.ts';
 const folder = mkdtempSync(join(tmpdir(), 'oriko-seed-'));
 seed(folder);
 
-const samples = { seed: folder, skillFile: '.claude/skills/oriko/SKILL.md' };
+const samples = { seed: { home: folder }, skillFile: '.claude/skills/oriko/SKILL.md' };
 
 test('oriko keeps the agent rules', t => conformance(t, oriko, samples));

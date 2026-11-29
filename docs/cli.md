@@ -78,7 +78,8 @@ sheets in `result.preview`. Add `--output text` to get the plain sheets there to
 `build` answers the file it wrote in `result`: `file` relative to the working directory, `bytes`,
 `replaces`, `style` and `pages`. The file is built again from the CV each time, so `build`
 replaces it without `--replace`, writes nothing when it holds the same bytes (`unchanged: true`),
-and creates a missing folder of `--out`. `--out` is a relative path inside the working directory.
+and creates a missing folder of `--out`. `--out` is a path inside the working directory, relative or absolute; an absolute one is answered
+relative to the working directory.
 A write follows no link, so it never changes the file a link leads to: a link at `--out` is
 replaced by the file, and a link to a folder on the way of `--out` is refused with `NOT_A_FOLDER`.
 A link at a stored profile, photo or posting counts as a stored file: it is refused with
