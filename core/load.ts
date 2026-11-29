@@ -155,6 +155,8 @@ export async function shownCv(
 }
 
 /**
+ * The CV a stored profile names in its field cv.
+ *
  * A refusal of adx for the read of the profile, such as no JSON, names no CV.
  *
  * @param profile - the name of a stored profile, or nothing

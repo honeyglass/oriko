@@ -11,7 +11,7 @@
  * A column fills from the top, block by block. A block that no longer fits goes to the next
  * page as a whole, with its section heading; it is never split.
  *
- * @example const placed = place(await checked(cv, profile));
+ * @example const placed = place(await checked(cv, profile, atFields));
  */
 import { z } from 'zod';
 import { check } from './check.ts';
