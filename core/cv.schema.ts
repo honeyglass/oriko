@@ -102,7 +102,7 @@ export const Item = z
   .describe('job and list blocks take text, rated blocks {name, level}, entries {title, note}');
 
 // A path inside the data folder, written relative to it, on one visible line like every text.
-// This is its shape only; the place that opens the file checks where a link in it leads.
+// This is its shape only; adx, which opens the file, refuses a link anywhere on the path.
 const photo = z
   .string()
   .max(200)
