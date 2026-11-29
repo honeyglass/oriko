@@ -1810,3 +1810,64 @@ work stops only when an approach cannot work at all, and everything else is deci
   choice: a
   reason: 93 and 97 change the same API of roots and files and settle the places 94 and 96 then
   use; 104's seed per root needs the root of 96
+- D43, adx follow-up of 100 (variant b), after the review
+  question: U+16FE4 KHITAN SMALL SCRIPT FILLER is a mark that shows as nothing, and variant b now
+  writes it raw. Narrow it out or name it
+  variants: (a) name it in the known limits of decision 100 and both guides, beside U+2800;
+  (b) a narrowing that takes this one code point out, which is the person's to decide
+  choice: a
+  reason: the person ruled the same case for U+2800 ("Nein, so lassen"); no property closes it
+  without closing the vowel signs, since it is `Mn` and no Default_Ignorable_Code_Point
+- D44, adx package 4, after the review of the first fix round
+  question: `Root<N>` let the type checker refuse a file at another root (D40), but it refused
+  correct code: a list or a choice of roots of several names no longer typed
+  variants: (a) drop the name parameter, so the run-time allow-list of D40 is the one rule;
+  (b) keep it and ask authors to annotate such lists
+  choice: a, written into decision 93
+  reason: the run-time check already refuses every wrong `at`; a type that refuses right code
+  makes the author work around the rule
+- D45, adx package 4, after the review of the first fix round
+  question: a list's `at` was checked only when an entry was read, so a list read for its stems
+  alone, or an empty one, let a wrong `at` through
+  variants: (a) check it once at the list call, before the folder is read; (b) check it per entry
+  choice: a, written into decision 93
+  reason: the check stands where the value is used, the list call; per entry it never runs for
+  an empty folder
+- D46, adx package 4, what moves into package 5
+  question: the review found that the start check's refusals of a root and the marker look-up in
+  `moved()` are not yet placed at the root, and that a system error carries the real path of a
+  root (N3)
+  variants: (a) build them with 94, which rewrites the message of a system error, in package 5;
+  (b) one more fix round in package 4
+  choice: a
+  reason: 94 changes the same messages and code; a fix now would be rewritten there
+- D47, adx package 4, the second fix round
+  question: does the second fix round get a review of its own
+  variants: (a) no, the coordinator verifies it; (b) yes
+  choice: a
+  reason: it was mid-sized and named: the coordinator ran the new test of the list's `at` against
+  3c979b8, where it fails, and the four checks, and the type checker shows `Root` without a name
+- D48, oriko package 4, the `$try` in the two lists
+  question: "Falls away" of gap 2 names the `$try` around each read in `cvs` and `profiles`, but
+  decision 93 says a list that goes on past a broken file needs nothing from adx
+  variants: (a) keep the `$try`, close W33 and W37 by decision 93, and mark the line of gap 2;
+  (b) ask adx for a read that answers its refusal as a value
+  choice: a
+  reason: the decision overrides the first proposal of the gap; the refusal now stands at the
+  data folder, which was the loss
+- D49, oriko package 4, W70
+  question: where the refusal of a CV stands that only a profile names, such as
+  `oriko plan --profile p` with a broken `cvs/bad.json`
+  variants: (a) at `cv`, as adx's sketch does, with a list step of `cv` that leads to
+  `CV_MISMATCH`; (b) at `profile`, and at `cv` when the call names the CV with `--cv`
+  choice: b, which closes W70
+  reason: decision 93 places a refusal "at the field of the call that names it", and the photo of
+  a profile already stands at `profile`
+- D50, oriko package 4, after the review
+  question: with D49, the refusal of such a CV stands at `profile`, while an issue inside it,
+  such as `SCHEMA` or `PHOTO_UNREADABLE`, stands below `cv`
+  variants: (a) keep issues inside the CV below `cv`; (b) move them below `profile`
+  choice: a, written into the note of W70
+  reason: oriko's rule in `fileOf` is that a path leads to a value in the file its first part
+  names; `profile.language` would point into the profile. No list step of `cv` attaches, so it
+  does not mislead as W70 did
