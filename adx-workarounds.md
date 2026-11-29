@@ -1462,3 +1462,39 @@ work stops only when an approach cannot work at all, and everything else is deci
   made its target; and a link to itself on the way was `SYSTEM_REFUSED`. (a) refuses a linked
   folder at a list and reads through it at a file, one link with two rules. 92 already states
   that it is stricter for a data folder that holds links
+- D32, adx package 2 (decision 101a), after the review
+  question: adx's own `NOT_IN_LIST` at `label.1` keeps the list command of `label`, while a
+  handler's issue at `['label', 1]` gets none. Is one item of a field that holds a list "the
+  field itself"
+  variants: (a) one property in both places: the path is the field, or the field and one index
+  of a field that holds a list; (b) only a path of one part, in both places; (c) leave the two
+  places as built
+  choice: a; a deeper path gets no list command
+  reason: the source of a list field says what each item may be, so its list helps at one
+  item; (c) gives one issue two answers by who raised it; (b) drops a step that holds
+- D33, adx package 2 (decision 101c)
+  question: an issue that the source of a field raises names the list call of that same field,
+  the call that just refused (`oriko show --block` for `NO_CV`). May a step name the call that
+  refused with that issue
+  variants: (a) no: an issue raised by the source of a field gets no list step of that field;
+  (b) keep it and let the hint say what to do
+  choice: a, built with 101c
+  reason: 101 says a step says only what holds; a step that repeats the refused call cannot
+  get past it
+- D34, oriko side of package 1 (decision 92), after the review
+  question: with a link, a dangling link or a folder at `placeholder.png`, `init` wrote the CV
+  and only the next build refused (W62). Take it as a loss, or refuse before the write
+  variants: (a) a loss: init keeps any entry there; (b) init reads the placeholder through adx
+  when one stands there, with the byte limit of a photo, and refuses with adx's refusal before
+  anything is staged
+  choice: b
+  reason: adx already refuses every entry that is no regular file at its read, a property and
+  no list; the read is of a small file and only when one stands there; the person learns of it
+  at the call that would make a CV naming an unreadable photo
+- D35, adx package 2 (decision 101b), after the review
+  question: a refusal of a source keeps a carried value out unless its kind is `bug`, a check
+  that lets any new kind pass. Keep it, or name the kinds
+  variants: (a) an exhaustive switch over the refusal kinds, so a new kind fails the type
+  check; (b) keep `kind !== 'bug'`
+  choice: a, with the same behaviour for every kind there is today
+  reason: the type checker enforces it, where (b) relies on the author who adds a kind
