@@ -5,10 +5,10 @@ per gap. The capability and the API form name no tool; "Falls away" says what or
 the gap is closed. "Probe" names a second tool that would need the same; a gap that only oriko
 needs stays oriko's own code and says so.
 
-Counts: 70 entries, 15 gaps. By kind: 45 losses, 19 workarounds, 6 kept own code. W61 to W66 were
+Counts: 72 entries, 15 gaps. By kind: 47 losses, 19 workarounds, 6 kept own code. W61 to W66 were
 logged when oriko took decision 92 (gaps 1 and 15), W67 when it took decisions 98 and 101, W68
-and W69 when it took decision 100, and W70 when it took decisions 93 and 97, after the gaps were
-decided.
+and W69 when it took decision 100, W70 when it took decisions 93 and 97, and W71 and W72 when it
+took decision 94, after the gaps were decided.
 
 ## Where this stands
 
@@ -37,6 +37,13 @@ built yet. What adx gets stands in adx, `design/decisions.md`, decisions 92 to 1
 the one source for the API. adx `TODO.md` #25 builds them and names the measurements to make
 first. This file keeps what belongs to oriko: the gaps, the entries behind them and what oriko
 drops.
+
+Decisions 94 and 104, and the parts of 96 for a path field, are built in adx 9de3e5c, and oriko
+runs on it: `--out` answers `PATH_REFUSED` at `out`, kind fix, and takes an absolute path inside
+the working directory, `seed` names its root, and oriko's own `PATH_REFUSED`, which adx now owns,
+is `SOURCE_REFUSED` (the person's name). The log closes W14 and W15, and logs W71 and W72. The
+roots `files` and `assets`, `photo set` and the reads of `assets/` wait for adx 5b (W11, W19,
+W23, W24, W39, W49, W57), the file part of `read` for 99 (W45).
 
 How to read the rest of this file:
 
@@ -99,7 +106,7 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 3. A tool cannot raise a code adx owns
 
-- Entries: W1 (workaround), W20, W21, W31, W46, W54 (losses).
+- Entries: W1 (workaround), W20, W21, W31, W46, W54, W72 (losses).
 - Capability: a tool can raise one of adx's codes for a check only its own code can run, at a
   path and with a message of its own.
 - API form: adx exports its codes, `codes.NOT_A_FILE.at('field', message)`, and
@@ -114,7 +121,7 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 4. A system error is always "ask the person", at no field
 
-- Entries: W15, W27, W43, W44, W60 (losses).
+- Entries: W15, W27, W43, W44, W60, W71 (losses).
 - Capability: a system error on a path the input names stands at that field, and its kind
   follows who can solve it.
 - API form: no new API. adx sorts the error: a missing right or a missing folder is kind fix
@@ -123,7 +130,8 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 - Falls away: nothing in code; five losses end.
   With decision 93 W27, W43, W44 and W60 end in their place, at the field or the root, and their
   kind ask stays a taken loss, since 94 keeps a system error at a stored file `SYSTEM_REFUSED`;
-  W15 stays open for 94.
+  W15 ends with 94 (adx 9de3e5c): `--out` of a folder without rights is `PATH_REFUSED` at `out`,
+  kind fix. W71 logs that the list of 94 is narrower than oriko's own.
 
 ## 5. A file or an address the person names lies outside every root
 
@@ -137,6 +145,10 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
   the same download checks.
 - Falls away: `readBounded` of `core/files.ts`, the read in `classic/images.ts`,
   `read/sources.ts`, `read/web.ts` and `read/address.ts`; a dry run then provably sends nothing.
+  With 96 in adx 9de3e5c W14 ends: `--out` takes an absolute path inside the working directory.
+  The root `files` and `photo set` wait for adx 5b, where a relative path of a root that only
+  reads starts at the working directory (the person, 2026-11-29). The file part of `read`
+  waits for 99, since one field takes a path or an address (the coordinator, variant B).
 
 ## 6. The files a package ships lie in no root
 
@@ -145,6 +157,8 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 - API form: `root.shipped('assets', import.meta.dirname)`, read-only.
 - Probe: passes. A scaffolding tool reads its templates this way.
 - Falls away: the `node:fs` reads of `assets/` in `classic/docx.ts` and `cv/init.ts`.
+  Waits for adx 5b: adx has no source for such a root, and the person decided a root with a
+  fixed absolute path, only with `readOnly: true` (2026-11-29).
 
 ## 7. A tool cannot declare a program it runs
 
@@ -226,6 +240,8 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 - Probe: passes. Any tool with a path field has an example that needs a file.
 - Falls away: the two examples that name a file of the package relative to its root; the
   program is checked by the kit again (13 of 15 probes pass today).
+  104 is built in adx 9de3e5c and oriko takes it: `seed: { home }`. The two examples and the
+  probes of the program wait with gap 5, since `photo set` and `read` read no root yet.
 
 ## 14. A named command shows an invisible character raw
 

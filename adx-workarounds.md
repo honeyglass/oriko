@@ -187,6 +187,11 @@ each move, with their sources.
   proposal: a tool can declare a read-only root for the files it ships
   kind: kept own code
   golden: no difference
+  open: adx decision 96 (adx 9de3e5c) names a root that only reads for the files a package
+  ships, but adx has no source for such a root: envDir, marker and cwd name folders of the person
+  or of the call. The coordinator held the point for the person (2026-11-29); the icons stay read
+  with node:fs. The fonts reach LibreOffice as a path in `fonts.conf`, by no read, which 96 does
+  not cover (gap 7, B4)
 - W12 cli/build.ts:150
   gap: a file read through a root answers adx's refusals, which stand at no field, and a file past
   the limit is `STORED_INVALID` (guide "Reading a file")
@@ -240,6 +245,11 @@ each move, with their sources.
   it relative to the root
   kind: loss
   golden: no difference
+  closed: adx decision 96 (adx 9de3e5c), a path field takes an absolute path whose way leads into
+  its root: `oriko build --out "$PWD/cv.docx"` writes `cv.docx` and answers `file: "cv.docx"`, and
+  an absolute path outside the working directory is `PATH_OUTSIDE` at `out` (measured;
+  tests/api/run.api.spec.ts). No code of oriko changed; `docs/cli.md` and the skill no longer say
+  that `--out` is relative
 - W15 cli/build.ts:98
   gap: adx answers a system error of a write as `SYSTEM_REFUSED`, kind ask, at no field, whatever
   the error (guide "Files the call names", "A full disk")
@@ -254,6 +264,12 @@ each move, with their sources.
   open: adx decision 93 (adx b2894e5) places it at the field: `oriko build --out sealed/x.docx` is `SYSTEM_REFUSED`
   at `out`, kind ask (tests/api/run.api.spec.ts); the kind waits for decision 94, `PATH_REFUSED`,
   package 5
+  closed: adx decision 94 (adx 9de3e5c): `oriko build --out sealed/x.docx` is `PATH_REFUSED` at
+  `out`, kind fix, "open of sealed/x.docx failed with EACCES", hint "Pass another path, or ask the
+  person for the rights on this one", and nothing is written; a folder on the way that nobody may
+  enter, `--out barred/x.docx --dry-run`, is the same with "lstat of barred/x.docx failed with
+  EACCES" (measured; tests/api/run.api.spec.ts). `--out` is the one path field of oriko. A system
+  error at a stored file stays `SYSTEM_REFUSED`, kind ask (W27, W43, W44, W60)
 - W16 cli/build.ts:64
   gap: adx resolves the target of a write before it stages the file, and a link at the target that
   leads nowhere fails there (adx `src/files/paths.ts`, `target`)
@@ -315,6 +331,10 @@ each move, with their sources.
   anywhere on the disk
   kind: kept own code
   golden: no difference
+  open: adx decision 96 (adx 9de3e5c) gives the root that only reads, `files` at `~`, but a path
+  field takes a path relative to its root, so `--file me.png` would start at the home folder, not
+  at the working directory. The coordinator held the point for the person (2026-11-29); `photo
+  set` keeps `readBounded`
 - W20 classic/issues.ts:21
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet")
   call: `oriko photo set --file missing.png`, `oriko photo set --file .`, and
@@ -370,6 +390,9 @@ each move, with their sources.
   folder copied in as the working directory of each probe, against which the call resolves the path
   kind: workaround
   golden: no difference
+  open: adx decision 104 (adx 9de3e5c) is taken, `seed: { home }` in
+  tests/api/conformance.api.spec.ts, but the example still names `assets/placeholder.png`, since
+  `photo set` reads no root yet (W19); it falls away with W19
 - W24 classic/images.ts:59
   gap: adx hands a handler no working directory of the call, and `run` of the test kit sets only the
   root made with `cwd` and leaves `process.cwd()` as it is (guide "Testing your tool")
@@ -381,6 +404,8 @@ each move, with their sources.
   `cwd`
   kind: workaround
   golden: no difference
+  open: waits with W19; a path field of the root `files` would start at that root, and no handler
+  would need the working directory
 - W25 classic/photo.ts:49
   gap: a write follows a link at its target to a file inside the root and writes through it, while
   the guide says a link at the target is replaced (guide "Files the call names"; adx
@@ -668,6 +693,8 @@ each move, with their sources.
   kind: kept own code
   golden: no difference
   same gap as: W11
+  open: as W11, the source of a root for the files of the package is held for the person
+  (coordinator, 2026-11-29); `assets/placeholder.png` stays read with node:fs
 - W40 cv/show.ts:43
   gap: one source answers both the list of an option given without a value and the check of a
   value the call gives (guide "Options and their values")
@@ -779,6 +806,9 @@ each move, with their sources.
   kind: kept own code
   golden: no difference
   same gap as: W19
+  open: a source of `read` is a path or an https address in one field. A `z.union` with `inFile`
+  makes the field JSON only, with no option (measured on adx 9de3e5c), so the file part waits
+  with the remote of adx decision 99 (coordinator, 2026-11-29, variant B); `readBounded` stays
 - W46 read/sources.ts:74
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet")
   call: `oriko read --resume missing.pdf`, `oriko read --resume <folder>`, `oriko read --resume
@@ -799,6 +829,8 @@ each move, with their sources.
   kind: loss
   golden: calls 111, 116 and 117 change their code
   same gap as: W2
+  open: since adx decision 94 (adx 9de3e5c) adx owns `PATH_REFUSED`, so oriko's code of that name
+  is `SOURCE_REFUSED` (W72); the other renamed codes wait for decisions 96 and 99 (W19, W45)
 - W47 read/issues.ts:90
   gap: a code has one fixed hint, declared once with `code()` (guide "Refusing bad input with a
   hint"; proto/oriko README "A code has one hint")
@@ -846,6 +878,8 @@ each move, with their sources.
   kind: workaround
   golden: no difference
   same gap as: W23
+  open: adx decision 104 (adx 9de3e5c) is taken, but the example still names
+  `examples/showcase/go-e-senior-backend/posting.md`, since `read` reads no root yet (W45)
 - W50 read/documents.ts:97
   gap: a write follows a link at its target to a file inside the root and writes through it, while
   the guide says a link at the target is replaced (guide "Files the call names"; adx
@@ -1017,6 +1051,9 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W23
+  open: adx decision 104 (adx 9de3e5c) is taken; the program is still not probed, since the
+  examples of `read` and `photo set` resolve their files against the working directory of the
+  process (W23, W49)
 - W58 core/home.ts:21
   gap: a root takes a name and a place, and no text of its own: `schema` names its variable and
   its option, and the option of every command says "the folder of the root home" (adx
@@ -1274,6 +1311,41 @@ each move, with their sources.
   `fileOf` that a path leads to a value in the file its first part names; only the refusal of the
   file itself (93) moves to `profile` (coordinator, 2026-11-29)
 
+- W71 cli/build.ts:64
+  gap: adx sorts a system error at a path the caller chose by a list of its own (adx decision 94):
+  EACCES, EPERM, ENOENT, ENOTDIR and EROFS are `PATH_REFUSED`, kind fix; oriko's own list in
+  `core/files.ts` also counts ELOOP, ENAMETOOLONG, EISDIR and EEXIST, which adx answers as
+  `SYSTEM_REFUSED`, kind ask
+  call: `oriko build --out NAME`, where the system answers one of the four codes adx's list leaves out
+  today: the old program answered each of them `PATH_REFUSED` at `out`, kind fix
+  now: at `--out`, the one path field, adx refuses each of these cases before the system answers,
+  each kind fix: a name of 300 bytes is `SCHEMA` at `out` ("holds a name of more than 255
+  bytes"), a link loop on the way `NOT_A_FOLDER` at `out`, a folder at `--out` `NOT_A_FILE` at
+  `out` (measured on adx 9de3e5c). A system error with one of the four codes that adx did not
+  foresee would be `SYSTEM_REFUSED`, kind ask. `photo set` and `read` keep oriko's own list
+  through `readBounded` (W19, W45)
+  proposal: none; decision 94 fixes its list as a definition from POSIX
+  kind: loss
+  golden: no difference
+  same gap as: W15
+- W72 core/issues.ts:55
+  gap: adx owns `PATH_REFUSED` since decision 94 and refuses a tool that declares a code of that
+  name (`DECLARATION`, "the tool makes the code PATH_REFUSED, which is one of adx's own: rename
+  it", measured on adx 9de3e5c, for every call), and a tool cannot raise a code adx owns (95)
+  call: `oriko read --posting locked.md --profile acme`, where the system refuses to open
+  `locked.md`, and `oriko photo set --file locked.png`
+  today: `PATH_REFUSED` at the option of the source, kind fix (W46 kept the name, which adx did
+  not own then)
+  now: `SOURCE_REFUSED` at the field of the source, with the same kind, hint, message and path
+  (the person's choice, 2026-11-29, in the pattern of `SOURCE_NOT_FOUND`); `read/sources.ts` and
+  `classic/images.ts` turn the issue of `core/files.ts` into it. It serves the sources of `read`
+  until decision 99. `photo set` raises it only until it reads through the root `files`, when it
+  takes adx's `PATH_REFUSED` (package 5b); that is why it stands in `core/issues.ts`
+  proposal: none; decision 95 keeps adx's codes adx's
+  kind: loss
+  golden: call 2 lists `SOURCE_REFUSED` in place of oriko's `PATH_REFUSED`
+  same gap as: W46
+
 ## Passing outside the golden
 
 What holds only between two packages, and the package that ends it. No line is open: every
@@ -1378,6 +1450,8 @@ Every record that differs from the golden before the move, by its call number in
 | 108 | `read --posting other.txt --profile globex` | `ALREADY_EXISTS` stands at `profile`, "The posting profiles/globex.posting.md exists and holds other bytes"; hint and command are the same | listed: adx decision 93 (`postingFile` at `profile`, as `posting`), adx b2894e5 |
 | 118, 119 | `photo set --file me.png --cv jane --dry-run`, `photo set --file me.png --cv jane` | `ALREADY_EXISTS` stands at `cv`, "The photo cvs/jane.png exists and holds other bytes"; hint and command are the same | listed: adx decision 93 (the photo at the field of its owner, as `photo`), adx b2894e5 |
 | 129 | `cvs` in a home without `~/.oriko` | `NO_CV` stands at `home`, "The data folder holds no CV, in <ROOT>/home/.oriko"; hint and command are the same | listed: adx decision 97 (`noCv.at(home, …)`), adx b2894e5; ends the losses W3 and W4 |
+| 2 | `schema` | `codes` names adx's `PATH_REFUSED`, kind fix, hint "Pass another path, or ask the person for the rights on this one", and oriko's code of the same name is `SOURCE_REFUSED`, with its kind and hint | listed: adx decision 94 (adx 9de3e5c), `PATH_REFUSED` is adx's; the name `SOURCE_REFUSED` the person's (2026-11-29), log W72 |
+| 122, 123 | `cvs --home relative-home`, `cvs --home posting.txt` | `ROOT_NOT_FOUND` stands at `home`; message, kind and hint are the same | listed: adx decision 97 (a refusal of a root at the start stands at the root), finding F4 of package 4, which D46 moved into adx package 5, built in adx 9de3e5c |
 
 ## Decisions of the coordinator
 
