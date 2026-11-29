@@ -197,7 +197,8 @@ each move, with their sources.
   readOnly: true })`. `shippedIcons` of `classic/docx.ts` reads the six icons through it with the
   photo byte limit, inside the call, and `cli/build.ts` hands them to `render`, since adx refuses a
   read of a root outside a call (`DECLARATION`, measured). The root takes no option and `schema`
-  shows no place. The fonts stay a path in `fonts.conf` for LibreOffice, no read (gap 7, B4)
+  shows no place. This closes the icons and the placeholder (W39) only: the fonts stay a path in
+  `fonts.conf` for LibreOffice, no read, which W74 keeps open (gap 7, decision 105)
 - W12 cli/build.ts:150
   gap: a file read through a root answers adx's refusals, which stand at no field, and a file past
   the limit is `STORED_INVALID` (guide "Reading a file")
@@ -343,10 +344,13 @@ each move, with their sources.
   set` keeps `readBounded`
   closed: adx decision 96 (adx 91224dc): `--file` is `inFile([here, files], { as: 'photo' })`, with
   `here` on the working directory and `files` at `~` (`--files`, ORIKO_FILES), both only reading.
-  `oriko photo set --file me.png` reads `me.png` of the working directory, `--file
-  ~/Pictures/me.png` the file below the home folder, and `/etc/hosts` is `PATH_OUTSIDE` at `file`
-  (measured; tests/api/run.api.spec.ts). `squarePhoto` takes the bytes adx read; `photo set` no
-  longer calls `readBounded`. W73 logs what is stricter
+  `oriko photo set --file me.png` reads `me.png` of the working directory (golden 118 to 120),
+  `--file ~/Pictures/me.png` the file below the home folder, `--files FOLDER` a file below
+  FOLDER, each named from `/` in the step, and a path outside both roots is `PATH_OUTSIDE` at
+  `file` (test "photo set reads a picture below the home folder or --files, and nothing outside
+  both" of tests/api/run.api.spec.ts, which runs the program with HOME at a scratch folder, since
+  `run` of the kit keeps the home folder its own). `squarePhoto` takes the bytes adx read; `photo
+  set` no longer calls `readBounded`. W73 logs what is stricter
 - W20 classic/issues.ts:21
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet")
   call: `oriko photo set --file missing.png`, `oriko photo set --file .`, and
@@ -1079,8 +1083,8 @@ each move, with their sources.
   golden: no difference
   same gap as: W23
   open: adx decision 104 (adx 9de3e5c) is taken; the program is still not probed, since the
-  examples of `read` and `photo set` resolve their files against the working directory of the
-  process (W23, W49)
+  example of `read` resolves its file against the working directory of the process (W49). The
+  example of `photo set` names `me.png` of a seed of `here` since W23 closed
 - W58 core/home.ts:21
   gap: a root takes a name and a place, and no text of its own: `schema` names its variable and
   its option, and the option of every command says "the folder of the root home" (adx
@@ -1355,7 +1359,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W15
-- W72 core/issues.ts:55
+- W72 read/issues.ts:42
   gap: adx owns `PATH_REFUSED` since decision 94 and refuses a tool that declares a code of that
   name (`DECLARATION`, "the tool makes the code PATH_REFUSED, which is one of adx's own: rename
   it", measured on adx 9de3e5c, for every call), and a tool cannot raise a code adx owns (95)
@@ -1364,10 +1368,10 @@ each move, with their sources.
   today: `PATH_REFUSED` at the option of the source, kind fix (W46 kept the name, which adx did
   not own then)
   now: `SOURCE_REFUSED` at the field of the source, with the same kind, hint, message and path
-  (the person's choice, 2026-11-29, in the pattern of `SOURCE_NOT_FOUND`); `read/sources.ts` and
-  `classic/images.ts` turn the issue of `core/files.ts` into it. It serves the sources of `read`
-  until decision 99. `photo set` raises it only until it reads through the root `files`, when it
-  takes adx's `PATH_REFUSED` (package 5b); that is why it stands in `core/issues.ts`
+  (the person's choice, 2026-11-29, in the pattern of `SOURCE_NOT_FOUND`); `read/sources.ts`
+  turns the issue of `core/files.ts` into it. It serves the sources of `read` until decision 99.
+  On adx 9de3e5c `classic/images.ts` raised it too, so it stood in `core/issues.ts`, until `photo
+  set` read through the root `files` and took adx's `PATH_REFUSED` (adx 91224dc)
   proposal: none; decision 95 keeps adx's codes adx's
   kind: loss
   golden: call 2 lists `SOURCE_REFUSED` in place of oriko's `PATH_REFUSED`
@@ -1385,11 +1389,40 @@ each move, with their sources.
   stored the picture
   now: `NOT_A_FILE` at `file`, "The photo linked.png is a link, not a regular file", and
   `NOT_A_FOLDER` at `file`, "The photo dirlink/x.png goes through dirlink, which is a link, not a
-  folder", each kind fix (measured; tests/api/run.api.spec.ts). The person passes the real path
+  folder", each kind fix (the tests "photo set stores the picture as a square PNG for a CV, or for
+  one profile" and "photo set reads a picture below the home folder or --files, and nothing
+  outside both" of tests/api/run.api.spec.ts). The person passes the real path
   proposal: none; decision 96 states that links are followed only on the way into the root
   kind: loss
   golden: no difference
   same gap as: W65
+- W74 pdf/convert.ts:89
+  gap: adx runs no program and links no folder of a root into its run (decisions 105 and 106,
+  gap 7 7f, not built), so the fonts the package ships reach LibreOffice past the root `assets`
+  call: `oriko build --out cv.pdf`
+  today: `fontEnv` writes the absolute path of `assets/fonts` into `fonts.conf`, and LibreOffice
+  reads the fonts there
+  now: the same, by oriko's own code, `FONTS = join(import.meta.dirname, '..', 'assets', 'fonts')`;
+  the root `assets` (adx 91224dc) holds the folder, but adx hands a handler no path of a root
+  proposal: decision 105 with gap 7f: `soffice.run({ put: { fonts: assets.dir('fonts') } })`, so
+  adx links the folder into the run and `fonts.conf` names it relative
+  kind: kept own code
+  golden: no difference
+  same gap as: W10, W11
+- W75 core/home.ts:34
+  gap: a root from envDir takes its option on every command, and adx checks the folder of every
+  root at the start of every call (adx decisions 13, 28 and 97)
+  call: `oriko cvs --home …/h --files …/nowhere`, and any command with `ORIKO_FILES` at a folder
+  that is not there
+  today: before adx 91224dc oriko had no root `files`, so no command read the variable
+  now: `ROOT_NOT_FOUND` at `files`, kind ask, for every command, also those that read no file of
+  `files`, such as `cvs`: "--files names …/nowhere, and no folder is there", and the same with
+  "ORIKO_FILES names …" (measured), so a stale `ORIKO_FILES` in the shell refuses all 24
+  commands. `oriko --home …/h --files …/x` carries `--files …/x` into its first steps, `read`
+  and `init` (measured), though `read` reads no file of `files` yet (W45)
+  proposal: adx checks a root only where a call uses it, or a command names the roots it uses
+  kind: loss
+  golden: no difference
 
 ## Passing outside the golden
 

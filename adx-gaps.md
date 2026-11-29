@@ -5,10 +5,10 @@ per gap. The capability and the API form name no tool; "Falls away" says what or
 the gap is closed. "Probe" names a second tool that would need the same; a gap that only oriko
 needs stays oriko's own code and says so.
 
-Counts: 73 entries, 15 gaps. By kind: 48 losses, 19 workarounds, 6 kept own code. W61 to W66 were
+Counts: 75 entries, 15 gaps. By kind: 49 losses, 19 workarounds, 7 kept own code. W61 to W66 were
 logged when oriko took decision 92 (gaps 1 and 15), W67 when it took decisions 98 and 101, W68
 and W69 when it took decision 100, W70 when it took decisions 93 and 97, W71 and W72 when it
-took decision 94, and W73 when it took the roots of decision 96, after the gaps were decided.
+took decision 94, and W73 to W75 when it took the roots of decision 96, after the gaps were decided.
 
 ## Where this stands
 
@@ -45,7 +45,9 @@ is `SOURCE_REFUSED` (the person's name). The log closes W14 and W15, and logs W7
 rest of 96 is built in adx 91224dc, and oriko runs on it: `photo set --file` reads through the
 roots `here`, the working directory, and `files`, below `~`, both only reading, and the icons and
 the placeholder photo come through the root `assets` at the folder the package ships. The log
-closes W11, W19, W20, W21, W23, W24 and W39, and logs W73. The file part of `read` waits for 99
+closes W11 for the icons and the placeholder, W19, W20, W21, W23, W24 and W39, and logs W73 (a
+picture that is a link), W74 (the fonts, still a path for LibreOffice) and W75 (a missing folder
+of `--files` refuses every command). The file part of `read` waits for 99
 (W45, W46, W49, W57, W72), since one field takes a path or an address.
 
 How to read the rest of this file:
@@ -166,11 +168,11 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 - Falls away: the `node:fs` reads of `assets/` in `classic/docx.ts` and `cv/init.ts`.
   Closed by 96 in adx 91224dc, a root at a fixed absolute path that only reads, as the person
   decided (2026-11-29): `root('assets', join(import.meta.dirname, '..', 'assets'), { does,
-  readOnly: true })`. Both reads fall away; the fonts stay a path for LibreOffice (gap 7).
+  readOnly: true })`. Both reads fall away; the fonts stay a path for LibreOffice (gap 7, W74).
 
 ## 7. A tool cannot declare a program it runs
 
-- Entries: W10 (kept own code).
+- Entries: W10, W74 (kept own code).
 - Capability: a tool can run a program of the system that it declared, and the test kit can
   stand in for it.
 - API form: `program('name', { places: [...] })`, with `fakes.programs` in the test kit.
@@ -226,7 +228,7 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 12. Roots: no place, no text, no option on the bare tool
 
-- Entries: W3, W4, W58, W67 (losses), W7, W55 (workarounds).
+- Entries: W3, W4, W58, W67, W75 (losses), W7, W55 (workarounds).
 - Capability: a root has a text and can show its place; an issue can stand at a root; the tool
   called alone, a group alone and the schema take the option of a root; one command can take a
   global field without its source.
