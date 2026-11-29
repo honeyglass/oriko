@@ -162,7 +162,10 @@ each move, with their sources.
   `person.photo`
   now: `NOT_A_FILE`, `FILE_NOT_FOUND` and `PATH_OUTSIDE` with no path, in adx's words, such as
   "cvs/pipe.png is no file"; a photo past the limit `STORED_INVALID`, kind ask, no path. The byte
-  limit `FILE_LIMITS.photoBytes` stays
+  limit `FILE_LIMITS.photoBytes` stays. Since adx 20bf3d9 (decision 92) a pipe is `NOT_A_FILE`,
+  "cvs/pipe.png is a special file, not a regular file", and a link out of the data folder is no
+  longer `PATH_OUTSIDE` but `NOT_A_FILE`, "… is a link, not a regular file", as is a link inside
+  it (W65); each still with no path (measured)
   proposal: the issue of a file that a stored value names stands at the field of the call that named
   the stored file, below it at the path of the value
   kind: loss
@@ -224,10 +227,11 @@ each move, with their sources.
   proposal: a write answers the real place of its file inside the root beside the path the call gave
   kind: loss
   golden: no difference
-  closed: adx decision 92 (adx 20bf3d9), `oriko build --out latest/cv.docx` is `NOT_A_FOLDER` at
-  `out`, kind fix, "latest/cv.docx goes through latest, which is a link, not a folder", and
-  nothing is written (measured): no write goes through a link, so the file a write answers always
-  lies at the path the call gave. The write through the folder link is lost (W61)
+  closed: adx decision 92 (adx 20bf3d9), no write goes through a link on the way: `oriko build
+  --out latest/cv.docx` is `NOT_A_FOLDER` at `out`, kind fix, "latest/cv.docx goes through latest,
+  which is a link, not a folder", and nothing is written (measured), so no link makes the path a
+  write answers differ from its real place. The write through the folder link is lost (W61); a
+  name the disk keeps in another spelling stays open (W66)
 - W18 cli/build.ts:93
   gap: a write follows a link at its target to a file inside the root and writes through it, while
   the guide says a link at the target is replaced and adx never writes through a link (guide "Files
@@ -533,7 +537,9 @@ each move, with their sources.
   sealed one with `["PATH_REFUSED"]`
   now: the list goes on and shows `issues: ["STORED_INVALID"]` and `["SYSTEM_REFUSED"]`: the list
   takes a refusal of adx of the read of one CV as that CV's codes, with `$try`; any other error is a
-  bug and ends the call. A folder, a pipe or a link at `cvs/NAME.json` is left out of the list (W6)
+  bug and ends the call. A folder, a pipe or a link at `cvs/NAME.json` is left out of the list (W6).
+  Since adx 20bf3d9 (decision 92) the list names them, and the same `$try` shows each with
+  `issues: ["NOT_A_FILE"]` (W6, closed; measured)
   proposal: a read of a stored file can answer its refusal as a value, so a list can name a broken
   file and go on
   kind: workaround
@@ -577,7 +583,9 @@ each move, with their sources.
   through it, and `oriko build --cv erika --out x.docx` answers `PHOTO_UNREADABLE` at
   `cv.person.photo` later (measured). A link that leads nowhere is `ALREADY_EXISTS`, a link out of
   the data folder `PATH_OUTSIDE`, a folder `NOT_A_FILE`, each at no field, and init writes neither
-  file
+  file. Since adx 20bf3d9 (decision 92) init reads a `placeholder.png` that stands there, so every
+  entry there that is no regular file, the link to `cvs/jane.json` included, is refused before
+  either file is written; W62 says what holds
   proposal: a tool can declare a read-only root for the files it ships
   kind: kept own code
   golden: no difference
@@ -950,24 +958,23 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W17
-- W62 cv/init.ts:46
+- W62 cv/init.ts:49
   gap: `exists` of adx is true for every entry that stands at its place, a link and a folder too,
   and a read follows no link (adx decision 92, D31)
   call: `oriko init --cv erika --json '{"language":"de","firstName":"Erika","lastName":"Muster","role":"Entwicklerin"}'`,
   where `placeholder.png` of the data folder is a link out of it, a link that leads nowhere, a
-  folder, or a link to a picture inside it, then `oriko build --out e.docx`
+  folder, or a link to a picture inside it, each also with `--dry-run`
   today: before adx 20bf3d9 init refused the first three with `PATH_OUTSIDE`, `ALREADY_EXISTS` and
   `NOT_A_FILE` at no field and wrote neither file, and kept the link inside, which build read
-  through (W39)
-  now: init writes the CV, exit 0, keeps whatever stands at `placeholder.png` and writes nothing
-  through it; the CV names it, and the classic `build` is adx's `NOT_A_FILE` at no field,
-  "placeholder.png is a link, not a regular file" (or "a folder"), for all four; `--style terminal`,
-  which shows no photo, builds (measured for the link inside). The target of a link stays as it was
-  proposal: none; the person replaces what stands at `placeholder.png`, as the hint of `NOT_A_FILE`
-  says
+  through; the placeholder of the package lies in no root, which W39 logs
+  now: init reads a `placeholder.png` that stands there through adx, with the byte limit of a
+  photo, before it stages anything: all four are adx's `NOT_A_FILE`, kind fix, no path,
+  "placeholder.png is a link, not a regular file" (or "a folder"), and init writes neither the CV
+  nor the photo; a regular file there is kept and named, as before (measured). What is lost is the
+  link to a picture inside the data folder, which no read follows now, as for every photo (W65)
+  proposal: none; decision 92 states that it is stricter for a data folder that holds links
   kind: loss
   golden: no difference
-  same gap as: W39
 - W63 core/home.ts:22
   gap: `root.list()` of adx names every entry with the suffix, whatever it is (adx decision 92),
   so the names of the CVs and of the profiles hold entries oriko cannot read
@@ -978,11 +985,55 @@ each move, with their sources.
   now: `CV_REQUIRED` at `cv`, "The data folder holds several CVs and the call names none", and
   `oriko profiles` lists the profile without a CV with `issues: ["CV_REQUIRED"]`; `--cv` lists the
   entry beside `jane`, and `--cv NAME` of it is `NOT_A_FILE` (measured). An entry no command can
-  read counts as a CV until the person removes it
+  read counts as a CV until the person removes it. The next steps lose `--cv` with it: `oriko cvs`
+  names `oriko show` with `needs: ["cv"]`, where the old program named `oriko show --cv jane-doe`
+  (measured; the old program by the review of the coordinator). `oriko read --notes a.md --cv
+  NAME` for such an entry is `NOT_A_FILE` and writes no notes, as `plan --cv NAME` is
   proposal: none; decision 92 states that it is stricter for a data folder that holds links
   kind: loss
   golden: no difference
   same gap as: W6
+
+- W64 core/home.ts:22
+  gap: adx follows no link at any part of a path below a root (adx decision 92, D31), so a link
+  where a folder of a root must be is no folder
+  call: `oriko profile set --profile globex --cv jane-doe`, where `profiles` of the data folder is
+  a link to its folder `store`; `ORIKO_HOME=… oriko` there; and `oriko cvs`, where `cvs` is a link
+  to `store`
+  today: before adx 20bf3d9 the write went through the link: `store/globex.json` was written, exit
+  0 (measured by the review of the coordinator on the old program)
+  now: `NOT_A_FOLDER`, kind fix, no path, "profiles is a link, not a folder", for `profile set` and
+  for `oriko` alone, and "cvs is a link, not a folder" for `oriko cvs` (measured): every command
+  of such a data folder is refused
+  proposal: none; decision 92 states that it is stricter for a data folder that holds links
+  kind: loss
+  golden: no difference
+  same gap as: W61
+- W65 cli/build.ts:150
+  gap: a read of adx follows no link (adx decision 92), so a photo that is a link is no file
+  call: `oriko build --out photo.docx --dry-run`, where the CV names `cvs/jane-doe.png` and that is
+  a link to `../store/jane.png` inside the data folder
+  today: before adx 20bf3d9 the build read the photo through the link, exit 0 (measured by the
+  review of the coordinator on the old program)
+  now: `NOT_A_FILE`, kind fix, no path, "cvs/jane-doe.png is a link, not a regular file"; the same
+  for a link out of the data folder, and "is a special file" for a pipe (measured)
+  proposal: none; decision 92 states that it is stricter for a data folder that holds links
+  kind: loss
+  golden: no difference
+  same gap as: W62
+- W66 cli/build.ts:64
+  gap: a write answers its file as the call named it, cleaned, not as the disk keeps it (guide
+  "Files the call names"); a file system that folds case finds a file of another spelling
+  call: `oriko build --style terminal --out CASE.docx` in a working directory that holds
+  `case.docx`, on APFS
+  today: not measured on the old program; W17 logged only the case of a link
+  now: exit 0, `file: "CASE.docx"`, `replaces: true`, and the folder then holds `case.docx` alone
+  (measured): the answer names a spelling the disk does not keep
+  proposal: a write answers the real place of its file inside the root, as the disk spells it,
+  beside the path the call gave
+  kind: loss
+  golden: no difference
+  same gap as: W17
 
 ## Passing outside the golden
 
