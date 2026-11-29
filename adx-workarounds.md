@@ -1292,3 +1292,33 @@ work stops only when an approach cannot work at all, and everything else is deci
   reason: measured by a session of its own against the adx oriko installed (1368603), report
   in the coordinator's scratchpad, `reports/measure.md`. The package of 105 and 106 is held
   and goes back to the person; the other packages go on
+- D30, before adx package 9 (decisions 105 and 106)
+  question: LibreOffice aborts with every relative `-env:UserInstallation` (D29). Which way
+  keeps "adx hands a handler no path"
+  variants: (a) adx writes the folder of the run into the arguments itself, through a
+  placeholder a handler names and cannot read; (b) no profile argument and a relative `HOME`
+  inside the folder of the run; (c) a handler gets the path of the folder of its run
+  choice: the person chose "measure b, else a". b was measured and fails: LibreOffice puts its
+  profile below the relative `HOME`, inside the folder of the run, and aborts as with a
+  relative profile URL; the person's own profile stayed unchanged (compared before and after,
+  backup in the coordinator's scratchpad). So a holds. Its new name waits for the person and is
+  put to them when the package of 105 starts
+  reason: a and b keep the rule; c would weaken it. A relative path to its profile is what
+  LibreOffice cannot take, in both forms
+- D31, adx package 1 (decision 92), after the review
+  question: the worker kept following a link of a folder on the way of a path while it stays
+  inside the root, and refused it only at the end. What does "adx follows no link" mean for
+  the parts of a path
+  variants: (a) the worker's: only the last part is not followed; (b) decision 92 as written:
+  no link at any part below the root, each part taken by lstat; (c) a folder link inside the
+  root is followed at every place
+  choice: b, with what follows from it in the same package: `exists` is true for every entry
+  that stands at its place, a link and a folder included, so it never says absent where a
+  write answers `ALREADY_EXISTS`; a place below a non-folder is `NOT_A_FOLDER` for a list, a
+  `dir` field and a read alike; `walk` names every entry as `root.list()` does and enters no
+  link; the hints of `NOT_A_FILE` and `NOT_A_FOLDER` fit every case they now cover
+  reason: (b) is what 92 says, and it closes two holes the review measured: a dangling folder
+  link on the way was read as a missing folder, and the commit wrote through it once something
+  made its target; and a link to itself on the way was `SYSTEM_REFUSED`. (a) refuses a linked
+  folder at a list and reads through it at a file, one link with two rules. 92 already states
+  that it is stricter for a data folder that holds links
