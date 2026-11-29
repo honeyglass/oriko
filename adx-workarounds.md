@@ -29,6 +29,11 @@ each move, with their sources.
   proposal: the issue of a stored file stands at the field of the call that names the file
   kind: loss
   golden: no difference
+  closed: adx decision 93 (adx b2894e5), a stored file names its field and its word: `oriko plan --cv jane --profile
+  badjson --home …/h` is `STORED_INVALID`, kind ask, at `profile`, "The profile
+  profiles/badjson.json holds no JSON", command `oriko plan --cv jane --home …/h --profile`, which
+  lists the profiles (decision 101); the code and its kind ask stay adx's (measured). The byte limit
+  `FILE_LIMITS.inputBytes` stays
 - W3 core/load.ts:137
   gap: a path cannot point into a stored file on its own; it starts with a field of the call
   (decision 69, proto/oriko README "What does not fit yet")
@@ -38,8 +43,9 @@ each move, with their sources.
   proposal: a path can start at a root, for a folder no field of the call names
   kind: loss
   golden: no difference
-  open: decision 97, not built yet: an issue stands at a root with `.at(home, …)`; `oriko plan
-  --home …/empty` still answers `NO_CV` with no path
+  closed: adx decision 97 (adx b2894e5), `noStoredCv` raises `NO_CV` with `noCv.at(home, …)`:
+  `oriko plan --home …/empty` is `NO_CV` at `home`, command `oriko init --home …/empty`
+  (measured; golden call 129)
 - W4 core/load.ts:137
   gap: a handler cannot see the folder of a root: the type `Root` of adx answers its name, its
   files and a list, and no path (guide "Reading a file")
@@ -51,8 +57,9 @@ each move, with their sources.
   proposal: a handler can ask a root for the place it lies at, to show it in a message
   kind: loss
   golden: no difference
-  open: decision 97, not built yet: adx ends the message of an issue at a root with the place of
-  the root; the message is still "The data folder holds no CV"
+  closed: adx decision 97 (adx b2894e5), adx ends the message of an issue at a root with the
+  folder of the call: "The data folder holds no CV, in …/empty" (measured), and for a missing
+  default folder "…, in <ROOT>/home/.oriko" (golden call 129)
 - W5 core/sources.ts:17
   gap: one source answers both the list of an option given without a value and the check of a
   value the call gives (guide "Options and their values")
@@ -199,6 +206,13 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W2
+  closed: adx decision 93 (adx b2894e5), the photo stands at the field of the file that names it, as `fileOf` finds
+  it: `oriko build --profile piped --out p.docx --dry-run` is `NOT_A_FILE` at `profile`, a missing
+  photo of a profile `FILE_NOT_FOUND` at `profile`, a photo past the limit `STORED_INVALID` at
+  `profile` (tests/api/run.api.spec.ts), and the photo of the CV, `oriko build --cv jane --out
+  cv.docx --dry-run --home …/h` without `photo.png`, `FILE_NOT_FOUND` at `cv`, "The photo photo.png
+  is not in the root home" (measured). The issue stands at the top field, not below it at
+  `person.photo`, since `at` takes a top field or a root (93). The byte limit stays
 - W13 classic/docx.ts:135
   gap: adx fills the command of an issue below a field from the source of that field (decision 69,
   "adx fills `command` from the source of the first part")
@@ -236,6 +250,9 @@ each move, with their sources.
   can solve it: a missing right for the caller, a full disk for the person
   kind: loss
   golden: no difference
+  open: adx decision 93 (adx b2894e5) places it at the field: `oriko build --out sealed/x.docx` is `SYSTEM_REFUSED`
+  at `out`, kind ask (tests/api/run.api.spec.ts); the kind waits for decision 94, `PATH_REFUSED`,
+  package 5
 - W16 cli/build.ts:64
   gap: adx resolves the target of a write before it stages the file, and a link at the target that
   leads nowhere fails there (adx `src/files/paths.ts`, `target`)
@@ -335,6 +352,9 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W2
+  closed: adx decision 93 (adx b2894e5): `oriko photo set --file … --profile badjson --home …/h` is
+  `STORED_INVALID`, kind ask, at `profile`, "The profile profiles/badjson.json holds no JSON"
+  (measured); a profile past the limit the same at `profile`. The byte limit stays
 - W23 classic/photo.ts:43
   gap: the test kit can give a probe no file outside every root: `conformance` calls each example in
   an empty working directory and copies only the seed of the data folder (guide "Testing your tool")
@@ -412,6 +432,10 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W15
+  closed: adx decision 93 (adx b2894e5), a system error of a file stands at its field: `oriko block remove --json
+  '{"id":"awards"}'` with `cvs` of mode 555 is `SYSTEM_REFUSED` at `cv`
+  (tests/api/run.api.spec.ts). The kind ask stays a taken loss: decision 94 keeps every
+  error at a stored file `SYSTEM_REFUSED`, and its message stays as adx builds it (93)
 - W28 edit/save.ts:52
   gap: a stored file read through a root answers adx's refusals, which stand at no field (guide
   "Reading a file")
@@ -425,6 +449,9 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W2
+  closed: adx decision 93 (adx b2894e5): `oriko block remove --json '{"id":"awards"}' --home …/bad` is
+  `STORED_INVALID`, kind ask, at `cv`, "The CV cvs/bad.json holds no JSON", command `oriko block
+  remove --id awards --home …/bad --cv` (measured). The byte limit stays
 - W29 edit/issues.ts:26
   gap: a code has one fixed hint, declared once with `code()`, so a hint cannot name a value of
   the issue (guide "Refusing bad input with a hint"; proto/oriko README "A code has one hint")
@@ -502,6 +529,11 @@ each move, with their sources.
   kind: workaround
   golden: no difference
   same gap as: W2
+  closed: adx decision 93 (adx b2894e5), decision 93 makes this the way: "A list that goes on past a broken file
+  needs nothing from adx: the tool takes the refusal of one read and reads the next". So the `$try`
+  around the read stays, and "Falls away" of gap 2 does not hold for it. `profiles` has no field, so the list reads each profile and its CV
+  at the data folder, through `atHome` of `core/load.ts`: `oriko profiles --home …/h` shows badjson
+  with `issues: ["STORED_INVALID"]` (measured)
 - W34 profile/set.ts:46
   gap: a write follows a link at its target to a file inside the root and writes through it, while
   the guide says a link at the target is replaced (guide "Files the call names"; adx
@@ -587,6 +619,9 @@ each move, with their sources.
   kind: workaround
   golden: no difference
   same gap as: W2
+  closed: adx decision 93 (adx b2894e5), as W33: `cvs` has no field, so it reads each CV at the data folder,
+  `cvFile(name, home)`: `oriko cvs --home …/h` shows sealed with `issues: ["SYSTEM_REFUSED"]`
+  (measured)
 - W38 cv/init.ts:45
   gap: a write follows a link at its target to a file inside the root and writes through it, or
   writes nothing when that file holds the same bytes; and a write with `replace: false` refuses any
@@ -706,6 +741,9 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W15
+  closed: adx decision 93 (adx b2894e5): the same call with `--home` of mode 555 is `SYSTEM_REFUSED` at `cv`
+  (tests/api/run.api.spec.ts). The kind ask stays a taken loss: decision 94 keeps every
+  error at a stored file `SYSTEM_REFUSED`, and its message stays as adx builds it (93)
 - W44 cv/show.ts:51
   gap: adx answers a system error of a read as `SYSTEM_REFUSED`, kind ask, at no field, whatever the
   error (guide "Reading a file", "Errors you did not map")
@@ -718,6 +756,10 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W15
+  closed: adx decision 93 (adx b2894e5): `oriko show --cv sealed --home …/h` is `SYSTEM_REFUSED` at `cv`, "open of
+  …/h/cvs/sealed.json failed with EACCES", command `oriko show --home …/h --cv` (measured).
+  The kind ask stays a taken loss: decision 94 keeps every
+  error at a stored file `SYSTEM_REFUSED`, and its message stays as adx builds it (93)
 - W45 read/sources.ts:68
   gap: adx reads a file only inside a root and talks only to a server the tool declares (guide
   "Reading a file", "Wrapping a remote API"; proto/oriko README "`read` reads what adx cannot", adx
@@ -875,6 +917,9 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W2
+  closed: adx decision 93 (adx b2894e5): `oriko read --notes …/a.md --cv jane --home …/h` with notes of 10,000,001
+  bytes is `STORED_INVALID`, kind ask, at `cv`, "The notes file cvs/jane.notes.md holds more than
+  10000000 bytes" (measured). The byte limit stays
 - W54 read/sources.ts:97
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet")
   call: `oriko read --resume old.docx`, where the read of `old.docx` fails with a system error
@@ -986,8 +1031,11 @@ each move, with their sources.
   kind: loss
   golden: call 2 and the options of calls 4 to 27
   same gap as: W4
-  open: decision 97, not built yet: a root takes `does`, and `schema` shows it with the default
-  place; `oriko schema` still says "the folder of the root home"
+  closed: adx decision 97 (adx b2894e5), `oriko schema` names under `roots` home with `does`
+  "holds the CVs, profiles and photos" and `place` `~/.oriko`, and work with "takes the documents
+  build writes" and "the working directory" (golden call 2). The option `--home` of each command
+  keeps adx's text "the folder of the root home, in place of ORIKO_HOME", since 97 shows `does` in
+  `schema` alone
 - W59 cli/oriko.ts:64
   gap: `root.list()` answers regular files only, and a folder of a root that is no folder counts as
   empty (adx `src/files/handle.ts:12`, guide "A command that changes something")
@@ -1021,6 +1069,10 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W15, as W44 for the read of a stored file
+  closed: adx decision 93 (adx b2894e5), a system error of the folder of a list stands at the root:
+  `ORIKO_HOME=…/locked oriko` with `cvs` of mode 000 is `SYSTEM_REFUSED` at `home`, "scandir of
+  …/locked/cvs failed with EACCES", state "Nothing was changed." (measured). The kind ask stays a taken loss: decision 94 keeps every
+  error at a stored file `SYSTEM_REFUSED`, and its message stays as adx builds it (93)
 
 - W61 cli/build.ts:64
   gap: adx follows no link at any part of a path below a root (adx decision 92, D31), so a link
@@ -1164,6 +1216,9 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W56
+  open: a taken limit; adx b2894e5 names U+2800 among its known limits (decision 100, guide
+  "Known limits"). Measured again: the command is `oriko photo set --file 'blank<U+2800>name'
+  --home …/h --profile`
 - W69 cli/oriko.ts:29
   gap: a command adx names writes a character as itself only when it is a letter, a decimal
   digit, a mark of punctuation, a symbol or the plain space (adx decision 100), so a combining
@@ -1185,6 +1240,25 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W56
+  closed: variant B of adx decision 100 (adx 5d5251d, in b2894e5), the person's ruling: a
+  combining mark and every number show. `oriko photo set --file=Ju<U+0308>rgen.png --profile nobody
+  --home …/h` names `--file 'Jürgen.png'`, and `--file=हिन्दी½.png` names `--file 'हिन्दी½.png'`,
+  each raw inside the quotes, as the old shell had them (measured)
+- W70 core/load.ts:65
+  gap: `at` takes a top field or a root (adx decision 93), so the CV a profile names stands at
+  `cv`, a field the call left out, and decision 101 attaches the list of that field
+  call: `oriko plan --profile p --home …/bad`, where `profiles/p.json` names the CV `bad` and
+  `cvs/bad.json` holds `{`
+  today: on adx 390fe26 `STORED_INVALID`, kind ask, no path, "cvs/bad.json holds no JSON"
+  now: `STORED_INVALID` at `cv`, "The CV cvs/bad.json holds no JSON", command `oriko plan --profile
+  p --home …/bad --cv`; that list names bad and jane, and `--cv jane` beside the profile is
+  `CV_MISMATCH` (measured). oriko places the CV at `cv` for every command, as adx's sketch
+  `proto/oriko/core/home.ts` does
+  proposal: the coordinator decides between (a) `cv` as now, and (b) `profile` for a CV that only
+  the profile names: the step then lists the profiles, and another profile can name another CV
+  kind: loss
+  golden: no difference
+  same gap as: W2
 
 ## Passing outside the golden
 
@@ -1285,6 +1359,11 @@ Every record that differs from the golden before the move, by its call number in
 | 127 | `--version` | exit 0 with `{ ok, result: "0.1.0" }` in place of `UNKNOWN_OPTION` | adx's own: guide "What every tool gets" (`tool --version`) |
 | 2 | `schema` | `NOT_A_FILE` and `NOT_A_FOLDER` hold adx's new hints, `--replace` says "lets a write replace a file that holds other bytes, or a link", and `TARGET_NOT_A_FILE` is gone from `codes` | listed: adx decision 92 (gaps 1 and 15; `TARGET_NOT_A_FILE` falls away, adx-gaps.md gap 1); adx's own: the hints of `src/core/codes.ts` and the help of `--replace` in `src/command/runner.ts`, adx 20bf3d9 |
 | 11, 12, 14 | `schema read`, `schema profile set`, `schema photo set` | the option `--replace` says "lets a write replace a file that holds other bytes, or a link" | adx's own: the help of `--replace` in `src/command/runner.ts`, adx 20bf3d9 (decision 92) |
+| 2 | `schema` | `roots` names what each root holds, `does`, and where it lies by default, `place`: home "holds the CVs, profiles and photos" at `~/.oriko`, work "takes the documents build writes" at "the working directory" | listed: adx decision 97 (gap 12), adx b2894e5; ends the loss W58 |
+| 55 | `build --out ../cv.docx` | `PATH_OUTSIDE` names the word of `--out`: "The output ../cv.docx leads out of the root work" | listed: adx decision 93 (`outFile(work, { as: 'output' })`), adx b2894e5 |
+| 108 | `read --posting other.txt --profile globex` | `ALREADY_EXISTS` stands at `profile`, "The posting profiles/globex.posting.md exists and holds other bytes"; hint and command are the same | listed: adx decision 93 (`postingFile` at `profile`, as `posting`), adx b2894e5 |
+| 118, 119 | `photo set --file me.png --cv jane --dry-run`, `photo set --file me.png --cv jane` | `ALREADY_EXISTS` stands at `cv`, "The photo cvs/jane.png exists and holds other bytes"; hint and command are the same | listed: adx decision 93 (the photo at the field of its owner, as `photo`), adx b2894e5 |
+| 129 | `cvs` in a home without `~/.oriko` | `NO_CV` stands at `home`, "The data folder holds no CV, in <ROOT>/home/.oriko"; hint and command are the same | listed: adx decision 97 (`noCv.at(home, …)`), adx b2894e5; ends the losses W3 and W4 |
 
 ## Decisions of the coordinator
 

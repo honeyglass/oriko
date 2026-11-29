@@ -1,13 +1,14 @@
 # What adx lacks, grouped by gap
 
-A review sheet for the log `adx-workarounds.md` (W1 to W69) after the last package. One section
+A review sheet for the log `adx-workarounds.md` (W1 to W70) after the last package. One section
 per gap. The capability and the API form name no tool; "Falls away" says what oriko drops once
 the gap is closed. "Probe" names a second tool that would need the same; a gap that only oriko
 needs stays oriko's own code and says so.
 
-Counts: 69 entries, 15 gaps. By kind: 44 losses, 19 workarounds, 6 kept own code. W61 to W66 were
-logged when oriko took decision 92 (gaps 1 and 15), W67 when it took decisions 98 and 101, and W68
-and W69 when it took decision 100, after the gaps were decided.
+Counts: 70 entries, 15 gaps. By kind: 45 losses, 19 workarounds, 6 kept own code. W61 to W66 were
+logged when oriko took decision 92 (gaps 1 and 15), W67 when it took decisions 98 and 101, W68
+and W69 when it took decision 100, and W70 when it took decisions 93 and 97, after the gaps were
+decided.
 
 ## Where this stands
 
@@ -17,15 +18,24 @@ W16 to W18, W25, W34, W38, W50 and W59, and W61 to W66 log what decision 92 made
 open. Decisions 98 and 101 are built in adx 0103ea0, and oriko runs on it: the tool called alone
 takes `--home`, `profileOfCvChoices` and the thrown `Refused` of `core/sources.ts` are gone, and the
 log closes W9, W13, W26, W36, W42 and W55. Of gap 8, W5, W40 and W51 stay as taken losses (8e) and
-W8 waits for oriko's own code for no profile (8d); of gap 12, W3, W4 and W58 wait for decision 97,
-W7 for oriko's move to global input (103). The follow-up of 98 and decision 100 are built in adx
+W8 waits for oriko's own code for no profile (8d); of gap 12, W7 waits for oriko's move to global
+input (103). The follow-up of 98 and decision 100 are built in adx
 390fe26, and oriko runs on it with no code of its own dropped, since oriko quoted no command and
 declares no remote: the log closes W56 and W67; W68 logs U+2800, which stays as itself, and W69 a
-combining mark and a number other than a decimal digit, which now go as bytes; W10 waits for 105,
-which builds the program part of 100. The other gaps are not built yet. What adx gets stands in
-adx, `design/decisions.md`, decisions 92 to 106: that file is the one source for the API. adx
-`TODO.md` #25 builds them and names the measurements to make first. This file keeps what belongs
-to oriko: the gaps, the entries behind them and what oriko drops.
+combining mark and a number other than a decimal digit, which went as bytes; W10 waits for 105,
+which builds the program part of 100. Decisions 93 and 97 and variant B of 100 are built in adx
+b2894e5, and oriko runs on it: each root says what it holds, every file names its field `at` and
+its word `as`, a list that no field asks for reads at the data folder (`atHome` of
+`core/load.ts`), and `NO_CV` stands at the root. The log closes W2, W3, W4, W12, W22, W27, W28,
+W33, W37, W43, W44, W53, W58, W60 and W69; of gap 4 W15 waits for decision 94, and W27, W43, W44
+and W60 keep kind ask as a taken loss, since 94 keeps a system error at a stored file
+`SYSTEM_REFUSED`. "Falls away" of gap 2 does not hold for the `$try` in the two lists: decision
+93 says a list that goes on takes the refusal of one read itself, so it stays. W68 stays as a
+taken limit, and W70 logs that the CV a profile names stands at `cv`. The other gaps are not
+built yet. What adx gets stands in adx, `design/decisions.md`, decisions 92 to 106: that file is
+the one source for the API. adx `TODO.md` #25 builds them and names the measurements to make
+first. This file keeps what belongs to oriko: the gaps, the entries behind them and what oriko
+drops.
 
 How to read the rest of this file:
 
@@ -74,7 +84,7 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 2. A refusal of a stored file stands at no field, and ends the call
 
-- Entries: W2, W12, W22, W28, W53 (losses), W33, W37 (workarounds).
+- Entries: W2, W12, W22, W28, W53, W70 (losses), W33, W37 (workarounds).
 - Capability: a tool can place the refusal of a file read through a root at the field of the
   call that named it, and can take it as a value where a list must go on.
 - API form: `file.text(limit, { at: 'field' })` for the place, and
