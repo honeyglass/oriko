@@ -266,6 +266,12 @@ test('the steps keep the data folder of the call', async () => {
     (await steps(space, ['cvs', '--home', spaced]))[0]?.command,
     `oriko show ${cv} ${home}`,
   );
+  // A line break in the folder stands as its byte, so the step stays one line that runs.
+  const broken = join(space.cwd, 'line\nbreak');
+  cpSync(space.home, broken, { recursive: true });
+  const [show] = await steps(space, ['cvs', '--home', broken]);
+  assert.equal(show?.command, `oriko show --cv jane --home $'${space.cwd}/line\\012break'`);
+  assert.deepEqual(shellWords(show?.command ?? '').slice(-2), ['--home', broken]);
   const block = ['show', '--cv', 'x;touch PWNED', '--block', 'nobody', '--home', spaced];
   const [issue] = (await call(space, block)).answer.issues ?? [];
   assert.equal(issue?.command, `oriko show ${cv} ${home} --block`);
@@ -300,8 +306,8 @@ const shellWords = (text: string) =>
     .split('\0')
     .slice(0, -1);
 
-// The command of a refused photo set carries the --file of the call. adx quotes a character that
-// does not show as itself, such as a bidi override, but leaves it in the line as it is.
+// The command of a refused photo set carries the --file of the call. adx writes a character that
+// does not show as itself, such as a bidi override, as its bytes in $'...', which bash reads back.
 test('a value in a command comes back from the shell as itself, on one line', async () => {
   const space = workspace();
   for (const [value, kind] of VALUES) {
@@ -313,11 +319,18 @@ test('a value in a command comes back from the shell as itself, on one line', as
       continue;
     }
     const command = issue?.command ?? '';
-    if (kind === 'visible') assert.equal(UNSAFE_CHAR.test(command), false, shown);
+    const bytes = command.includes("$'");
+    assert.deepEqual([UNSAFE_CHAR.test(command), bytes], [false, kind === 'invisible'], shown);
     const words = shellWords(command);
     const joined = words.find(word => word.startsWith('--file='))?.slice('--file='.length);
     assert.equal(joined ?? words[words.indexOf('--file') + 1], value, shown);
   }
+  const bidi = ['photo', 'set', '--file=bidi‮evil', '--profile', 'nobody'];
+  const [issue] = (await call(space, bidi)).answer.issues ?? [];
+  assert.equal(
+    issue?.command,
+    `oriko photo set --file $'bidi\\342\\200\\256evil' --home ${space.home} --profile`,
+  );
 });
 
 test('the step after a dry run of an input from stdin names its fields', async () => {

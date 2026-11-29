@@ -107,14 +107,19 @@ mistake of the call in one answer.
 
 > [!WARNING]
 > `oriko` alone takes `--output` and `--home`: `oriko --home ~/cv-data` answers the first steps
-> of that data folder, each with `--home`. `--version` stands alone, as `oriko --version`;
-> beside `--home` it is refused, and so is `--help`. A group alone and `oriko schema` take
+> of that data folder, each with `--home`, and a refusal that leads back to `oriko` alone, such as
+> for an unknown command, keeps the `--home` of the call. `--version` answers the same in every
+> data folder: beside `--home` it is refused with `UNKNOWN_OPTION`, which names `oriko --version`,
+> and `--help` needs a command. A group alone and `oriko schema` take
 > `--output` and no other option: they answer the same in every data folder, so
 > `oriko block --home ~/cv-data` and `oriko schema --home ~/cv-data` are refused with
 > `UNKNOWN_OPTION`, which says to leave the option out, and so is `--help` there.
 
 A success names what can follow in `next`, when anything can, with what each step still needs. At
 a terminal, and with `--output text`, the steps print in a `Next:` block below the answer.
+A command an answer names writes a character that does not show as itself, such as a line break
+or a bidi mark in a value or in the data folder, as its bytes in `$'...'`, so the line shows what
+runs; bash, zsh and ksh read that form, a plain `sh` may not.
 
 An edit, such as
 `oriko block update --cv jane-doe --json '{"id":"awards","set":{"title":"Prizes"}}'`, answers the
