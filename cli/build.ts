@@ -18,7 +18,7 @@ import type { Engine } from '../classic/docx.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { home, work } from '../core/home.ts';
 import type { Issues, Stored } from '../core/issues.ts';
-import { checked } from '../core/load.ts';
+import { atFields, checked } from '../core/load.ts';
 import type { Checked } from '../core/load.ts';
 import { cv, profile } from '../core/options.ts';
 import { fileOf, place } from '../core/place.ts';
@@ -61,7 +61,7 @@ export const build = effect({
   input: z.object({
     cv,
     profile,
-    out: outFile(work).describe(
+    out: outFile(work, { as: 'output' }).describe(
       `the .docx or .pdf to write, a path inside the working directory; a .pdf needs LibreOffice, which may take at most ${PDF_LIMITS.pdfSeconds} seconds`,
     ),
     style: z
@@ -125,7 +125,7 @@ async function planned(
   profile: string | undefined,
   hasCredits: boolean,
 ): Promise<Sheet | Issues<Stored>> {
-  const loaded = await checked(cv, profile);
+  const loaded = await checked(cv, profile, atFields);
   if (Array.isArray(loaded)) return loaded;
   const plan = place(loaded);
   if (Array.isArray(plan)) return plan;
@@ -147,11 +147,13 @@ async function planned(
  */
 async function rendered({ loaded, plan }: Sheet, style: (typeof STYLES)[number], engine: Engine) {
   if (style === 'terminal') return renderTerminal(loaded.master, plan);
-  const bytes = await home.file(loaded.master.person.photo).bytes(FILE_LIMITS.photoBytes);
-  // The photo lies in the file that holds `person.photo`: the profile when it sets one.
+  // The photo lies in the file that holds `person.photo`: the profile when it sets one. A
+  // refusal of the photo stands at the field that names that file (adx decision 93).
   const file = fileOf(
     loaded.cv,
     loaded.profile,
   )({ code: 'PHOTO_UNREADABLE', path: 'person.photo' });
+  const photo = home.file(loaded.master.person.photo, { at: file, as: 'photo' });
+  const bytes = await photo.bytes(FILE_LIMITS.photoBytes);
   return render(loaded.master, plan, { bytes, file }, engine);
 }

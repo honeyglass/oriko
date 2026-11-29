@@ -28,7 +28,7 @@ export const show = read({
     posting: multiline().nullable().describe('the posting read for it, as Markdown, or null'),
   }),
   run: async ({ profile: name }, { refuse }) => {
-    const stored = profileFile(name);
+    const stored = profileFile(name, 'profile');
     const profile = stored.exists ? await storedShape('profile', stored) : null;
     if (Array.isArray(profile)) return refuse(...profile);
     const posting = postingFile(name);
@@ -39,8 +39,8 @@ export const show = read({
 
 // The names with a profile or a posting, each once.
 async function shownChoices() {
-  const stored = await home.list('profiles', '.json');
-  const postings = await home.list('profiles', '.posting.md');
+  const stored = await home.list('profiles', '.json', { at: home, as: 'profile' });
+  const postings = await home.list('profiles', '.posting.md', { at: home, as: 'posting' });
   const names = new Set([...stored, ...postings].map(file => file.stem));
   return [...names].sort().map(value => ({ value }));
 }

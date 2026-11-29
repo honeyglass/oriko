@@ -7,7 +7,7 @@
  */
 import { read } from '@honeyglass/adx';
 import { z } from 'zod';
-import { checked } from '../core/load.ts';
+import { atFields, checked } from '../core/load.ts';
 import { cv, profile } from '../core/options.ts';
 import { Plan, place } from '../core/place.ts';
 import { cvChoices, profileChoices } from '../core/sources.ts';
@@ -20,7 +20,7 @@ export const plan = read({
   values: { cv: cvChoices, profile: profileChoices },
   output: Plan,
   run: async ({ cv, profile }, { refuse }) => {
-    const loaded = await checked(cv, profile);
+    const loaded = await checked(cv, profile, atFields);
     if (Array.isArray(loaded)) return refuse(...loaded);
     const placed = place(loaded);
     return Array.isArray(placed) ? refuse(...placed) : placed;

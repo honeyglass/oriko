@@ -15,7 +15,7 @@ import { $try } from '@honeyglass/utils/ts';
 import { z } from 'zod';
 import { check } from '../core/check.ts';
 import { Language } from '../core/cv.schema.ts';
-import { cvFile, cvNames } from '../core/home.ts';
+import { cvFile, cvNames, home } from '../core/home.ts';
 import { noStoredCv, storedJson } from '../core/load.ts';
 import { pagePlan } from '../core/place.ts';
 import { show } from './show.ts';
@@ -55,7 +55,7 @@ export const cvs = list({
  *   it from fitting
  */
 async function listedOf(name: string) {
-  const read = await $try(storedJson(cvFile(name)));
+  const read = await $try(storedJson(cvFile(name, home)));
   if (read.error instanceof Refused) return unfit(name, read.error.issues);
   if (read.error !== null) throw read.error;
   const checked = check(read.data);
