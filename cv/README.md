@@ -14,7 +14,7 @@ that send a refusal of another folder here, such as `NO_CV` to `init`, stand in 
 ## Modules
 
 - `init.ts`: creates an empty master CV from a name, a language and a person, and writes the
-  shared placeholder photo when the data folder lacks it.
+  shared placeholder photo when the data folder lacks it, or reads the one that stands there.
 - `list.ts`: lists the master CVs and says whether each fits its pages.
 - `show.ts`: shows the outline of one master CV, or one of its blocks in full.
 - `issues.ts`: the refusal when a CV of that name already exists.
@@ -33,8 +33,8 @@ oriko show --cv jane-doe --block awards
 ## Connections
 
 - **Uses:**
-  - [core/](../core/README.md): imports `check.ts`, `cv.limits.ts`, `cv.schema.ts`, `home.ts`,
-    `issues.ts`, `load.ts`, `options.ts`, `place.ts`, `sources.ts`
+  - [core/](../core/README.md): imports `check.ts`, `cv.limits.ts`, `cv.schema.ts`,
+    `files.limits.ts`, `home.ts`, `issues.ts`, `load.ts`, `options.ts`, `place.ts`, `sources.ts`
 - **Used by:**
   - [cli/](../cli/README.md): imports `init.ts`, `list.ts`, `show.ts`
 
