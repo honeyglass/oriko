@@ -2,7 +2,8 @@
  * The CV and the profile a command on adx names, found, read and checked.
  *
  * Checked, checked: the checked CV, with the named profile applied, and the two files as read.
- * At, atFields, atHome: where the refusals of the two files stand, at the fields or at home.
+ * At, atFields, atHome, cvField: where the refusals of the two files stand, and the field that
+ * names the CV.
  * noStoredCv, chosenName, cvName: the issue of a data folder without a CV, and the CV a call works
  * on, with a profile or without one.
  * storedShape, storedCv: a stored CV or profile checked against its shape, and the CV a call names.
@@ -31,16 +32,27 @@ import type { Issues, Stored } from './issues.ts';
 import { schemaIssues } from './issues.data.ts';
 import { fileOf } from './place.ts';
 
-/** The checked CV, and the CV and the profile as their files hold them. */
-export type Checked = { master: Master; cv: unknown; profile: unknown };
+/** The checked CV, the CV and the profile as their files hold them, and where the CV stands. */
+export type Checked = { master: Master; cv: unknown; profile: unknown; cvAt: Stored | Root };
 
 /**
- * Where a refusal of the stored CV and of the profile stands (adx decision 93): at the field of
- * the call that names the file, or at the data folder in a list that no field asks for.
+ * Where a refusal of a stored file stands (adx decision 93): at the field of the call that names
+ * the file, or at the data folder in a list that no field asks for.
  */
-export type At = { cv: 'cv' | Root; profile: 'profile' | Root };
-export const atFields: At = { cv: 'cv', profile: 'profile' };
-export const atHome: At = { cv: home, profile: home };
+export type At = <F extends Stored>(field: F) => F | Root;
+export const atFields: At = field => field;
+export const atHome: At = () => home;
+
+/**
+ * A CV the call names with `--cv`, or the only one, stands at `cv`; one only the profile names
+ * stands at `profile`, the field that named it (adx decision 93).
+ *
+ * @param explicit - the name `--cv` gives
+ * @param fromProfile - the CV the profile names, or nothing
+ * @returns the field that names the CV
+ */
+export const cvField = (explicit: string | undefined, fromProfile: string | undefined): Stored =>
+  explicit === undefined && fromProfile !== undefined ? 'profile' : 'cv';
 
 /**
  * An issue inside a stored file stands below the field of the call that names the file (adx
@@ -59,13 +71,15 @@ export async function checked(
   const names = await cvNames();
   if (names.length === 0) return [noStoredCv()];
   const applied =
-    profile === undefined ? undefined : await storedJson(profileFile(profile, at.profile));
-  const name = chosenName(names, cv, cvOf(applied));
+    profile === undefined ? undefined : await storedJson(profileFile(profile, at('profile')));
+  const fromProfile = cvOf(applied);
+  const name = chosenName(names, cv, fromProfile);
   if (typeof name !== 'string') return name;
-  const master = await storedJson(cvFile(name, at.cv));
+  const cvAt = at(cvField(cv, fromProfile));
+  const master = await storedJson(cvFile(name, cvAt));
   const result = check(master, applied);
   if (result.error !== null) return raised(fileOf(master, applied), result.error);
-  return { master: result.data, cv: master, profile: applied };
+  return { master: result.data, cv: master, profile: applied, cvAt };
 }
 
 /** A stored CV or profile as its file holds it, read with the byte limit of the JSON input. */
@@ -133,9 +147,10 @@ export async function shownCv(
 ): Promise<{ name: string; master: Master } | Issues<Stored>> {
   const names = await cvNames();
   if (names.length === 0) return [noStoredCv()];
-  const name = chosenName(names, cv, await profileCvOf(profile, 'profile'));
+  const fromProfile = await profileCvOf(profile, 'profile');
+  const name = chosenName(names, cv, fromProfile);
   if (typeof name !== 'string') return name;
-  const master = await storedShape('cv', cvFile(name, 'cv'));
+  const master = await storedShape('cv', cvFile(name, cvField(cv, fromProfile)));
   return Array.isArray(master) ? master : { name, master };
 }
 

@@ -194,6 +194,25 @@ test('a CV is chosen by --cv, by the profile, or as the only one', async () => {
   assert.deepEqual((await call(space, ['plan', '--cv', 'nobody'])).codes, ['NOT_IN_LIST']);
 });
 
+// The field that named a CV is where its refusal stands (adx decision 93): --cv, or the profile
+// when only the profile names it, whose step then lists the profiles.
+test('a broken CV stands at --cv when the call names it, else at the profile that names it', async () => {
+  const space = workspace();
+  writeFileSync(join(space.home, 'cvs', 'bad.json'), '{');
+  writeFileSync(join(space.home, 'profiles', 'p.json'), JSON.stringify({ cv: 'bad' }));
+  const byProfile = await call(space, ['plan', '--profile', 'p']);
+  const byCv = await call(space, ['plan', '--profile', 'p', '--cv', 'bad']);
+  assert.deepEqual(
+    [byProfile, byCv].map(({ answer }) =>
+      answer.issues?.map(issue => [issue.code, issue.path, issue.command]),
+    ),
+    [
+      [['STORED_INVALID', 'profile', `oriko plan --home ${space.home} --profile`]],
+      [['STORED_INVALID', 'cv', `oriko plan --profile p --home ${space.home} --cv`]],
+    ],
+  );
+});
+
 // A missing default folder holds no CV; ORIKO_HOME moves the folder as --home does.
 test('plan finds the data folder by --home, by ORIKO_HOME, or holds no CV in a missing one', async () => {
   const space = workspace();

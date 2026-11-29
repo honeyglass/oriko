@@ -148,12 +148,13 @@ async function planned(
 async function rendered({ loaded, plan }: Sheet, style: (typeof STYLES)[number], engine: Engine) {
   if (style === 'terminal') return renderTerminal(loaded.master, plan);
   // The photo lies in the file that holds `person.photo`: the profile when it sets one. A
-  // refusal of the photo stands at the field that names that file (adx decision 93).
+  // refusal of the photo stands where that file stands (adx decision 93).
   const file = fileOf(
     loaded.cv,
     loaded.profile,
   )({ code: 'PHOTO_UNREADABLE', path: 'person.photo' });
-  const photo = home.file(loaded.master.person.photo, { at: file, as: 'photo' });
+  const at = file === 'profile' ? file : loaded.cvAt;
+  const photo = home.file(loaded.master.person.photo, { at, as: 'photo' });
   const bytes = await photo.bytes(FILE_LIMITS.photoBytes);
   return render(loaded.master, plan, { bytes, file }, engine);
 }

@@ -31,7 +31,8 @@ W33, W37, W43, W44, W53, W58, W60 and W69; of gap 4 W15 waits for decision 94, a
 and W60 keep kind ask as a taken loss, since 94 keeps a system error at a stored file
 `SYSTEM_REFUSED`. "Falls away" of gap 2 does not hold for the `$try` in the two lists: decision
 93 says a list that goes on takes the refusal of one read itself, so it stays. W68 stays as a
-taken limit, and W70 logs that the CV a profile names stands at `cv`. The other gaps are not
+taken limit. W70, where the CV only a profile names stands, is closed by the coordinator's
+variant (b): at `profile`, the field that named it. The other gaps are not
 built yet. What adx gets stands in adx, `design/decisions.md`, decisions 92 to 106: that file is
 the one source for the API. adx `TODO.md` #25 builds them and names the measurements to make
 first. This file keeps what belongs to oriko: the gaps, the entries behind them and what oriko
@@ -93,6 +94,8 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
   `--collection`, and a list that shows one broken file and goes on.
 - Falls away: the `$try(..., { expected: isRefused })` around each read in the two lists; five
   losses end (`STORED_INVALID` without a path).
+  The `$try` stays, since decision 93 lets the tool take the refusal of one read and read the next
+  (coordinator, 2026-11-29); the five losses end as listed.
 
 ## 3. A tool cannot raise a code adx owns
 
