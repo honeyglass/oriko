@@ -8,6 +8,10 @@ same widths, so LibreOffice sets lines and pages the same way. Where each font c
 [fonts/README.md](fonts/README.md); where the PDF still differs:
 [Compatibility](../docs/compatibility.md).
 
+oriko reads the pictures through adx, as the root `assets` of `core/home.ts`: a folder at a fixed
+place beside the code, which oriko only reads and no call moves. The fonts are no read of oriko:
+LibreOffice gets the path of `fonts/`.
+
 ## Contents
 
 - `pin.png`, `home.png`, `phone.png`, `mail.png`, `globe.png`: the icons in front of the contact
@@ -27,9 +31,10 @@ This contact line from `examples/cvs/jane-doe.json` gets `phone.png` in front of
 ## Connections
 
 - **Uses:** nothing outside itself.
-- **Used by:** [classic/](../classic/README.md) puts the icons into the Word file and names the
-  placeholder in the example of `oriko photo set`, [cv/](../cv/README.md) copies the placeholder
-  for a new CV, and [pdf/](../pdf/README.md) hands `fonts/` to LibreOffice.
+- **Used by:** [classic/](../classic/README.md) reads the six icons through the root `assets`
+  and puts them into the Word file, [cv/](../cv/README.md) reads `placeholder.png` through it and
+  copies it into the data folder for a new CV, and [pdf/](../pdf/README.md) hands the path of
+  `fonts/` to LibreOffice.
 
 ---
 

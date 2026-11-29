@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   chmodSync,
   cpSync,
@@ -532,6 +532,42 @@ test('photo set stores the picture as a square PNG for a CV, or for one profile'
   symlinkSync(source, join(space.cwd, 'linked.png'));
   const linked = await call(space, [...acme, join(space.cwd, 'linked.png')]);
   assert.deepEqual([linked.exit, linked.codes], [1, ['NOT_A_FILE']]);
+});
+
+// The picture lies in the working directory or below the folder of the root files: the home
+// folder, or the folder of --files. A step names it from /, so it holds in any folder.
+test('photo set reads a picture below the home folder or --files, and nothing outside both', async () => {
+  const space = workspace();
+  const person = mkdtempSync(join(tmpdir(), 'oriko-person-'));
+  mkdirSync(join(person, 'Pictures'));
+  const below = join(person, 'Pictures', 'me.png');
+  writeFileSync(below, photo());
+  const acme = ['photo', 'set', '--profile', 'acme', '--dry-run', '--file'];
+  // run() of the test kit keeps the home folder of the call its own, so the program runs here.
+  const program = fileURLToPath(new URL('../../bin/oriko.ts', import.meta.url));
+  const argv = [program, ...acme, below, '--home', space.home];
+  const env = { HOME: person, PATH: process.env['PATH'] ?? '' };
+  const fromHome = JSON.parse(
+    spawnSync(process.execPath, argv, { cwd: space.cwd, env }).stdout.toString(),
+  );
+  assert.deepEqual(
+    [fromHome.ok, fromHome.next?.[0]?.command],
+    [true, `oriko photo set --file ${below} --profile acme --home ${space.home}`],
+  );
+  const moved = await call(space, [...acme, below, '--files', person]);
+  assert.deepEqual(
+    [moved.exit, moved.answer.next?.[0]?.command],
+    [0, `oriko photo set --file ${below} --profile acme --home ${space.home} --files ${person}`],
+  );
+  const outside = await call(space, [...acme, below]);
+  const [refused] = outside.answer.issues ?? [];
+  assert.deepEqual([outside.exit, refused?.code, refused?.path], [1, 'PATH_OUTSIDE', 'file']);
+  mkdirSync(join(space.cwd, 'real'));
+  writeFileSync(join(space.cwd, 'real', 'x.png'), photo());
+  symlinkSync(join(space.cwd, 'real'), join(space.cwd, 'dirlink'));
+  const linked = await call(space, [...acme, 'dirlink/x.png']);
+  const [through] = linked.answer.issues ?? [];
+  assert.deepEqual([linked.exit, through?.code, through?.path], [1, 'NOT_A_FOLDER', 'file']);
 });
 
 // adx follows no link at the target of a write: a link at the photo is ALREADY_EXISTS, and

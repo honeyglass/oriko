@@ -78,10 +78,10 @@ sheets in `result.preview`. Add `--output text` to get the plain sheets there to
 `build` answers the file it wrote in `result`: `file` relative to the working directory, `bytes`,
 `replaces`, `style` and `pages`. The file is built again from the CV each time, so `build`
 replaces it without `--replace`, writes nothing when it holds the same bytes (`unchanged: true`),
-and creates a missing folder of `--out`. `--out` is a path inside the working directory, relative or absolute; an absolute one is answered
-relative to the working directory.
-A write follows no link, so it never changes the file a link leads to: a link at `--out` is
-replaced by the file, and a link to a folder on the way of `--out` is refused with `NOT_A_FOLDER`.
+and creates a missing folder of `--out`. `--out` is a path inside the working directory, relative
+or absolute; an absolute one is answered relative to the working directory. A write follows no
+link, so it never changes the file a link leads to: a link at `--out` is replaced by the file, and
+a link to a folder on the way of `--out` is refused with `NOT_A_FOLDER`.
 A link at a stored profile, photo or posting counts as a stored file: it is refused with
 `ALREADY_EXISTS`, and `--replace` replaces the link itself. Notes are never added through a link,
 nor to a CV that is a link.
@@ -112,11 +112,11 @@ and `block move`. A command takes only its own options; anything else is refused
 mistake of the call in one answer.
 
 > [!WARNING]
-> `oriko` alone takes `--output` and `--home`: `oriko --home ~/cv-data` answers the first steps
-> of that data folder, each with `--home`, and a refusal that leads back to `oriko` alone, such as
-> for an unknown command, keeps the `--home` of the call. `--version` answers the same in every
-> data folder: beside `--home` it is refused with `UNKNOWN_OPTION`, which names `oriko --version`,
-> and `--help` needs a command. A group alone and `oriko schema` take
+> `oriko` alone takes `--output`, `--home` and `--files`: `oriko --home ~/cv-data` answers the
+> first steps of that data folder, each with `--home`, and a refusal that leads back to `oriko`
+> alone, such as for an unknown command, keeps the `--home` of the call. `--version` answers the
+> same in every data folder: beside `--home` it is refused with `UNKNOWN_OPTION`, which names
+> `oriko --version`, and `--help` needs a command. A group alone and `oriko schema` take
 > `--output` and no other option: they answer the same in every data folder, so
 > `oriko block --home ~/cv-data` and `oriko schema --home ~/cv-data` are refused with
 > `UNKNOWN_OPTION`, which says to leave the option out, and so is `--help` there.
