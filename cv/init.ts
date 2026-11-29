@@ -6,8 +6,9 @@
  * The CV goes to `cvs/NAME.json` as a new file, and init never replaces one (adx decision 70):
  * `cv update` and the block commands change it. Every CV starts with the one placeholder
  * `placeholder.png`, directly in the data folder, written once when it is missing, so no name
- * of a CV can meet it; one that stands there is read first, so it must be a regular file. adx writes both files or none, the placeholder first, so a CV never
- * names a photo that is not there. The placeholder's bytes are `assets/placeholder.png` of the
+ * of a CV can meet it; one that stands there is read first, so it must be a regular file. adx
+ * writes both files or none, the placeholder first, so a CV never names a photo that is not
+ * there. The placeholder's bytes are `assets/placeholder.png` of the
  * package, which lies in no root, so oriko's own code reads them.
  *
  * @example const { exit, out } = await run(oriko, ['init', '--cv', 'erika', '--json', input]);
