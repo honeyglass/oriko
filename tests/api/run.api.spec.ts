@@ -1293,7 +1293,8 @@ test('a refusal names a command that lists the fitting values, and that command 
   const space = workspace();
   await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
   const picture = tall(space.cwd);
-  // oriko alone and schema take no data folder, so their commands name none.
+  // schema takes no data folder, and a step to oriko alone drops it today (W67), so these commands
+  // name none.
   const cases: [string[], string, string][] = [
     [['schema', '--output', 'pdf'], 'NOT_IN_LIST', 'oriko --output'],
     [['paint'], 'UNKNOWN_COMMAND', 'oriko'],
@@ -1780,6 +1781,24 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
       [1, 'ask', ['ROOT_NOT_FOUND'], undefined],
       [1, 'fix', ['NOT_A_FOLDER'], undefined],
       [1, 'ask', ['SYSTEM_REFUSED'], undefined],
+    ],
+  );
+  // --home moves the folder of oriko alone too, and the refusal names the option, not the variable.
+  const missing = join(space.cwd, 'missing');
+  const unmoved = await call(space, ['--home', missing]);
+  const said = z.array(z.looseObject({ code: z.string(), message: z.string() }));
+  assert.deepEqual(
+    [unmoved.exit, unmoved.answer.kind, said.parse(unmoved.answer.issues)],
+    [
+      1,
+      'ask',
+      [
+        {
+          code: 'ROOT_NOT_FOUND',
+          message: `--home names ${missing}, and no folder is there`,
+          hint: 'Ask the person for the folder: the one the message names is not there',
+        },
+      ],
     ],
   );
   const flatInit = ['init', '--cv', 'erika', '--json', NEW_CV, '--home', join(space.cwd, 'flat')];
