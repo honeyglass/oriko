@@ -1275,3 +1275,20 @@ work stops only when an approach cannot work at all, and everything else is deci
   reason: the kind of a refusal comes from the declaration of its code now, and the rest from
   adx; a field no caller reads would be tested for nothing. A system error only the person
   solves holds no issue, and its cause goes to adx whole
+- D29, before adx package 1 (the build of the gaps, adx `TODO.md` #25)
+  question: adx `TODO.md` #25 names four measurements to make before the gaps are built. What
+  did they show, and what follows
+  variants: none; a measurement holds or fails, and a failed one goes back to the person
+  choice: 97 holds: adx refuses a field with the name of a root at load today (`DECLARATION`,
+  `clashes()` in adx `src/command/runner.ts`), so 97 needs no new code for it. 102 holds:
+  `atField` places an issue below its field with the full path, its message and its hint;
+  the exported form must keep a path array, since a dotted text breaks at run time. 103
+  holds: a command with `global: false` declares its own field of a global name, and the
+  other commands keep the global one. 105 fails in one part: LibreOffice aborts with every
+  relative `-env:UserInstallation`; fontconfig works with relative folders given
+  `FONTCONFIG_PATH=.` beside `FONTCONFIG_FILE`, and LibreOffice converts in a closed
+  environment of these two variables alone, leaving nothing outside its folder but a socket in
+  `/tmp` when a run aborts
+  reason: measured by a session of its own against the adx oriko installed (1368603), report
+  in the coordinator's scratchpad, `reports/measure.md`. The package of 105 and 106 is held
+  and goes back to the person; the other packages go on
