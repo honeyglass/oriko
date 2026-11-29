@@ -101,6 +101,7 @@ Each such back edge is bounded: at most three returns, and the fourth refusal is
 | 'FACT_CHANGED', 'LEVEL_RAISED', 'JOB_MOVED'           | 3 Draft, 4 Check            | take the named field, level or job back to the master's; a wrong fact in the master: STOP and ask  |
 | 'ALREADY_EXISTS'                                      | 1 Posting, 3 Draft          | add '--replace' when the user asked to revise that profile or it is this run's draft; else STOP and ask |
 | 'CV_EXISTS'                                           | 8 Write                     | STOP and ask: another name, or changes to that master                                              |
+| 'NOT_A_FILE', 'NOT_A_FOLDER' in the data folder       | any state                   | STOP and ask: a link, a folder or a special file in the data folder is the user's to replace       |
 | 'WRONG_EXTENSION', 'PATH_OUTSIDE' at 'out'            | 5 Build                     | pass '--out' as a relative '.docx' or '.pdf' path inside the working directory                     |
 | 'NOT_IN_LIST' at 'style', 'CREDITS_NEED_TERMINAL'     | 5 Build                     | keep '--style' and '--credits' as the user asked; when the two clash, STOP and ask                 |
 | 'ADDRESS_NOT_ALLOWED', 'PRIVATE_ADDRESS', 'HTTP_STATUS', 'TOO_MANY_REDIRECTS', 'ENCODING_NOT_ALLOWED', 'DOCUMENT_UNREADABLE', 'UNSUPPORTED_KIND', 'NO_TEXT' | 1 Posting, 7 Facts | STOP and ask the user for the text or a saved file; never fetch or save the page yourself |

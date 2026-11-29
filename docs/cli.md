@@ -78,9 +78,11 @@ sheets in `result.preview`. Add `--output text` to get the plain sheets there to
 `build` answers the file it wrote in `result`: `file` relative to the working directory, `bytes`,
 `replaces`, `style` and `pages`. The file is built again from the CV each time, so `build`
 replaces it without `--replace`, writes nothing when it holds the same bytes (`unchanged: true`),
-and creates a missing folder of `--out`. `--out` is a relative path inside the working directory;
-a link there to another file is refused with `TARGET_NOT_A_FILE`, as is one at a stored profile,
-photo, posting or notes, so a write never changes the file a link leads to.
+and creates a missing folder of `--out`. `--out` is a relative path inside the working directory.
+A write follows no link, so it never changes the file a link leads to: a link at `--out` is
+replaced by the file, and a link to a folder on the way of `--out` is refused with `NOT_A_FOLDER`.
+A link at a stored profile, photo or posting counts as a stored file: it is refused with
+`ALREADY_EXISTS`, and `--replace` replaces the link itself. Notes are never added through a link.
 
 `init` writes the new CV as `cvs/<cv>.json` and never replaces one: a name that is taken is
 refused with `CV_EXISTS`. Every new CV names the one placeholder photo `placeholder.png` of the
@@ -92,7 +94,10 @@ needs no `--replace`.
 > `photo set` needs `--replace`.
 
 `oriko` alone answers where to start: its commands, and the first steps, which follow what the
-data folder holds; `oriko cvs` and `oriko profiles` list the CVs and the profiles. A group without
+data folder holds; `oriko cvs` and `oriko profiles` list the CVs and the profiles. They list every
+entry of `cvs/` and `profiles/` whose name fits, a link, a folder or a special file too, and
+oriko reads none of those: a command that needs one refuses it with `NOT_A_FILE`, and a file where
+the folder `cvs` belongs is refused with `NOT_A_FOLDER`. A group without
 its action lists the actions, such as `oriko block` for `block add`, `block update`, `block remove`
 and `block move`. A command takes only its own options; anything else is refused, with every
 mistake of the call in one answer.

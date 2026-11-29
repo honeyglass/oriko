@@ -19,7 +19,7 @@ import { shown } from '@honeyglass/utils/ts';
 import { z } from 'zod';
 import { Id, NewCv } from '../core/cv.schema.ts';
 import type { Master } from '../core/cv.schema.ts';
-import { cvFile, cvNames, home, targetIssue } from '../core/home.ts';
+import { cvFile, cvNames, home } from '../core/home.ts';
 import * as issue from './issues.ts';
 
 const PLACEHOLDER = 'placeholder.png';
@@ -42,8 +42,6 @@ export const init = effect({
     if ((await cvNames()).includes(cv))
       return refuse(issue.cvExists.at('cv', `The data folder already holds a CV ${shown(cv)}`));
     const file = cvFile(cv);
-    const blocked = await targetIssue('cv', home, file);
-    if (blocked !== undefined) return refuse(blocked);
     const shared = home.file(PLACEHOLDER);
     const placeholder = shared.exists ? undefined : files.write(shared, await readFile(ASSET));
     const text = `${JSON.stringify(emptyCv(fields), null, 2)}\n`;

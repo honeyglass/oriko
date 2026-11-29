@@ -32,7 +32,7 @@ from the other folders, so every feature can rely on it.
 - `errors.ts`: holds the refusal of oriko's own code, the issues it found and the error behind
   them, and the `Result` that holds either `data` or an `error`.
 - `home.ts`: names the data folder and the working directory for adx, and the CV, profile and
-  posting files in the data folder; it refuses a write whose target is a link to another file.
+  posting files in the data folder.
 - `issues.ts`: declares the codes `core/` and several folders raise on adx, holds the input to
   the byte limit of a stored file, and turns an issue of the check or of the page plan into one
   of adx, below the field that names its file or at a place the command picks.

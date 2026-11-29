@@ -1058,7 +1058,7 @@
             {
               "option": "--replace",
               "takes": "switch",
-              "does": "lets a write replace a file that holds other bytes",
+              "does": "lets a write replace a file that holds other bytes, or a link",
               "for": "every effect without replace: false or always"
             },
             {
@@ -1179,12 +1179,12 @@
             {
               "code": "NOT_A_FILE",
               "kind": "fix",
-              "hint": "Name a file, not a folder"
+              "hint": "Name a regular file; a link, a folder or a special file the tool keeps there is for the person to replace"
             },
             {
               "code": "NOT_A_FOLDER",
               "kind": "fix",
-              "hint": "Name a folder, not a file"
+              "hint": "Name a folder reached through folders only; a link, a file or a special file the tool keeps where a folder must be is for the person to replace"
             },
             {
               "code": "ALREADY_EXISTS",
@@ -1275,11 +1275,6 @@
               "code": "PATH_REFUSED",
               "kind": "fix",
               "hint": "Check the path and that you may read and write there"
-            },
-            {
-              "code": "TARGET_NOT_A_FILE",
-              "kind": "fix",
-              "hint": "Remove the link that stands there, or name another target"
             },
             {
               "code": "JSON_TOO_LARGE",
@@ -2799,7 +2794,7 @@
             {
               "option": "--replace",
               "takes": "switch",
-              "does": "lets a write replace a file that holds other bytes"
+              "does": "lets a write replace a file that holds other bytes, or a link"
             },
             {
               "option": "--home",
@@ -2932,7 +2927,7 @@
             {
               "option": "--replace",
               "takes": "switch",
-              "does": "lets a write replace a file that holds other bytes"
+              "does": "lets a write replace a file that holds other bytes, or a link"
             },
             {
               "option": "--home",
@@ -3174,7 +3169,7 @@
             {
               "option": "--replace",
               "takes": "switch",
-              "does": "lets a write replace a file that holds other bytes"
+              "does": "lets a write replace a file that holds other bytes, or a link"
             },
             {
               "option": "--home",

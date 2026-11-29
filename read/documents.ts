@@ -16,7 +16,7 @@ import type { File, Files } from '@honeyglass/adx';
 import { z } from 'zod';
 import { Id } from '../core/cv.schema.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
-import { cvNames, home, postingFile, profileNames, targetIssue } from '../core/home.ts';
+import { cvNames, home, postingFile, profileNames } from '../core/home.ts';
 import type { Issues, Stored } from '../core/issues.ts';
 import { chosenName, noStoredCv, profileCvOf } from '../core/load.ts';
 import { cv } from '../core/options.ts';
@@ -94,8 +94,6 @@ export const read = effect({
       notes: owner === undefined ? undefined : home.file(`cvs/${owner}.notes.md`),
       resume: undefined,
     };
-    const [blocked, ...more] = await blockedTargets(stored.posting, stored.notes);
-    if (blocked !== undefined) return refuse(blocked, ...more);
     const kept =
       job === undefined || stored.posting === undefined
         ? undefined
@@ -134,16 +132,6 @@ async function notesCv(
   if (names.length === 0) return [noStoredCv()];
   const stored = (await profileNames()).find(name => name === profile);
   return chosenName(names, cv, await profileCvOf(stored));
-}
-
-// A write of adx follows a link to a stored file and changes that file, so such a link at the
-// posting or the notes is refused, at the field that names the target (core/home.ts).
-async function blockedTargets(posting: File | undefined, notes: File | undefined) {
-  const found = [
-    posting === undefined ? undefined : await targetIssue('profile', home, posting),
-    notes === undefined ? undefined : await targetIssue('cv', home, notes),
-  ];
-  return found.filter(blocked => blocked !== undefined);
 }
 
 // Notes append: update for a CV that has notes, write for the first ones.
