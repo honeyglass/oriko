@@ -3,7 +3,8 @@
 The checks that prove oriko still does what it promises, run with `pnpm test`.
 
 - **api/** tests what a caller sees: the commands, their answers and the files they write. Most
-  tests live here.
+  tests live here, and so do the type tests, which check what the code of a command may say to
+  adx and what TypeScript refuses.
 - **internals/** tests an inner part no command shows exactly: how many lines a text takes.
 - **e2e/** runs the installer in empty home folders, as a new user would.
 - **fixtures/** and **utils/** hold the reference CV and the helpers the tests share.
@@ -14,7 +15,10 @@ every other test calls the tool in its own process, through the test kit of adx.
 
 ## Modules
 
-- `api/`: one spec file per topic, named `*.api.spec.ts`. The ones to know first:
+- `api/`: one spec file per topic, named `*.api.spec.ts`, and one type test per topic, named
+  `*.api.tst.ts`, which [TSTyche](https://tstyche.org) runs against oriko's real modules. A case
+  that must not compile carries a `@ts-expect-error` with a fragment of the one error it expects,
+  and TSTyche fails when the error is missing or another one stands there. The ones to know first:
   - `layout.api.spec.ts`: fails when a folder imports from a folder it must not.
   - `run.api.spec.ts`: runs the commands, and checks that each example builds the showcase .docx
     byte for byte.
@@ -28,6 +32,8 @@ every other test calls the tool in its own process, through the test kit of adx.
     it is skipped without LibreOffice.
   - `stale.api.spec.ts`: fails when a showcase .docx no longer matches the sha256 in its
     `google.json`.
+  - `commands.api.tst.ts` and `sources.api.tst.ts`: the paths of a refusal, --page, replace, the
+    steps of a hint and an after, and the public remote `web` that sends nothing.
 - `internals/`: checks that line estimate against measured widths.
 - `e2e/`: `install.e2e.sh` runs `install.sh` in empty home folders; `pnpm test` leaves it out.
 - `fixtures/`: `cv.json`, the reference CV most tests start from, and `behavior.json`, the
@@ -38,7 +44,8 @@ every other test calls the tool in its own process, through the test kit of adx.
 ## Example
 
 ```sh
-pnpm test                                  # api and internals, fails below 95 % coverage
+pnpm test                                  # api, internals and types, fails below 95 % coverage
+pnpm exec tstyche                          # the type tests alone
 node --test tests/api/layout.api.spec.ts   # one spec file
 sh tests/e2e/install.e2e.sh                # the installer test
 pnpm behavior:update                       # records fixtures/behavior.json again
