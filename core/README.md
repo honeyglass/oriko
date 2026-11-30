@@ -74,7 +74,7 @@ field that names the file. An edit answers what does not fit as data, read back 
     `home.ts`, `issues.ts`, `load.ts`, `options.ts`, `place.ts`, `sources.ts`
   - [edit/](../edit/README.md): imports `check.ts`, `cv.limits.ts`, `cv.schema.ts`,
     `files.limits.ts`, `home.ts`, `issues.ts`, `load.ts`, `options.ts`, `place.ts`, `sources.ts`
-  - [pdf/](../pdf/README.md): imports `issues.ts`
+  - [pdf/](../pdf/README.md): imports `home.ts`
   - [profile/](../profile/README.md): imports `check.ts`, `cv.schema.ts`, `files.limits.ts`,
     `home.ts`, `issues.ts`, `load.ts`, `place.ts`, `sources.ts`
   - [read/](../read/README.md): imports `cv.schema.ts`, `files.limits.ts`, `home.ts`, `issues.ts`,

@@ -3,7 +3,7 @@
  *
  * home, work: the data folder `~/.oriko`, and the working directory of the call.
  * here, files: the files the person names, from the working directory or below `~`, read only.
- * assets: the icons and the placeholder photo the package ships, read only.
+ * assets: the icons, the fonts and the placeholder photo the package ships, read only.
  * cvFile, profileFile, postingFile: the file of one CV, of one profile and of its posting.
  * cvNames, profileNames: the CVs and the profiles of the data folder, by name.
  *
@@ -36,7 +36,7 @@ export const files = root('files', envDir('ORIKO_FILES', '~'), {
   readOnly: true,
 });
 export const assets = root('assets', join(import.meta.dirname, '..', 'assets'), {
-  does: 'holds the icons and the placeholder photo oriko ships',
+  does: 'holds the icons, the fonts and the placeholder photo oriko ships',
   readOnly: true,
 });
 

@@ -21,7 +21,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 import { Refused } from '@honeyglass/adx';
-import { fake, reply, run } from '@honeyglass/adx/test';
+import { exit, fake, reply, run } from '@honeyglass/adx/test';
 import type { Reply } from '@honeyglass/adx/test';
 import { z } from 'zod';
 import { oriko } from '../../cli/oriko.ts';
@@ -31,8 +31,7 @@ import { web } from '../../read/sources.ts';
 import { NEW_CV, call, workspace } from '../utils/cli.ts';
 import type { Space } from '../utils/cli.ts';
 import { docx, pdf } from '../utils/documents.ts';
-import { libreOffice, sofficePaths } from '../../pdf/convert.ts';
-import { fakeSoffice } from '../utils/soffice.ts';
+import { soffice, sofficePaths } from '../../pdf/convert.ts';
 import { FIXTURE_URL, photo } from '../utils/fixture.ts';
 
 const tall = (cwd: string) => {
@@ -440,24 +439,27 @@ test('build replaces a link at --out, and the file behind it stays', async () =>
   );
 });
 
-// LibreOffice is found in one place, which the test replaces with a script that answers as it does.
-test('build writes a .pdf through LibreOffice, and asks the person when it is missing', async t => {
+// The fake of soffice stands in for LibreOffice, so no test needs it installed.
+test('build writes a .pdf through LibreOffice, and asks the person when it fails', async () => {
   const space = workspace();
-  const scripts = mkdtempSync(join(tmpdir(), 'oriko-soffice-'));
-  const program = t.mock.method(libreOffice, 'program', async () => undefined);
-  const missing = await call(space, ['build', '--out', 'cv.pdf']);
-  assert.deepEqual(
-    [missing.exit, missing.answer.kind, missing.codes, missing.answer.issues?.[0]?.path],
-    [1, 'ask', ['NOT_INSTALLED'], 'out'],
-  );
-  program.mock.mockImplementation(async () => fakeSoffice(scripts, 'fails'));
-  const failed = await call(space, ['build', '--out', 'cv.pdf']);
-  assert.deepEqual([failed.answer.kind, failed.codes], ['ask', ['CONVERSION_FAILED']]);
+  const failures: [Parameters<typeof fake>[1], string][] = [
+    ['missing', 'NOT_INSTALLED'],
+    [exit(1, 'Error: source file could not be loaded'), 'CONVERSION_FAILED'],
+    ['timeout', 'CONVERSION_FAILED'],
+  ];
+  for (const [stood, code] of failures) {
+    const failed = await call({ ...space, fakes: [fake(soffice, stood)] }, PDF_ARGV);
+    assert.deepEqual(
+      [failed.exit, failed.answer.kind, failed.codes, failed.answer.issues?.[0]?.path],
+      [1, 'ask', [code], 'out'],
+      code,
+    );
+  }
   assert.equal(existsSync(join(space.cwd, 'cv.pdf')), false);
-  program.mock.mockImplementation(async () => fakeSoffice(scripts, 'writes'));
-  const dry = await call(space, ['build', '--out', 'cv.pdf', '--style', 'terminal', '--dry-run']);
+  const writes = { ...space, fakes: [fake(soffice, { 'cv.pdf': Buffer.from('%PDF-1.7 fake') })] };
+  const dry = await call(writes, [...PDF_ARGV, '--style', 'terminal', '--dry-run']);
   assert.equal(Built.parse(dry.answer.result).bytes, 13);
-  const built = await call(space, ['build', '--out', 'cv.pdf', '--style', 'terminal']);
+  const built = await call(writes, [...PDF_ARGV, '--style', 'terminal']);
   assert.deepEqual(
     [built.exit, Built.parse(built.answer.result).bytes, built.answer.next],
     [0, 13, undefined],
@@ -465,12 +467,13 @@ test('build writes a .pdf through LibreOffice, and asks the person when it is mi
   assert.equal(readFileSync(join(space.cwd, 'cv.pdf'), 'utf8'), '%PDF-1.7 fake');
   const word = await call(space, ['build', '--out', 'cv.docx']);
   assert.equal(Array.isArray(word.answer.next) && word.answer.next.length, 1);
-  program.mock.restore();
   assert.equal(
     sofficePaths().every(path => /soffice|libreoffice/.test(path)),
     true,
   );
 });
+
+const PDF_ARGV = ['build', '--out', 'cv.pdf'];
 
 // The photo is read through the data folder with its byte limit, and only the classic look reads it.
 test('build refuses a photo it cannot read or that is no picture', async () => {

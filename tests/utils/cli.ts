@@ -9,15 +9,16 @@
  *
  * A call runs through run() of adx's test kit, with ORIKO_HOME at the test's data folder, since
  * a group alone and schema take no --home; adx then names that folder in every command. A test
- * stands in for LibreOffice by replacing libreOffice.program of pdf/convert.ts, and for the web
- * with a fake of the remote `web`, which the kit answers from; without one no request goes out.
+ * stands in for LibreOffice with a fake of the program `soffice`, and for the web with a fake of
+ * the remote `web`, which the kit answers from; without one no request goes out and no program
+ * starts, unless the test names the program in `programs`.
  *
  * @example const { exit, answer } = await call(workspace(), ['plan']);
  */
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Fake } from '@honeyglass/adx';
+import type { Fake, Program } from '@honeyglass/adx';
 import { run } from '@honeyglass/adx/test';
 import { z } from 'zod';
 import { oriko } from '../../cli/oriko.ts';
@@ -47,8 +48,8 @@ const Answer = z.looseObject({
     .optional(),
 });
 
-/** The data folder and the working directory of a test, and the fakes that answer its requests. */
-export type Space = { home: string; cwd: string; fakes?: Fake[] };
+/** The data folder and the working directory of a test, its fakes, and the programs that run. */
+export type Space = { home: string; cwd: string; fakes?: Fake[]; programs?: Program[] };
 
 export const workspace = (): Space => {
   const home = mkdtempSync(join(tmpdir(), 'oriko-home-'));
@@ -94,6 +95,7 @@ const ran = (space: Space, argv: string[], stdin: string | null, tty: boolean) =
     stdin,
     tty,
     fakes: space.fakes ?? [],
+    programs: space.programs ?? [],
   });
 
 export const NEW_CV = JSON.stringify({

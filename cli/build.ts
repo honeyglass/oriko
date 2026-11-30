@@ -95,7 +95,6 @@ export const build = effect({
     const docx = await rendered(sheet, style, isPdf ? 'libreoffice' : 'google');
     if (Array.isArray(docx)) return refuse(...docx);
     const file = isPdf ? await toPdf(docx) : docx;
-    if (Array.isArray(file)) return refuse(...file);
     const written = files.write(out, file, { mode: 0o644 });
     return { ...written, style, pages: sheet.plan.pages.length };
   },
