@@ -12,7 +12,7 @@
  *
  * @example const { exit, out } = await run(oriko, ['profile', 'set', '--profile', 'globex', '--cv', 'jane']);
  */
-import { Refused, atField, effect, fresh, schema } from '@honeyglass/adx';
+import { Refused, effect, fresh, schema } from '@honeyglass/adx';
 import type { File, Issue } from '@honeyglass/adx';
 import { $try, trySync$ } from '@honeyglass/utils/ts';
 import { z } from 'zod';
@@ -20,7 +20,7 @@ import { check } from '../core/check.ts';
 import { Id, Profile } from '../core/cv.schema.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { profileFile, profileNames } from '../core/home.ts';
-import { below, oversized, placedEach, within } from '../core/issues.ts';
+import { below, oversized, placedEach, placedIn, within } from '../core/issues.ts';
 import type { Found, Stored } from '../core/issues.ts';
 import { storedCv } from '../core/load.ts';
 import { fileOf, fit } from '../core/place.ts';
@@ -67,12 +67,12 @@ const OWN = ['person', 'order', 'blocks'] as const;
  *
  * @param file - the file the issue lies in, as fileOf() finds it
  * @param found - the issue of the check
- * @returns the issue with the same code and message; SCHEMA inside a patch names the shape block
+ * @returns the issue with the same code and message
  */
 function placed(file: Stored, found: Found): Issue<'cv' | (typeof OWN)[number]> {
   const [first, ...rest] = within(found);
   const own = OWN.find(field => field === first);
-  if (file === 'profile' && own !== undefined) return atField(found, [own, ...rest]);
+  if (file === 'profile' && own !== undefined) return placedIn(file, [own, ...rest], found);
   return below('cv', found);
 }
 

@@ -11,14 +11,14 @@
  *
  * @example const edited = apply(master, 'block move', { id: 'awards', page: 2 });
  */
-import { atField, check } from '@honeyglass/adx';
+import { check } from '@honeyglass/adx';
 import type { Field, Issue } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
 import type { z } from 'zod';
 import { check as checkCv, laidOver } from '../core/check.ts';
 import { COLUMN } from '../core/cv.limits.ts';
 import { Block, ContactItem, ITEM, ITEM_PATCH, Item, Master, PATCH } from '../core/cv.schema.ts';
-import { below, unknownBlock } from '../core/issues.ts';
+import { below, placedIn, unknownBlock } from '../core/issues.ts';
 import type { Found, Issues } from '../core/issues.ts';
 import { keyOf } from '../core/place.ts';
 import type { EditName, INPUT } from './edit.schema.ts';
@@ -82,7 +82,7 @@ function checked<F extends string>(
 
 // A duplicate id lies in the id of the new block; any other issue in the change as a whole.
 const broughtIn = <F extends string>(found: Found, changed: F) =>
-  atField(found, found.code === 'DUPLICATE_ID' ? [changed, 'id'] : [changed]);
+  placedIn('cv', found.code === 'DUPLICATE_ID' ? [changed, 'id'] : [changed], found);
 
 const missing = <F extends string>(field: F, id: string) =>
   unknownBlock.at(field, `No block has the id ${shown(id)}`);
