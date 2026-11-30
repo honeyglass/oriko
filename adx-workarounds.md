@@ -1561,21 +1561,35 @@ each move, with their sources.
   golden: no difference
   same gap as: W77
 - W79 read/sources.ts:29
-  gap: adx reads the body of an answer by its own rules: gzip, deflate and br decoded, any other
-  encoding as it came (adx `src/node/network.ts`)
-  call: a download whose server names a content encoding outside gzip, x-gzip, deflate and br,
-  or sends a body that does not unpack
+  gap: an answer in an encoding adx does not read is `REMOTE_REFUSED`, which has kind ask and one
+  hint (adx decision 99), and a body that does not unpack is a failed read, tried again
+  call: a download whose server names a content encoding outside gzip, x-gzip, deflate, br and
+  `identity`, or sends a body that does not unpack
   today: `ENCODING_NOT_ALLOWED`, kind fix, "The server sent the body as "x-unknown"", hint "Save
   the page and pass the file"; a body that does not unpack `DOCUMENT_UNREADABLE`, kind fix
-  now: the bytes of an encoding adx did not ask for are read as they came, so oriko's check of
-  the kind answers them: `UNSUPPORTED_KIND` for bytes that are no text, or their text; a body
-  that does not unpack is adx's `NETWORK_FAILED`, kind retry, tried again. Read in adx
-  `src/node/network.ts`, not measured: a fake of the kit answers a body, no encoding of it. adx
-  sends no `user-agent`, where oriko sent `user-agent: oriko`
+  now: on adx c372ad0 an answer in such an encoding, a list of several too, is `REMOTE_REFUSED`,
+  kind ask, at the option of the source, refused at the headers before any byte of the body and
+  not tried again, with a message of the form "GET https://jobs.example/1 of the web answered
+  in an encoding adx does not read after 0.0 seconds: 'zstd'" and the hint of the code, "Ask
+  the person: the server refused the request". An
+  answer that can hold no body (204, 304, `content-length: 0`) is empty whatever its encoding.
+  A body that does not unpack is adx's `NETWORK_FAILED`, kind retry, tried again. What stays a
+  loss: kind ask where it was fix, and the hint no longer says to save the page and pass the
+  file. Read in adx `src/node/network.ts` and `src/remote/exchange.ts`, and tested there
+  (tests/api/remote.api.spec.ts, tests/api/network.api.spec.ts); not measured in oriko, since a
+  fake of the kit passes by the network: `reply(200, text, { 'content-encoding': 'zstd' })`
+  answers the text (measured, W81). oriko's code does nothing of its own with the refusal: it
+  stands at the field `at` names and takes the path of a 404 through `issuesOf`
   proposal: none; which encodings a remote reads is adx's
   kind: loss
   golden: no difference
   same gap as: W77
+  open: adx cbb83f5 and c372ad0 close two parts that were logged here on adx 369879b. The bytes of
+  an unlisted encoding were read as they came, so oriko answered `UNSUPPORTED_KIND` or their
+  text; they are refused now, as above. And adx sent no `user-agent`, where oriko sent
+  `user-agent: oriko`; every request now sends `user-agent: oriko/0.1.0`, the name and the
+  version of `tool()` in `cli/oriko.ts`, in the product form of RFC 9110. adx c372ad0 takes a
+  version only as a token of RFC 9110, which `0.1.0` is
 - W80 read/issues.ts:33
   gap: adx's message of an address names the source in adx's words, and a code of the tool
   cannot take them over (adx decision 99)
@@ -1603,7 +1617,8 @@ each move, with their sources.
   a fake are refused, `URL_NOT_ALLOWED` (measured), so a probe of the program could count no
   send; the program is not probed, for its example (W57). oriko tests what a fake can show: an
   http address, a literal private address, a redirect to http, 404 and 503
-  (tests/api/run.api.spec.ts). The lookup of a name, `NETWORK_FAILED`, the byte limit of a body
+  (tests/api/run.api.spec.ts). A fake passes by the network, so it shows neither the refusal of
+  an encoding nor the `user-agent` a request sends (W79). The lookup of a name, `NETWORK_FAILED`, the byte limit of a body
   that streams and a body that unpacks without end are adx's code and adx's tests;
   tests/api/web.api.spec.ts is gone with the code it tested
   proposal: the kit serves a public fake to a program it starts, and a fake can refuse to answer
