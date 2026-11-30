@@ -1,14 +1,15 @@
 # What adx lacks, grouped by gap
 
-A review sheet for the log `adx-workarounds.md` (W1 to W70) after the last package. One section
+A review sheet for the log `adx-workarounds.md` (W1 to W82) after the last package. One section
 per gap. The capability and the API form name no tool; "Falls away" says what oriko drops once
 the gap is closed. "Probe" names a second tool that would need the same; a gap that only oriko
 needs stays oriko's own code and says so.
 
-Counts: 75 entries, 15 gaps. By kind: 49 losses, 19 workarounds, 7 kept own code. W61 to W66 were
+Counts: 82 entries, 15 gaps. By kind: 56 losses, 19 workarounds, 7 kept own code. W61 to W66 were
 logged when oriko took decision 92 (gaps 1 and 15), W67 when it took decisions 98 and 101, W68
 and W69 when it took decision 100, W70 when it took decisions 93 and 97, W71 and W72 when it
-took decision 94, and W73 to W75 when it took the roots of decision 96, after the gaps were decided.
+took decision 94, W73 to W75 when it took the roots of decision 96, and W76 to W82 when it took
+decisions 99 and 102, after the gaps were decided.
 
 ## Where this stands
 
@@ -50,6 +51,17 @@ picture that is a link), W74 (the fonts, still a path for LibreOffice) and W75 (
 of `--files` refuses every command). adx 7675650 sorts a refusal of a file the package ships as
 kind bug, the install is broken, and oriko runs on it. The file part of `read` waits for 99
 (W45, W46, W49, W57, W72), since one field takes a path or an address.
+
+Decisions 99 and 102 are built in adx 369879b, and oriko runs on it: a source of `read` that is
+an address is read through the public remote `web`, and the test kit fakes the download by the
+whole address. `read/web.ts`, `read/address.ts`, `NODE_WEB`, `core/issues.data.ts`,
+`read/issues.data.ts`, `core/errors.ts`, `raised`, `turnedEach` and `issueAt` are gone, and so
+are seven codes of `read`; the pure code raises issues of adx, which `atField` places. The log
+closes W41 and W48, and logs W76 to W82, what adx's read of an address and `issueAnswer` answer
+otherwise than oriko's code did. A source that is a file stays on `readBounded`, now in
+`read/files.ts`, with its four codes: adx has no field that takes a path or an address (adx
+`TODO.md` #27), so W45, W46, W49, W57 and W72 stay open for the file (the coordinator, variant
+C).
 
 How to read the rest of this file:
 
@@ -115,6 +127,11 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 - Entries: W1 (workaround), W20, W21, W31, W46, W54, W72 (losses).
   With 96 in adx 91224dc `NO_PICTURE`, `PICTURE_NOT_A_FILE` and `PICTURE_TOO_LARGE` are gone,
   since adx reads the picture of `photo set`; W20 and W21 end. The codes of `read` wait for 99.
+  With 99 in adx 369879b adx reads an address of `read`: `ADDRESS_NOT_ALLOWED`,
+  `PRIVATE_ADDRESS`, `DOWNLOAD_FAILED`, `SITE_BUSY`, `TOO_MANY_REDIRECTS`,
+  `ENCODING_NOT_ALLOWED` and `HTTP_STATUS` are gone. `SOURCE_NOT_FOUND`, `SOURCE_NOT_A_FILE`,
+  `SOURCE_TOO_LARGE` and `SOURCE_REFUSED` stay for a file, and `NOTHING_TO_READ`, so W46 and W72
+  stay open until adx `TODO.md` #27. W76 to W80 log what adx's codes say otherwise.
 - Capability: a tool can raise one of adx's codes for a check only its own code can run, at a
   path and with a message of its own.
 - API form: adx exports its codes, `codes.NOT_A_FILE.at('field', message)`, and
@@ -143,7 +160,8 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 5. A file or an address the person names lies outside every root
 
-- Entries: W19, W45, W48 (kept own code), W24 (workaround), W14, W73 (losses).
+- Entries: W19, W45, W48 (kept own code), W24 (workaround), W14, W73, W76, W77, W78, W79, W80
+  (losses).
 - Capability: a tool can read a file anywhere on the disk and load from an https address, both
   named by the call, under checks adx owns; and a handler knows the working directory.
 - API form: `z.file({ anywhere: true, limit })` for a path field, `remote.named({ limit,
@@ -159,6 +177,12 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
   `classic/images.ts` falls away, and W19 and W24 end. W73 logs that a link to a picture is no
   file. The file part of `read` waits for 99, since one field takes a path or an address (the
   coordinator, variant B); `readBounded` stays for it.
+  With 99 in adx 369879b `read` reads an address through the remote `web`: `read/web.ts`,
+  `read/address.ts` and the download half of `read/sources.ts` fall away, and W48 ends. A dry
+  run of `read` with an address sends the one GET of the page, as the real run does, through
+  adx, which the kit counts. One field still takes a path or an address, so a file stays on
+  `readBounded`, now in `read/files.ts`, and W45 stays open for it until adx `TODO.md` #27; W76
+  to W80 log what adx's read of an address answers otherwise.
 
 ## 6. The files a package ships lie in no root
 
@@ -199,11 +223,13 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 9. A code has one fixed hint
 
-- Entries: W29, W47 (workarounds).
+- Entries: W29, W47 (workarounds), W82 (loss).
 - Capability: an issue can carry a hint built from its own values.
 - API form: `code.at(path, message, { hint })`.
 - Probe: passes. "Use an index from 0 to 4" is a hint any tool with a list needs.
 - Falls away: the values moved into the messages of four codes.
+  With 99 in adx 369879b `DOWNLOAD_FAILED` is gone, not split: adx raises `NETWORK_FAILED`
+  itself. W82 logs the one hint `layout` holds since `issueAnswer` fills it.
 
 ## 10. An issue cannot be read back as data
 
@@ -214,6 +240,9 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 - Probe: passes. A linter built on adx reports findings inside a successful answer.
 - Falls away: `core/issues.data.ts`, `read/issues.data.ts`, `core/errors.ts`, and `raised`,
   `turnedEach` and `issueAt` of `core/issues.ts`.
+  Closed by 102 in adx 369879b: all six are gone, and W41 ends. `schemaIssues` stays, since only
+  `check()` raises `SCHEMA` (W1), and `placedEach`, which keeps a list of issues a list of at
+  least one.
 
 ## 11. Input: none against empty, stdin nobody reads, `--replace`, the limit, key order
 
@@ -245,7 +274,7 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 13. The test kit gives a probe no file outside the roots
 
-- Entries: W23, W49 (workarounds), W57 (loss).
+- Entries: W23, W49 (workarounds), W57, W81 (losses).
 - Capability: the samples of the test kit can place files in the working directory of each
   probe, for the tool and for the program.
 - API form: `conformance(t, target, { seed, work: 'tests/work' })`.
@@ -255,6 +284,10 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
   104 is built in adx 9de3e5c and oriko takes it: `seed: { home, here }`. The example of
   `photo set` names `me.png` from the seed of `here`, and W23 ends. The example of `read` and the
   probes of the program wait with the file part of `read` for 99 (W49, W57).
+  On adx 369879b nothing changes for them: the file of `read` stays on oriko's own code, so its
+  example names a file of the package, and 13 of the 15 probes of the program pass (measured);
+  W49 and W57 wait for adx `TODO.md` #27. W81 logs that the kit refuses a fake of a public
+  remote for a program it starts.
 
 ## 14. A named command shows an invisible character raw
 
