@@ -1399,7 +1399,7 @@
             {
               "code": "NOT_INSTALLED",
               "kind": "ask",
-              "hint": "Ask the person to install LibreOffice, then call again; without it, build a .docx and save it as PDF in Google Docs"
+              "hint": "Ask the person to install LibreOffice (on macOS brew install --cask libreoffice, on Debian or Ubuntu sudo apt install libreoffice, or from https://www.libreoffice.org/download), then call again; without it, build a .docx and save it as PDF in Google Docs"
             },
             {
               "code": "CONVERSION_FAILED",
