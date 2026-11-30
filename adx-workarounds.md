@@ -2415,3 +2415,86 @@ work stops only when an approach cannot work at all, and everything else is deci
   choice: a, by D47
   reason: they were named by the review; the coordinator ran the checks, the review's M12, M10
   and M11 against the new tests, which fail under each, and found the golden unchanged
+- D66, adx package 6, `atField` of an issue at a root (102)
+  question: `atField(code.at(root, msg), path)` kept the root, so the message still ended with
+  the folder, at a field
+  variants: (a) `atField` drops the root; (b) such a call is `DECLARATION`
+  choice: a
+  reason: the issue stands at the field alone; b refuses a use nobody needs to refuse
+- D67, adx package 6, the public types of `atField` and `issueAnswer` (102)
+  question: which issue `atField` takes, and what `issueAnswer` answers
+  variants: (a) `atField<const P>(issue, path): Issue<P>` for any issue, `issueAnswer` typed as
+  an entry of `Answer.issues`; (b) only `Issue<never>`
+  choice: a
+  reason: oriko's pure code raises at a place in the file and the caller places it (W41); with b
+  it would carry the inner path apart again
+- D68, adx package 6, the form of a read of an address (99)
+  question: how `get` of a public remote answers bytes or text, and where its refusals stand
+  variants: (a) `web.get(address, 'bytes' | 'text', { at })`, `at` required and a top field of
+  the running command; (b) `web.get(address, { at })` answering `{ bytes, text? }`
+  choice: a
+  reason: the second argument stands where `get(path, Schema)` names what the answer is; every
+  refusal stands at the field that named the address, as a file's at its field (93)
+- D69, adx package 6, the type of a public remote (99)
+  question: a public remote sends no POST, PUT, PATCH or DELETE; the worker proposed a new type
+  `PublicRemote`
+  variants: (a) no new name: `Remote<out Public>`, the sends of a public remote and the arm of
+  either form typed `unknown`; (b) `PublicRemote`; (c) one `Remote` whose sends throw
+  `DECLARATION` on a public one
+  choice: a; first built with `never`, which vanishes in a union and passes for any function
+  reason: no new name, and a send on a public remote does not compile; c weakens "does not
+  compile"
+- D70, adx package 6, fakes, the clock and messages of a remote (99)
+  question: how a fake answers a redirect, what `seconds` covers, where `as` stands in a message
+  choice: `reply(status, body, headers)`, header names lower-cased, no new `redirect()`; one
+  clock per try across its redirects, no hop after it is spent, a try again starts a fresh one;
+  "GET <address> of <as>", a later hop quoted after the first address
+  reason: no new name; oriko's `downloadSeconds` measured one clock for the whole download
+- D71, adx package 6, which address is public (99)
+  question: the list that tells a public address from a private one
+  choice: IPv4: a definition, every block of the IANA IPv4 Special-Purpose Address Registry and
+  224.0.0.0/4 (IANA multicast); IPv6: an allow-list, 2000::/3 minus the blocks of the IANA IPv6
+  Special-Purpose Address Registry; a name is looked up at connect and only a checked address is
+  handed to Node
+  reason: the security rule: a definition names its source, everything else is an allow-list;
+  the check at connect closes a lookup that changes between check and request
+- D72, adx package 6, the fix rounds after the first review (99)
+  question: `bytes` counted only the decoded bytes (a deflate bomb read 1.9 GB in 2 s); a body
+  with no content, an encoding name in capitals, `x-gzip` and raw deflate failed
+  choice: `bytes` counts the raw and the decoded bytes; empty bodies read as empty, encoding
+  names without case, `x-gzip` as gzip, raw deflate beside zlib; no review of their own, by D47
+  reason: the coordinator re-ran the bomb and the cases and mutated each count
+- D73, adx package 6b, what oriko lost at the web read (99, 90)
+  question: an encoding outside the list was passed on as bytes, and no `user-agent` was sent
+  choice: an encoding outside gzip, x-gzip, deflate, br, identity or none is `REMOTE_REFUSED` at
+  the headers; every request sends `user-agent: <name>/<version>`; `tool({ version })` must be
+  an RFC 9110 token, else `DECLARATION` (a line in decision 90)
+  reason: an allow-list of encodings; a header of a value outside its form must not leave
+- D74, oriko package 6, where a file a person names is read (99, 102)
+  question: whether the handler makes a file handle with `inFile(...).parse` for `--posting`,
+  `--notes` and `--resume` (variant A) or the files stay on oriko's `readBounded` (variant C)
+  choice: C; A withdrawn before it was merged
+  reason: A is a form adx's guide does not show (against D58); adx `TODO.md` #27 lets adx own
+  these refusals, until then `SOURCE_*` stays (W45, W46, W49, W57, W72 open)
+- D75, adx package 6c, `bytes` and the bytes off the socket (99, an Opus review of c372ad0)
+  question: the count sat after Node's HTTP parser, so chunk framing passed uncounted (a 10 KB
+  limit read 165 MB); counting every socket byte against `bytes` alone refuses any answer under
+  a small limit, since the head counts too
+  variants: (a) every socket byte from the start of the request against `bytes` plus
+  `http.maxHeaderSize`; (b) against `bytes` alone, raising the lowest `bytes`; (c) from the
+  `response` event, leaving 1xx runs and the first read uncounted
+  choice: a, 5d6af03; the line in decision 99 and the docs follows in a round 6d after package
+  7, with the other notes of that review (`?: never` on the two remote forms, the name in
+  `agentOf`, tests), since those files are with the package 7 worker
+  reason: every byte off the socket is bounded by two limits the run knows; the coordinator
+  re-ran the probe (about 0 MB now) and mutated the count (5 tests red)
+- D76, oriko package 6, the fix round after the Opus review
+  question: a patch issue placed at `cv` named `oriko schema block` (was `master`); a block key
+  with a dot moved from `cv.blocks.a.b` to `profile.blocks.a.b`; the guards of `issuesOf` and the
+  limits of `web` had no test
+  choice: the shape follows the place again, chosen where an issue is placed (`placedIn`), so no
+  caller passes one; the dotted key keeps the new, right answer (W83); tests for each guard and
+  limit (W84 for `schema`'s limits); no review of the round, by D47; its new names go to the
+  person at the end
+  reason: the coordinator re-ran both cases (`profile set` byte-equal with d5af3c7) and mutated
+  the bug guard (a test turns red); the golden differs from d5af3c7 only in calls 2, 11, 111, 112
