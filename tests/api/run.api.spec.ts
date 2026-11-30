@@ -512,7 +512,12 @@ test('photo set stores the picture as a square PNG for a CV, or for one profile'
   const replace = ['photo', 'set', '--file', source, '--replace'];
   assert.equal((await call(space, [...replace, '--dry-run'])).exit, 0);
   assert.deepEqual(readFileSync(join(space.home, 'cvs', 'jane.png')), photo());
-  assert.equal((await call(space, replace)).exit, 0);
+  const replaced = await call(space, replace);
+  const Replaced = z.object({ photo: z.object({ replaces: z.boolean() }) });
+  assert.deepEqual(
+    [replaced.exit, Replaced.parse(replaced.answer.result).photo.replaces],
+    [0, true],
+  );
   assert.equal(PNG.sync.read(readFileSync(join(space.home, 'cvs', 'jane.png'))).height, 10);
   const first = await call(space, ['photo', 'set', '--file', source, '--profile', 'acme']);
   assert.deepEqual(first.answer.result, {
