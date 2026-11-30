@@ -125,7 +125,8 @@ each move, with their sources.
   kind: workaround
   golden: no difference
   open: decision 103 keeps `global: false` as the way for `init`; oriko has not moved `cv` and
-  `profile` to global input yet, a change of oriko alone
+  `profile` to global input yet, a change of oriko alone; oriko `TODO.md` #30 tracks it (the
+  person, 2026-11-30)
 - W8 core/sources.ts:17
   gap: a tool cannot give a code of adx a hint, and a value outside the list of a field is adx's
   `NOT_IN_LIST` (proto/oriko README "A value outside a list is `NOT_IN_LIST`")
@@ -144,7 +145,7 @@ each move, with their sources.
   alone; it needs a new code and is not built: `oriko plan --profile globex --home …/noprof`, a
   data folder with the CV jane and no profile, is `NOT_IN_LIST` at `profile` with the command
   `oriko plan --home …/noprof --profile`, which answers `{"option":"profile","values":[]}` and no
-  step, on adx 0103ea0 (measured)
+  step, on adx 0103ea0 (measured); oriko `TODO.md` #31 tracks it (the person, 2026-11-30)
 - W9 core/issues.ts:126
   gap: adx fills the command of an issue below a field from the source of that field (decision
   69, "adx fills `command` from the source of the first part")
@@ -957,7 +958,8 @@ each move, with their sources.
   that does not unpack is adx's `NETWORK_FAILED` too (W79), so `DOCUMENT_UNREADABLE` covers a
   broken PDF or Word file only (`read/text.ts:47`). What stays is `SOURCE_TOO_LARGE`, one hint
   without a number for two limits, 10,000,000 bytes of a file and 5,000,000 bytes of a Word file
-  once unpacked: taken: decision 102, one code keeps one hint; a split of the code is oriko's
+  once unpacked: taken: decision 102, one code keeps one hint; a split of the code is oriko's, and
+  oriko `TODO.md` #32 tracks it (the person, 2026-11-30)
 - W48 read/documents.ts:85
   gap: adx cannot promise that a dry run sends nothing when the tool's own code sends, and the test
   kit can stand in only for a declared remote (proto/oriko README "`read` reads what adx cannot",
