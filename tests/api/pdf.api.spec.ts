@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { sofficePaths } from '../../pdf/convert.ts';
+import { soffice, sofficePaths } from '../../pdf/convert.ts';
 import { call, workspace } from '../utils/cli.ts';
 import { textLines } from '../utils/pdflines.ts';
 
@@ -23,7 +23,7 @@ for (const name of PROFILES)
   for (const { style, suffix, columnEdge, tolerance } of LOOKS) {
     const file = `${name}${suffix}`;
     test(`sets the example ${file} through LibreOffice as Google Docs does`, { skip }, async () => {
-      const space = { ...workspace(), home: EXAMPLES };
+      const space = { ...workspace(), home: EXAMPLES, programs: [soffice] };
       const argv = ['build', '--profile', name, '--style', style, '--out', `${file}.pdf`];
       assert.equal((await call(space, argv)).exit, 0);
       const google = await textLines(

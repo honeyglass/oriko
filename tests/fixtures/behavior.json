@@ -1101,12 +1101,26 @@
             },
             {
               "root": "assets",
-              "does": "holds the icons and the placeholder photo oriko ships"
+              "does": "holds the icons, the fonts and the placeholder photo oriko ships"
             }
           ],
           "remotes": ["web"],
           "variables": [],
-          "programs": [],
+          "programs": [
+            {
+              "program": "soffice",
+              "as": "LibreOffice",
+              "paths": [
+                "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+                "/usr/bin/soffice",
+                "/usr/bin/libreoffice",
+                "/snap/bin/libreoffice",
+                "/opt/libreoffice/program/soffice"
+              ],
+              "seconds": 120,
+              "bytes": 20000000
+            }
+          ],
           "stored": [],
           "kinds": {
             "fix": {
@@ -1383,6 +1397,16 @@
               "hint": "Use a place the message names; to an empty list, add an item first"
             },
             {
+              "code": "NOT_INSTALLED",
+              "kind": "ask",
+              "hint": "Ask the person to install LibreOffice, then call again; without it, build a .docx and save it as PDF in Google Docs"
+            },
+            {
+              "code": "CONVERSION_FAILED",
+              "kind": "ask",
+              "hint": "Tell the person what LibreOffice answered; a .docx saved as PDF in Google Docs works without it"
+            },
+            {
               "code": "NOTHING_TO_STORE",
               "kind": "fix",
               "hint": "Run the command for the input shape, then pass it with --json, or through stdin with --json -"
@@ -1431,16 +1455,6 @@
               "code": "NO_TEXT",
               "kind": "fix",
               "hint": "Copy the text into a .txt or .md file and pass that file"
-            },
-            {
-              "code": "NOT_INSTALLED",
-              "kind": "ask",
-              "hint": "Ask the person to install LibreOffice, then call again; without it, build a .docx and save it as PDF in Google Docs"
-            },
-            {
-              "code": "CONVERSION_FAILED",
-              "kind": "ask",
-              "hint": "Tell the person what LibreOffice answered; a .docx saved as PDF in Google Docs works without it"
             },
             {
               "code": "WRONG_EXTENSION",

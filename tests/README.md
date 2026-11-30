@@ -32,8 +32,8 @@ every other test calls the tool in its own process, through the test kit of adx.
 - `e2e/`: `install.e2e.sh` runs `install.sh` in empty home folders; `pnpm test` leaves it out.
 - `fixtures/`: `cv.json`, the reference CV most tests start from, and `behavior.json`, the
   recorded answers of the program.
-- `utils/`: helpers that run oriko in a temporary data folder, build test documents, read the
-  lines of a PDF, and stand in for LibreOffice.
+- `utils/`: helpers that run oriko in a temporary data folder, build test documents and read the
+  lines of a PDF; adx's test kit stands in for LibreOffice.
 
 ## Example
 

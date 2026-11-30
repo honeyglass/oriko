@@ -10,7 +10,7 @@ same widths, so LibreOffice sets lines and pages the same way. Where each font c
 
 oriko reads the pictures through adx, as the root `assets` of `core/home.ts`: a folder at a fixed
 place beside the code, which oriko only reads and no call moves. The fonts are no read of oriko:
-LibreOffice gets the path of `fonts/`.
+adx links `fonts/` into the folder LibreOffice runs in.
 
 ## Contents
 
@@ -33,8 +33,8 @@ This contact line from `examples/cvs/jane-doe.json` gets `phone.png` in front of
 - **Uses:** nothing outside itself.
 - **Used by:** [classic/](../classic/README.md) reads the six icons through the root `assets`
   and puts them into the Word file, [cv/](../cv/README.md) reads `placeholder.png` through it and
-  copies it into the data folder for a new CV, and [pdf/](../pdf/README.md) hands the path of
-  `fonts/` to LibreOffice.
+  copies it into the data folder for a new CV, and [pdf/](../pdf/README.md) has adx link
+  `fonts/` through it into the run of LibreOffice.
 
 ---
 

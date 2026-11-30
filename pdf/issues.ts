@@ -1,13 +1,13 @@
 /**
  * The codes of a PDF build, each declared once with its kind and hint.
  *
- * notInstalled, conversionFailed: LibreOffice missing, or failing on the .docx.
+ * notInstalled, conversionFailed: LibreOffice missing, or failing on the .docx or past its time.
  *
  * Both are for the person to solve, so both are of kind ask. CONVERSION_FAILED has a name of its
- * own, since adx owns SYSTEM_REFUSED. A code has one hint, so the install commands of each system
- * stand in the message of NOT_INSTALLED.
+ * own, since adx owns SYSTEM_REFUSED. adx raises both when it runs LibreOffice, and writes the
+ * message.
  *
- * @example if (soffice === undefined) return [issue.notInstalled.at('out', INSTALL_COMMANDS)];
+ * @example program('soffice', { missing: issue.notInstalled, failed: issue.conversionFailed, … });
  */
 import { code } from '@honeyglass/adx';
 
