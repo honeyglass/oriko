@@ -114,8 +114,7 @@ export async function storedShape(
 export async function storedShape(field: Stored, file: File) {
   const parsed = SHAPE[field].safeParse(await storedJson(file));
   if (parsed.success) return parsed.data;
-  // The command of each issue comes from the shape.
-  return schemaIssues(parsed.error, [field], SHAPE[field]);
+  return placedEach(schemaIssues(parsed.error, []), found => below(field, found));
 }
 
 /** The CV a profile names; check() reports a profile that fails its schema, so this one only reads. */

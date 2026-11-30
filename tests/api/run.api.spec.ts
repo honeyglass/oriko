@@ -291,6 +291,7 @@ test('plan refuses what the check and the page plan find, below the file that ho
     raised: { blocks: { 'programming-languages': { items: [{ name: 'Rust', level: 5 }] } } },
     fact: { blocks: { northwind: { employer: 'Elsewhere' } } },
     moved: { order: ['cedar'] },
+    note: { blocks: { awards: { items: [{ note: 'x' }] } } },
   };
   for (const [name, cv] of Object.entries(cvs))
     writeFileSync(join(space.home, 'cvs', `${name}.json`), JSON.stringify(cv));
@@ -301,6 +302,8 @@ test('plan refuses what the check and the page plan find, below the file that ho
     [['--profile', 'lines'], 'SCHEMA', 'profile.blocks.northwind.bullets.0', 'oriko schema block'],
     // Patches that are no record fail the shape of the profile itself.
     [['--profile', 'flat'], 'SCHEMA', 'profile.blocks', 'oriko schema profile'],
+    // A patch item the profile does not hold whole lies in the CV, whose shape is the master's.
+    [['--profile', 'note'], 'SCHEMA', 'cv.blocks.awards.items.0.title', 'oriko schema master'],
     [['--cv', 'twice'], 'DUPLICATE_ID', 'cv.blocks.northwind', undefined],
     [['--profile', 'broken'], 'UNKNOWN_BLOCK', 'profile.blocks.nobody', undefined],
     [['--cv', 'untitled'], 'UNTITLED_NOT_ALONE', 'cv.blocks.libraries', undefined],
@@ -2698,6 +2701,11 @@ test('profile set refuses a profile that does not fit its CV, and stores nothing
       profileSet('globex', { cv: 'jane', blocks: { northwind: { bullets: ['a\nb'] } } }),
       null,
       [['SCHEMA', 'blocks.northwind.bullets.0', 'oriko schema block']],
+    ],
+    [
+      profileSet('globex', { cv: 'jane', blocks: { awards: { items: [{ note: 'x' }] } } }),
+      null,
+      [['SCHEMA', 'cv.blocks.awards.items.0.title', 'oriko schema master']],
     ],
     [
       profileSet('globex', { cv: 'jane', blocks: { northwind: { employer: 'Elsewhere' } } }),

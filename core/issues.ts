@@ -8,23 +8,26 @@
  * roleTooLong, blockTooTall, pageOverflow: what the check finds, and what does not fit the pages.
  * Stored, SHAPE: the field that names a stored file, and the shape of each.
  * FILE, Found, within: where the pure code raises an issue, such an issue, and its place there.
- * below, placedEach: one found issue below a field, and every one as the caller places it.
+ * placedIn, below, placedEach: a found issue at a place of the call, below the field of its file,
+ * and every one as the caller places it.
  * schemaIssues: the issues of a failed schema, raised as SCHEMA through adx's check.
  *
  * The check and the page plan know no field of the call, so they raise at FILE, and the caller
- * places each issue with adx's atField (adx decision 102). A code of adx has one hint; where
- * oriko's hint named the field or the column, the message of the issue names it.
+ * places each issue (adx decision 102). The place decides the shape a SCHEMA issue names.
  *
  * @example return placedEach(found, one => below(file(one), one));
  */
-import { atField, check, code } from '@honeyglass/adx';
+import { atField, check, code, issueAnswer } from '@honeyglass/adx';
 import type { Issue } from '@honeyglass/adx';
 import { RefusalError } from '@honeyglass/utils/ts';
 import { z } from 'zod';
-import { Master, Profile } from './cv.schema.ts';
+import { Block, Master, Profile } from './cv.schema.ts';
 import { FILE_LIMITS } from './files.limits.ts';
 
 export type Issues<F extends string> = [Issue<F>, ...Issue<F>[]];
+
+/** A place of the call: a field, then a key or an index per level below it. */
+type Path<F extends string> = readonly [F, ...(string | number)[]];
 
 export const hasIssues = <F extends string>(issues: Issue<F>[]): issues is Issues<F> =>
   issues.length > 0;
@@ -144,15 +147,33 @@ export type Found = Issue<typeof FILE>;
 export const within = (found: Pick<Found, 'path'>) => found.path?.slice(1) ?? [];
 
 /**
+ * The command of a SCHEMA issue names the shape its value lies in, and only the place shows it:
+ * a profile takes its patches as values of any shape, so `blocks.<id>` of a profile lies in a
+ * block, which the check holds the patch against; anything else in the shape of its file.
+ *
+ * @param file - the stored file the issue lies in
+ * @param path - where the issue stands in the call
+ * @param found - an issue of the check or of the page plan
+ * @returns the issue with the same code and message at that path
+ */
+export function placedIn<F extends string>(file: Stored, path: Path<F>, found: Found): Issue<F> {
+  if (found.code !== 'SCHEMA') return atField(found, path);
+  return schemaIssue(path, issueAnswer(found).message, shapeAt(file, within(found)));
+}
+
+const shapeAt = (file: Stored, [first, id]: (string | number)[]) =>
+  file === 'profile' && first === 'blocks' && id !== undefined ? Block : SHAPE[file];
+
+/**
  * The path of a stored file starts with the field of the call that names the file (adx decision
  * 69), so `blocks.nobody` of the profile is `profile.blocks.nobody`.
  *
- * @param field - the field of the call that names the file
+ * @param file - the stored file the issue lies in, and the field of the call that names it
  * @param found - an issue of the check or of the page plan
  * @returns the issue with the same code, message and place, below that field
  */
-export const below = <F extends string>(field: F, found: Found): Issue<F> =>
-  atField(found, [field, ...within(found)]);
+export const below = <F extends Stored>(file: F, found: Found): Issue<F> =>
+  placedIn(file, [file, ...within(found)], found);
 
 /**
  * @param found - the issues of the check or of the page plan, at least one
@@ -168,39 +189,33 @@ export function placedEach<F extends string>(
 
 /**
  * adx owns SCHEMA, so only its check() raises it: with a part that always fails with the message.
- * `as` names the shape the value lies in, so the command of the issue shows that shape; adx's
- * atField keeps it when the issue moves below a field.
+ * The issue stands in a stored file, whose place gives it its shape (placedIn).
  *
  * @param error - the error of a failed safeParse
- * @param at - where the checked value stands: FILE or a field of the call, then the place below
- * @param as - the shape the value lies in, one the tool lists
- * @returns one SCHEMA issue per issue of the schema, each at its place below `at`
+ * @param at - where the checked value stands in its file
+ * @returns one SCHEMA issue per issue of the schema, each at its place below FILE
+ * @throws a bug refusal for an error that names no issue
  */
-export function schemaIssues<F extends string>(
-  error: z.ZodError,
-  at: readonly [F, ...string[]],
-  as: z.ZodType,
-): Issues<F> {
+export function schemaIssues(error: z.ZodError, at: string[]): Issues<typeof FILE> {
   const [first, ...rest] = error.issues.map(found =>
-    schemaIssue([...at, ...found.path.map(String)], found.message, as),
+    schemaIssue([FILE, ...at, ...found.path.map(String)] as const, found.message, z.never()),
   );
-  // Zod names at least one issue; the value itself stands in for an error that names none.
-  return [first ?? schemaIssue(at, error.message, as), ...rest];
+  if (first === undefined) throw notRaised('a failed schema names no issue');
+  return [first, ...rest];
 }
 
-function schemaIssue<F extends string>(
-  path: readonly [F, ...string[]],
-  message: string,
-  as: z.ZodType,
-): Issue<F> {
+function schemaIssue<F extends string>(path: Path<F>, message: string, as: z.ZodType): Issue<F> {
   const { issues } = check(z.never(message), undefined, path, { as });
   const [issue] = issues ?? [];
   if (issue !== undefined) return issue;
-  throw new RefusalError({
+  throw notRaised('the check of adx passed a part that always fails');
+}
+
+const notRaised = (reason: string) =>
+  new RefusalError({
     kind: 'bug',
     step: 'schemaIssues',
-    reason: 'the check of adx passed a part that always fails',
+    reason,
     next: 'stop and tell the person; the maintainer of oriko fixes core/issues.ts',
     state: 'Nothing was written.',
   });
-}
