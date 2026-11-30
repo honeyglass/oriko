@@ -1490,7 +1490,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W65
-- W74 pdf/convert.ts:51
+- W74 pdf/convert.ts:52
   gap: adx runs no program and links no folder of a root into its run (decisions 105 and 106,
   gap 7 7f, not built), so the fonts the package ships reach LibreOffice past the root `assets`
   call: `oriko build --out cv.pdf`
@@ -1506,9 +1506,13 @@ each move, with their sources.
   closed: adx decision 105 (adx aa213bc): `put: { fonts: assets.dir('fonts') }` links the folder
   of the root `assets` into the run, and `fonts.conf` names it relative,
   `<dir prefix="cwd">fonts</dir>`; `FONTS` and `fontEnv` are gone, and the handler holds no path
-  of a root. A second case of the same cause: LibreOffice's own fonts, which oriko found from
-  `realpath(soffice)`, come in as `soffice.dir('../Resources/fonts')` (`../share/fonts` on Linux).
-  Measured: the six tests of `tests/api/pdf.api.spec.ts` run the real LibreOffice through `run`
+  of a root. A second case of the same cause: LibreOffice's own fonts, whose folder oriko found
+  from `realpath(soffice)` and wrote into `fonts.conf`. oriko no longer names that folder:
+  LibreOffice adds its own font folder to fontconfig itself, so no `soffice.dir` is linked in
+  (measured on macOS by the review and the coordinator: without it the six tests of
+  `pdf.api.spec.ts` pass and the PDF of go-e embeds the same fonts at the same size; Linux not
+  measured). A link would refuse every PDF of a LibreOffice without that folder beside its
+  program, `CONVERSION_FAILED`, where fontconfig skipped a missing folder. Measured: the six tests of `tests/api/pdf.api.spec.ts` run the real LibreOffice through `run`
   and match the PDFs of Google Docs, and the first of them fails with `fonts` taken out of `put`.
   The root `assets` says it holds the fonts too (golden call 2)
 - W75 core/home.ts:34
@@ -1719,15 +1723,17 @@ each move, with their sources.
   macOS brew install --cask libreoffice, on Debian or Ubuntu sudo apt install libreoffice, on
   Windows winget install TheDocumentFoundation.LibreOffice, or from
   https://www.libreoffice.org/download"
-  now: `NOT_INSTALLED` at `out`, kind ask, the same hint, "LibreOffice is not installed: no
-  program lies at /Applications/LibreOffice.app/Contents/MacOS/soffice, /usr/bin/soffice,
-  /usr/bin/libreoffice, /snap/bin/libreoffice, /opt/libreoffice/program/soffice" (measured with
-  `fake(soffice, 'missing')` in a test that was deleted after its run). The commands that install
-  it stand in docs/compatibility.md and in install.sh, no longer in the answer
-  proposal: none; the commands could stand in the hint of `NOT_INSTALLED`, a change of a fixed
-  text of the code, which waits for the person
+  now: `NOT_INSTALLED` at `out`, kind ask, "LibreOffice is not installed: no program lies at
+  /Applications/LibreOffice.app/Contents/MacOS/soffice, /usr/bin/soffice, /usr/bin/libreoffice,
+  /snap/bin/libreoffice, /opt/libreoffice/program/soffice" (measured with `fake(soffice,
+  'missing')` in a test that was deleted after its run). The message is adx's; the commands moved
+  to the hint of `NOT_INSTALLED` in `pdf/issues.ts`, without Windows (decision 91): "Ask the
+  person to install LibreOffice (on macOS brew install --cask libreoffice, on Debian or Ubuntu
+  sudo apt install libreoffice, or from https://www.libreoffice.org/download), then call again;
+  without it, build a .docx and save it as PDF in Google Docs" (golden call 2)
+  proposal: none
   kind: loss
-  golden: no difference
+  golden: call 2
   same gap as: W10
 - W86 pdf/convert.ts:26
   gap: adx writes the messages of the codes `failed` and `timeout` of a program (decisions 100 and
@@ -1752,7 +1758,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W10
-- W87 pdf/convert.ts:96
+- W87 pdf/convert.ts:92
   gap: the paths of a program are absolute POSIX paths, and adx looks nowhere else (decision 105);
   Windows is out of scope (decision 91)
   call: `oriko build --out cv.pdf`, and `oriko schema`
@@ -1768,7 +1774,7 @@ each move, with their sources.
   kind: loss
   golden: call 2
   same gap as: W10
-- W88 pdf/convert.ts:39
+- W88 pdf/convert.ts:40
   gap: adx makes the folder of a run only where the real temp folder holds the unreserved
   characters of RFC 3986 and `/` (decision 105), since a handler cannot encode a path it cannot
   read
@@ -1913,7 +1919,7 @@ Every record that differs from the golden before the move, by its call number in
 | 11 | `schema read` | `--posting`, `--notes` and `--resume` say "20 seconds a try" in place of "20 seconds" | listed: adx decision 99 (adx 369879b), `seconds` of a remote holds for one try; log W77 |
 | 111 | `read --posting http://example.com/job --profile globex` | `URL_NOT_ALLOWED` in place of `ADDRESS_NOT_ALLOWED`, "http://example.com/job is no https address", hint "Give a value that names one item, and an http or https address for the server"; path and kind are the same | listed: adx decision 99 (adx 369879b), every refused address is `URL_NOT_ALLOWED`; a logged loss: W76 |
 | 112 | `read --posting https://127.0.0.1/job --profile globex` | `URL_NOT_ALLOWED` in place of `PRIVATE_ADDRESS`, "https://127.0.0.1/job is no public address", with the same hint as call 111; path and kind are the same | listed: adx decision 99 (adx 369879b), an address that is not public is `URL_NOT_ALLOWED`, no new code; a logged loss: W76 |
-| 2 | `schema` | `programs` names `soffice`, as "LibreOffice", at its five places, 120 seconds and 20000000 bytes (`programs: []` since adx aa213bc); the root `assets` "holds the icons, the fonts and the placeholder photo oriko ships"; `NOT_INSTALLED` and `CONVERSION_FAILED` stand after `INDEX_OUT_OF_RANGE` in `codes`, since `cli/oriko.ts` imports `pdf/convert.ts` before `profile/` and `read/`, and adx lists the codes in the order `code()` made them | listed: adx decision 105 (adx aa213bc), `schema` lists each program; log W10, W74, W87 |
+| 2 | `schema` | `programs` names `soffice`, as "LibreOffice", at its five places, 120 seconds and 20000000 bytes (`programs: []` since adx aa213bc); the root `assets` "holds the icons, the fonts and the placeholder photo oriko ships"; `NOT_INSTALLED` and `CONVERSION_FAILED` stand after `INDEX_OUT_OF_RANGE` in `codes`, since `cli/oriko.ts` imports `pdf/convert.ts` before `profile/` and `read/`, and adx lists the codes in the order `code()` made them; the hint of `NOT_INSTALLED` names the install commands of macOS and of Debian or Ubuntu | listed: adx decision 105 (adx aa213bc), `schema` lists each program; the hint is oriko's (D78); log W10, W74, W85, W87 |
 
 ## Decisions of the coordinator
 
@@ -2608,3 +2614,24 @@ work stops only when an approach cannot work at all, and everything else is deci
   person at the end
   reason: the coordinator re-ran both cases (`profile set` byte-equal with d5af3c7) and mutated
   the bug guard (a test turns red); the golden differs from d5af3c7 only in calls 2, 11, 111, 112
+- D77, oriko package 7, the worker's choices on `program()` and `run` (105, 106)
+  question: a code for a run past its time, the name of the bytes limit, one list of places or
+  one per system, Windows, and where `-env:UserInstallation` stands
+  choice: a timeout answers `CONVERSION_FAILED`, no `CONVERSION_TOO_SLOW`; `PDF_LIMITS.pdfBytes`
+  20,000,000 stays; one list of five places for every system, Windows dropped; the profile
+  argument stays first
+  reason: no new name, and the old behavior is kept; 20,000,000 is decision 105's value and
+  `pdfBytes` the proto's name beside `pdfSeconds`; adx refuses a path that is not POSIX at every
+  start (decision 91), and CI compares the golden on Linux; LibreOffice reads `-env:` anywhere
+- D78, oriko package 7, the fix round after the Opus review
+  question: the install commands had left the answer of `NOT_INSTALLED`, so the skill and its
+  eval 7 promised what no answer gave (B1); the link `office` of LibreOffice's own fonts was not
+  needed and refused a LibreOffice without that folder; whether `FONTCONFIG_FILE` and
+  `prefix="cwd"`, which two mutations left green, stay
+  choice: the commands stand in the hint of `NOT_INSTALLED`, without Windows (W85); the link, its
+  line in `fonts.conf` and `OFFICE_FONTS` are gone (W74); `FONTCONFIG_FILE` and `prefix="cwd"`
+  stay
+  reason: the hint is oriko's own text, so the skill and the eval hold again unchanged; the
+  coordinator measured the PDFs without the link on macOS; decision 105 names both variables,
+  and fontconfig 2.13 and later warns on a relative `<dir>` without a prefix, which adx would
+  quote in `CONVERSION_FAILED`
