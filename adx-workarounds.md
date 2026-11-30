@@ -2635,3 +2635,47 @@ work stops only when an approach cannot work at all, and everything else is deci
   coordinator measured the PDFs without the link on macOS; decision 105 names both variables,
   and fontconfig 2.13 and later warns on a relative `<dir>` without a prefix, which adx would
   quote in `CONVERSION_FAILED`
+- D79, adx package 7, the worker's questions on `program()` and `run` (105, 106)
+  question: twelve points the decisions left open, among them the type of the run folder, what
+  `env` takes, where a run folder may lie, which parts of `run` are optional, the root type, and
+  whether a fake needs a kit variable of its own
+  choice: `RunDir` stays opaque; `env` takes `runDir` parts; a run folder only at a path of
+  unreserved characters; all five parts of `run` are required; `Root<out ReadOnly>`; `schema`
+  lists the programs; `Program` and `Exit` are built and wait for the person (questions, Q1); no
+  new kit variable, `ADX_FAKE_ORIGINS` suffices
+  reason: each answer keeps decisions 105 and 106 as written and adds no name but the two types,
+  which go to the person
+- D80, adx package 7, the first Opus review (105, 106)
+  question: three blockers (a run hung past `seconds` while a child held the pipes; signals went
+  unwatched after a caught interrupt; a read-only folder of the run stayed) and nine needed fixes
+  choice: the pipes are cut after the end or after `seconds`; one set of live runs, and adx
+  re-sends a signal only when the tool has no listener; the removal walk makes each folder
+  writable first; `fake` answers its arm by argument; program fakes get a server of their own
+  kit origin; the three signals are an allow-list decided in 105; fake leaves are typed as
+  places; the keys of `put` are checked together; an exit code is 0 to 255; two notes went to the
+  docs, one to the log
+  reason: each closes the cause, verified by the coordinator with probes and mutations; reviewed
+  again on Opus
+- D81, adx package 7, the second and third rounds
+  question: a `once` listener of the tool or of a module such as signal-exit ran before adx's;
+  the walk stopped at its first error; a listener the tool adds during a run came first
+  choice: adx's listener is prepended, and prepended again on `newListener`; an error of the walk
+  ends only its entry; a lock past `PATH_MAX` stands in Known limits
+  reason: re-prepending closes the cause and keeps decision 105 as written, so it is the
+  coordinator's call; the escape a tool's own listener takes stays as 105 decides it
+- D82, adx package 6d (99), after package 7 was merged (adx 81379b8)
+  question: the notes of the Opus review of 6c that waited for package 7's files
+  choice: the two remote forms refuse each other's keys from any object (`?: never`); `agentOf`
+  checks the name as well as the version; decision 99 gains three lines (`fake()` takes each form
+  of `Remote`; an answer without content is empty in any encoding; `bytes` plus the head Node
+  bounds is the bound off the network)
+  reason: the coordinator re-ran build, typecheck, tests (api 481, internals 9, e2e 40) and the
+  type probe from variables, which is refused; oriko 1434152 compiles on it unchanged
+- D83, adx package 7, the model the worker ran on
+  question: the worker of adx package 7 had started on Fable, not on Opus, and the coordinator
+  had not checked it
+  choice: switched to Opus before its next round; every session the coordinator starts names
+  Opus at high effort, and its model is checked right after the start and before every message;
+  the default model and the lean-code roles in the person's settings name Opus
+  reason: the person's rule: workers and reviews run on Opus only; every round after the switch
+  was reviewed on Opus
