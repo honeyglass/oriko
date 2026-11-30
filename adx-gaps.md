@@ -63,6 +63,11 @@ otherwise than oriko's code did. A source that is a file stays on `readBounded`,
 `TODO.md` #27), so W45, W46, W49, W57 and W72 stay open for the file (the coordinator, variant
 C).
 
+oriko runs on adx c372ad0 since: adx refuses an answer in an encoding it does not read,
+`REMOTE_REFUSED`, where it read the bytes as they came, and every request names the tool,
+`user-agent: oriko/0.1.0`. Both were parts of W79, which says what stays a loss. The version of
+a tool must be a token of RFC 9110 there; `0.1.0` is one.
+
 How to read the rest of this file:
 
 - Sections 1 to 15: the lines "Entries", "Capability", "Probe" and "Falls away" hold. The lines
