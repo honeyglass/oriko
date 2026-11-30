@@ -292,6 +292,7 @@ test('plan refuses what the check and the page plan find, below the file that ho
     fact: { blocks: { northwind: { employer: 'Elsewhere' } } },
     moved: { order: ['cedar'] },
     note: { blocks: { awards: { items: [{ note: 'x' }] } } },
+    dotted: { blocks: { 'a.b': { hidden: true } } },
   };
   for (const [name, cv] of Object.entries(cvs))
     writeFileSync(join(space.home, 'cvs', `${name}.json`), JSON.stringify(cv));
@@ -306,6 +307,8 @@ test('plan refuses what the check and the page plan find, below the file that ho
     [['--profile', 'note'], 'SCHEMA', 'cv.blocks.awards.items.0.title', 'oriko schema master'],
     [['--cv', 'twice'], 'DUPLICATE_ID', 'cv.blocks.northwind', undefined],
     [['--profile', 'broken'], 'UNKNOWN_BLOCK', 'profile.blocks.nobody', undefined],
+    // A key of the profile is one part of the path, a dot in it too.
+    [['--profile', 'dotted'], 'UNKNOWN_BLOCK', 'profile.blocks.a.b', undefined],
     [['--cv', 'untitled'], 'UNTITLED_NOT_ALONE', 'cv.blocks.libraries', undefined],
     [['--profile', 'untitled'], 'UNTITLED_NOT_ALONE', 'profile.blocks.libraries', undefined],
     [['--profile', 'added'], 'ITEM_NOT_IN_MASTER', 'profile.blocks.libraries.items', undefined],
@@ -2706,6 +2709,11 @@ test('profile set refuses a profile that does not fit its CV, and stores nothing
       profileSet('globex', { cv: 'jane', blocks: { awards: { items: [{ note: 'x' }] } } }),
       null,
       [['SCHEMA', 'cv.blocks.awards.items.0.title', 'oriko schema master']],
+    ],
+    [
+      profileSet('globex', { cv: 'jane', blocks: { 'a.b': { hidden: true } } }),
+      null,
+      [['UNKNOWN_BLOCK', 'blocks.a.b', `oriko show --cv jane --home ${space.home} --block`]],
     ],
     [
       profileSet('globex', { cv: 'jane', blocks: { northwind: { employer: 'Elsewhere' } } }),
