@@ -5,7 +5,7 @@
  *
  * Both are for the person to solve, so both are of kind ask. CONVERSION_FAILED has a name of its
  * own, since adx owns SYSTEM_REFUSED. adx raises both when it runs LibreOffice, and writes the
- * message.
+ * message, so the install commands of each system stand in the hint of NOT_INSTALLED.
  *
  * @example program('soffice', { missing: issue.notInstalled, failed: issue.conversionFailed, … });
  */
@@ -14,7 +14,7 @@ import { code } from '@honeyglass/adx';
 export const notInstalled = code(
   'NOT_INSTALLED',
   'ask',
-  'Ask the person to install LibreOffice, then call again; without it, build a .docx and save it as PDF in Google Docs',
+  'Ask the person to install LibreOffice (on macOS brew install --cask libreoffice, on Debian or Ubuntu sudo apt install libreoffice, or from https://www.libreoffice.org/download), then call again; without it, build a .docx and save it as PDF in Google Docs',
 );
 export const conversionFailed = code(
   'CONVERSION_FAILED',
