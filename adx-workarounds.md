@@ -4,7 +4,7 @@ Each place where oriko on adx meets a gap of adx: what oriko builds around it wi
 offers, the code of its own it keeps, or the behavior it loses, and the golden differences of
 each move, with their sources.
 
-- W1 core/issues.ts:222
+- W1 core/issues.ts:208
   gap: a tool cannot raise `SCHEMA` itself; adx owns the code, and only `check()` raises it,
   against a schema (decision 78, guide "Input that has parts")
   call: `oriko plan --profile climb`, whose field `cv` fails its schema
@@ -18,10 +18,14 @@ each move, with their sources.
   kind: workaround
   golden: no difference
   open: since adx decision 102 (adx 369879b) the pure code raises the issue itself: `schemaIssues` of
-  `core/issues.ts` raises `SCHEMA` through `check()` with `z.never(message)` and the shape, at its
-  place in the file, and adx's `atField` moves it below the field; the issue keeps its shape, so
-  its command stays `oriko schema profile`, `master` or `block` (the tests of
-  tests/api/run.api.spec.ts). The part that always fails stays, since only `check()` raises `SCHEMA`
+  `core/issues.ts` raises `SCHEMA` through `check()` with `z.never(message)` at its place in the
+  file, below `FILE`, and names no shape. `placedIn` raises it again at the place of the call,
+  with the shape that place lies in: a patch below `profile.blocks.<id>` the block's, anything
+  else the shape of its file. So its command stays `oriko schema profile`, `master` or `block`,
+  as on d5af3c7, whichever file the issue falls to (the tests "plan refuses what the check and
+  the page plan find, below the file that holds it" and "profile set refuses a profile that does
+  not fit its CV, and stores nothing", a patch item at `cv.blocks.awards.items.0.title` with
+  `oriko schema master`). The part that always fails stays, since only `check()` raises `SCHEMA`
 - W2 core/load.ts:59
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet"), and a
   stored file read through a root answers adx's refusals, which stand at no field (guide
@@ -364,7 +368,7 @@ each move, with their sources.
   both" of tests/api/run.api.spec.ts, which runs the program with HOME at a scratch folder, since
   `run` of the kit keeps the home folder its own). `squarePhoto` takes the bytes adx read; `photo
   set` no longer calls `readBounded`. W73 logs what is stricter
-- W20 classic/issues.ts:21
+- W20 classic/photo.ts:31
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet")
   call: `oriko photo set --file missing.png`, `oriko photo set --file .`, and
   `oriko photo set --file huge.png` with 20,000,001 bytes
@@ -396,7 +400,7 @@ each move, with their sources.
   closed: adx decision 96 (adx 91224dc): adx reads the picture through a path field, so a system error
   outside the list of 94 is `SYSTEM_REFUSED` at `file`, kind ask (93). Read in adx
   `src/files/system.ts`, not measured: no test can make a read fail with EIO
-- W22 classic/photo.ts:99
+- W22 classic/photo.ts:92
   gap: a stored file read through a root answers adx's refusals, which stand at no field (guide
   "Reading a file")
   call: `oriko photo set --file me.png --profile badjson`, whose file holds `{`
@@ -486,7 +490,7 @@ each move, with their sources.
   closed: adx decision 101 (adx 0103ea0): `oriko cv update --json '{"pages":3}' --home …/twice`
   on a CV with two blocks `awards` is `DUPLICATE_ID` at `cv.blocks.awards`, kind fix, with no
   command (measured); `profile set` on a CV that holds two blocks of one id the same
-- W27 edit/save.ts:46
+- W27 edit/save.ts:38
   gap: adx answers a system error of a write as `SYSTEM_REFUSED`, kind ask, at no field, whatever
   the error (guide "Files the call names", "A full disk")
   call: `oriko block remove --json '{"id":"awards"}'`, where `cvs` of the data folder is a folder
@@ -503,7 +507,7 @@ each move, with their sources.
   '{"id":"awards"}'` with `cvs` of mode 555 is `SYSTEM_REFUSED` at `cv`
   (tests/api/run.api.spec.ts). The kind ask stays a taken loss: decision 94 keeps every
   error at a stored file `SYSTEM_REFUSED`, and its message stays as adx builds it (93)
-- W28 edit/save.ts:52
+- W28 edit/save.ts:33
   gap: a stored file read through a root answers adx's refusals, which stand at no field (guide
   "Reading a file")
   call: `oriko block remove --json '{"id":"awards"}'` on a data folder whose only CV `cvs/bad.json`
@@ -644,7 +648,7 @@ each move, with their sources.
   proposal: a tool sets the limit of its input, counted in bytes of the text the call gave
   kind: workaround
   golden: no difference
-- W36 core/sources.ts:55
+- W36 core/sources.ts:32
   gap: a source answers choices or `needs()`, and nothing else; it cannot refuse the call for what
   keeps it from listing (guide "Options and their values"; adx `src/values/ask.ts`). That adx answers
   a `Refused` a source throws as the refusal of the call is no promise of the guide: it holds because
@@ -776,8 +780,9 @@ each move, with their sources.
   golden: no difference
   closed: adx decision 102 (adx 369879b), adx exports `atField` and `issueAnswer`. `core/check.ts` and
   `core/place.ts` raise issues of adx, at their place in the stored file below `FILE` of
-  `core/issues.ts`, and the caller places each with `atField`: `below(field, found)` for the field
-  that names the file, or a field an edit picks. `layout` of an edit answer is `issueAnswer` of
+  `core/issues.ts`, and the caller places each through `placedIn`, which calls `atField`:
+  `below(file, found)` for the field that names the file, or a field an edit or `profile set`
+  picks. `layout` of an edit answer is `issueAnswer` of
   each issue, and `fileOf` of `core/place.ts` reads the code and the path of the issue itself.
   `core/issues.data.ts`, `read/issues.data.ts`, `core/errors.ts`, `raised`, `turnedEach`,
   `issueAt` and the table of codes are gone. Kept: `schemaIssues`, since only `check()` raises
@@ -845,7 +850,7 @@ each move, with their sources.
   …/h/cvs/sealed.json failed with EACCES", command `oriko show --home …/h --cv` (measured).
   The kind ask stays a taken loss: decision 94 keeps every
   error at a stored file `SYSTEM_REFUSED`, and its message stays as adx builds it (93)
-- W45 read/sources.ts:75
+- W45 read/sources.ts:74
   gap: adx reads a file only inside a root and talks only to a server the tool declares (guide
   "Reading a file", "Wrapping a remote API"; proto/oriko README "`read` reads what adx cannot", adx
   TODO #6)
@@ -1412,7 +1417,7 @@ each move, with their sources.
   `fileOf` that a path leads to a value in the file its first part names; only the refusal of the
   file itself (93) moves to `profile` (coordinator, 2026-11-29)
 
-- W71 cli/build.ts:64
+- W71 cli/build.ts:65
   gap: adx sorts a system error at a path the caller chose by a list of its own (adx decision 94):
   EACCES, EPERM, ENOENT, ENOTDIR and EROFS are `PATH_REFUSED`, kind fix; oriko's own list in
   `core/files.ts` also counts ELOOP, ENAMETOOLONG, EISDIR and EEXIST, which adx answers as
@@ -1529,21 +1534,26 @@ each move, with their sources.
   any other status outside 2xx `HTTP_STATUS`, kind fix, hint "Check the address, or save the
   page and pass the file"; no answer `DOWNLOAD_FAILED`, kind retry, with a hint that names the
   20 seconds; one try, no more
-  now: 408, 429, 502, 503 and 504 are `SERVER_BUSY`, and no answer is `NETWORK_FAILED`, kind
-  retry, hint "Call again in a minute", after adx tried again up to three times, 0.2, 0.4 and
-  0.8 seconds apart; 401 and 403 are `ACCESS_REFUSED`, kind ask; every other status, a 404 and a
-  500 too, is `REMOTE_REFUSED`, kind ask, hint "Ask the person: the server refused the request"
-  (measured for 403, 404, 429, 500 and 503). A wrong address of a page is no longer the agent's
-  to fix: kind ask stops it. The message is adx's, "GET https://jobs.example/gone of the web: the
+  now: 429 and 503 are `SERVER_BUSY`, and no answer is `NETWORK_FAILED`, kind retry, hint "Call
+  again in a minute", after adx tried again up to three times, 0.2, 0.4 and 0.8 seconds apart,
+  four tries in all; 408, 502 and 504 are `SERVER_BUSY` too, after one try (adx
+  `src/remote/exchange.ts`, `AGAIN`). 401 and 403 are `ACCESS_REFUSED`, kind ask; every other
+  status, a 404 and a 500 too, is `REMOTE_REFUSED`, kind ask, hint "Ask the person: the server
+  refused the request" (measured for 403, 404, 429, 500 and 503). A wrong address of a page is no
+  longer the agent's to fix: kind ask stops it. The kind of an answer is the kind of its first
+  issue, so a refused address that comes first makes the whole answer kind ask beside issues of
+  kind fix: `oriko read --profile acme --posting https://jobs.example/gone --notes missing.md`
+  answers kind ask, `REMOTE_REFUSED` at `posting` and `SOURCE_NOT_FOUND` at `notes` (measured),
+  where both were kind fix. The message is adx's, "GET https://jobs.example/gone of the web: the
   server answered 404 after 0.0 seconds and said '…'", with what the server said, quoted
-  (decision 100). `seconds: 20` holds for one try with its redirects, so a call can take four
-  tries of 20 seconds, where it took 20 at most
+  (decision 100). `seconds: 20` holds for one try with its redirects, so a 429, a 503 or no answer
+  can take four tries of 20 seconds, where a download took 20 at most
   proposal: a tool can give a status of a public read a kind of its own, as `on` does for a
   server remote
   kind: loss
   golden: no difference
   same gap as: W47
-- W78 read/sources.ts:29
+- W78 read/sources.ts:28
   gap: one redirect too many and an answer past `bytes` are `REMOTE_REFUSED` of a public remote
   (adx decision 99), which has kind ask
   call: `oriko read --posting https://jobs.example/hop0 --profile acme`, which leads on six
@@ -1560,7 +1570,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W77
-- W79 read/sources.ts:29
+- W79 read/sources.ts:28
   gap: an answer in an encoding adx does not read is `REMOTE_REFUSED`, which has kind ask and one
   hint (adx decision 99), and a body that does not unpack is a failed read, tried again
   call: a download whose server names a content encoding outside gzip, x-gzip, deflate, br and
@@ -1600,7 +1610,9 @@ each move, with their sources.
   a scan"; an issue of adx names the address in adx's form, "http://jobs.example/1 is no https
   address" or "GET https://… of the web: …", so one answer holds two forms. Both stand at the
   option of their source (measured; the test "read refuses with every issue of every input, and
-  then stores nothing")
+  then stores nothing"). adx names an address as its parser writes it, not as typed:
+  `https://0x7f.1/x#part` answers "https://127.0.0.1/x is no public address", the fragment gone
+  (measured), where oriko quoted the source as the call gave it
   proposal: none
   kind: loss
   golden: no difference
@@ -1625,7 +1637,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W57
-- W82 core/place.ts:130
+- W82 core/place.ts:131
   gap: a code has one fixed hint, and `issueAnswer` answers the hint of the code (adx decision
   102: one code keeps one kind, one hint and one next step)
   call: `oriko cv update --cv jane --json '{"pages":1}'`, whose answer lists under `layout` what
@@ -1641,6 +1653,42 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W29
+
+- W83 core/place.ts:100
+  gap: an issue of adx holds its path as a list (adx decision 102), so `fileOf` reads each key of
+  a stored file as one part, where it split a path joined with dots
+  call: `oriko plan --profile dotted --cv jane`, whose profile holds `{"blocks":{"a.b":{"hidden":
+  true}}}`, and `oriko profile set --profile globex --json '{"cv":"jane","blocks":{"a.b":{"hidden":
+  true}}}'`
+  today: `UNKNOWN_BLOCK` at `cv.blocks.a.b`: the profile holds the key `a.b`, but `holds` split the
+  path `blocks.a.b` at its dots, looked for `blocks`, `a` and `b`, found no such value in the
+  profile and placed the issue in the CV
+  now: `UNKNOWN_BLOCK` at `profile.blocks.a.b` for `plan`, and at `blocks.a.b` for `profile set`,
+  in the file that holds the key (measured; the tests "plan refuses what the check and the page
+  plan find, below the file that holds it" and "profile set refuses a profile that does not fit
+  its CV, and stores nothing", which fail when `holds` splits the joined path again). A changed
+  answer, and the new one is right (the coordinator, 2026-11-30); the path written with dots
+  still reads as three keys, since adx writes every path so
+  proposal: none
+  kind: loss
+  golden: no difference
+  same gap as: W41
+- W84 read/sources.ts:28
+  gap: `schema` lists adx's limits, the highest a tool may set, and no limit of a remote the tool
+  declares (adx's form: limits per tool)
+  call: `oriko schema`
+  today: `limits` named "server answer", at most 16777216 bytes, and "server time", at most 30000
+  milliseconds, adx's own, though oriko's code read at most 10,000,000 bytes in 20 seconds
+  now: the same two, while the remote `web` reads at most 10,000,000 bytes and 20 seconds a try;
+  only "server redirects", at most 5, is the number `web` holds. An agent that reads `limits`
+  reads the higher numbers; the texts of `--posting`, `--notes` and `--resume` name the remote's
+  (golden calls 2 and 11). The test "read follows the redirects and reads the bytes the web
+  allows, and refuses one more" pins 5 redirects and 10,000,000 bytes; the 20 seconds cannot be
+  faked
+  proposal: `schema` lists the limits of each remote a tool declares beside adx's highest
+  kind: loss
+  golden: no difference
+  same gap as: W78
 
 ## Passing outside the golden
 

@@ -1,14 +1,14 @@
 # What adx lacks, grouped by gap
 
-A review sheet for the log `adx-workarounds.md` (W1 to W82) after the last package. One section
+A review sheet for the log `adx-workarounds.md` (W1 to W84) after the last package. One section
 per gap. The capability and the API form name no tool; "Falls away" says what oriko drops once
 the gap is closed. "Probe" names a second tool that would need the same; a gap that only oriko
 needs stays oriko's own code and says so.
 
-Counts: 82 entries, 15 gaps. By kind: 56 losses, 19 workarounds, 7 kept own code. W61 to W66 were
+Counts: 84 entries, 15 gaps. By kind: 58 losses, 19 workarounds, 7 kept own code. W61 to W66 were
 logged when oriko took decision 92 (gaps 1 and 15), W67 when it took decisions 98 and 101, W68
 and W69 when it took decision 100, W70 when it took decisions 93 and 97, W71 and W72 when it
-took decision 94, W73 to W75 when it took the roots of decision 96, and W76 to W82 when it took
+took decision 94, W73 to W75 when it took the roots of decision 96, and W76 to W84 when it took
 decisions 99 and 102, after the gaps were decided.
 
 ## Where this stands
@@ -165,8 +165,8 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 5. A file or an address the person names lies outside every root
 
-- Entries: W19, W45, W48 (kept own code), W24 (workaround), W14, W73, W76, W77, W78, W79, W80
-  (losses).
+- Entries: W19, W45, W48 (kept own code), W24 (workaround), W14, W73, W76, W77, W78, W79, W80,
+  W84 (losses).
 - Capability: a tool can read a file anywhere on the disk and load from an https address, both
   named by the call, under checks adx owns; and a handler knows the working directory.
 - API form: `z.file({ anywhere: true, limit })` for a path field, `remote.named({ limit,
@@ -238,7 +238,7 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 10. An issue cannot be read back as data
 
-- Entries: W41 (workaround).
+- Entries: W41 (workaround), W83 (loss).
 - Capability: a tool can read the code, path, message and hint of an issue it made, and place
   the issue below a field later.
 - API form: `issue.data()` answers `{ code, path, message, hint }`, and `issue.below('field')`.
