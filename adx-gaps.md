@@ -221,9 +221,10 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
   part of 100 for a server and for a named command is built (adx 390fe26).
 - Built: decisions 105 and 106 in adx aa213bc. All of "Falls away" fell away, and with it the
   temporary folder, the time limit and the fonts as a path; W10 and W74 are closed. What adx's
-  run answers otherwise: its messages for a missing program (W85) and a failed run (W86), one
-  list of places without Windows (W87), a temp folder of unreserved characters only (W88), and
-  no variable of the person for LibreOffice (W89).
+  run answers otherwise: its messages for a missing program (W85; the install commands moved to
+  the hint of `NOT_INSTALLED`) and a failed run (W86), one list of places without Windows (W87),
+  a temp folder of unreserved characters only (W88), and no variable of the person for
+  LibreOffice (W89).
 
 ## 8. Sources: what a list can answer, and what a step carries
 
