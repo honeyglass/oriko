@@ -50,20 +50,16 @@ export const toPdf = (docx: Uint8Array) =>
       'cv.docx': docx,
       'fonts.conf': new TextEncoder().encode(fontConfig(SYSTEM_FONTS)),
       fonts: assets.dir('fonts'),
-      office: soffice.dir(OFFICE_FONTS),
     },
     take: 'cv.pdf',
     env: { FONTCONFIG_PATH: [runDir()], FONTCONFIG_FILE: [runDir('fonts.conf')] },
   });
 
-// LibreOffice keeps its fonts beside its program: in the app bundle on macOS, in share elsewhere.
-const OFFICE_FONTS = process.platform === 'darwin' ? '../Resources/fonts' : '../share/fonts';
-
 // A fixed folder of the system, which fontconfig reads where it stands.
 const SYSTEM_FONTS = process.platform === 'darwin' ? '/System/Library/Fonts' : '/usr/share/fonts';
 
-// Without a window, LibreOffice finds fonts through fontconfig; on macOS through a copy that knows
-// only LibreOffice's own fonts. The file names oriko's fonts first, then LibreOffice's and the
+// Without a window, LibreOffice finds fonts through fontconfig, on macOS through a copy of its
+// own, and adds its own font folder there itself. The file names oriko's fonts first, then the
 // system's, and leaves out the folders a person installs fonts into: another version of Open Sans
 // or Fira Code sets other line breaks. A folder with prefix="cwd" lies in the folder of the run.
 // Google Docs sets the bullet mark, written in Segoe UI Symbol, in Quattrocento Sans. Calibri is
@@ -74,7 +70,6 @@ const fontConfig = (system: string) =>
     '<?xml version="1.0"?>',
     '<fontconfig>',
     '  <dir prefix="cwd">fonts</dir>',
-    '  <dir prefix="cwd">office</dir>',
     `  <dir>${system}</dir>`,
     '  <alias binding="same"><family>Segoe UI Symbol</family>',
     '    <prefer><family>Quattrocento Sans</family></prefer></alias>',
