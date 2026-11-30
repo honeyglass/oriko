@@ -22,7 +22,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@honeyglass/adx": "github:honeyglass/adx#c372ad031ae64dadec37f207846be73c90041ff9",
+    "@honeyglass/adx": "github:honeyglass/adx#5d6af034a7663a228918c2a75bf3eaeacf67deae",
     "@honeyglass/utils": "github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf",
     "docx": "9.15.3",
     "jpeg-js": "0.4.4",
