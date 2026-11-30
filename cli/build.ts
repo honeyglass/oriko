@@ -17,6 +17,7 @@ import { render, shippedIcons } from '../classic/docx.ts';
 import type { Engine } from '../classic/docx.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { home, work } from '../core/home.ts';
+import { FILE } from '../core/issues.ts';
 import type { Issues, Stored } from '../core/issues.ts';
 import { atFields, checked } from '../core/load.ts';
 import type { Checked } from '../core/load.ts';
@@ -152,7 +153,7 @@ async function rendered({ loaded, plan }: Sheet, style: (typeof STYLES)[number],
   const file = fileOf(
     loaded.cv,
     loaded.profile,
-  )({ code: 'PHOTO_UNREADABLE', path: 'person.photo' });
+  )({ code: 'PHOTO_UNREADABLE', path: [FILE, 'person', 'photo'] });
   const at = file === 'profile' ? file : loaded.cvAt;
   const photo = home.file(loaded.master.person.photo, { at, as: 'photo' });
   const bytes = await photo.bytes(FILE_LIMITS.photoBytes);

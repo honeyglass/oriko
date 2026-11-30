@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { check } from '../../core/check.ts';
-import { codes, fixture, unwrap } from '../utils/fixture.ts';
+import { codes, fixture, paths, unwrap } from '../utils/fixture.ts';
 
 test('accepts the reference CV with all of its blocks', () => {
   assert.equal(unwrap(check(fixture())).blocks.length, 15);
@@ -13,7 +13,7 @@ test('reports every schema issue of one input, each with its path', () => {
   cv.color = 'red';
   const result = check(cv);
   assert.deepEqual(codes(result), ['SCHEMA', 'SCHEMA']);
-  assert.deepEqual(result.error?.issues.map(issue => issue.path).sort(), ['', 'pages']);
+  assert.deepEqual(paths(result).sort(), ['', 'pages']);
 });
 
 test('refuses a level above five', () => {
@@ -22,19 +22,13 @@ test('refuses a level above five', () => {
   assert.equal(languages?.kind, 'rated');
   if (languages?.kind === 'rated') languages.items[0] = { name: 'TypeScript', level: 6 };
   const result = check(cv);
-  assert.deepEqual(
-    result.error?.issues.map(issue => issue.path),
-    ['blocks.7.items.0.level'],
-  );
+  assert.deepEqual(paths(result), ['blocks.7.items.0.level']);
 });
 
 test('refuses a language that is not a two-letter code', () => {
   const cv: Record<string, unknown> = fixture();
   cv.language = 'english';
-  assert.deepEqual(
-    check(cv).error?.issues.map(issue => issue.path),
-    ['language'],
-  );
+  assert.deepEqual(paths(check(cv)), ['language']);
 });
 
 test('a profile may name the CV it belongs to', () => {
@@ -100,7 +94,7 @@ test('a profile drops and reorders the items of its master, and may lower a leve
       awards: { items: [{ title: 'Team Award', note: '03/2019' }] },
     },
   };
-  assert.equal(check(fixture(), profile).error, null);
+  assert.deepEqual(codes(check(fixture(), profile)), []);
 });
 
 test('refuses a profile that changes a fact of its master', () => {
@@ -137,8 +131,8 @@ test('refuses a profile that changes a fact of its master', () => {
     [{ order: ['bluebird', 'northwind'] }, 'JOB_MOVED', 'order'],
   ] as const;
   for (const [profile, code, path] of cases) {
-    const issues = check(fixture(), profile).error?.issues.map(found => [found.code, found.path]);
-    assert.deepEqual(issues, [[code, path]], JSON.stringify(profile));
+    const refused = check(fixture(), profile);
+    assert.deepEqual([codes(refused), paths(refused)], [[code], [path]], JSON.stringify(profile));
   }
 });
 
@@ -148,8 +142,5 @@ test('refuses a profile that names an unknown block or changes a kind', () => {
   ]);
   assert.deepEqual(codes(check(fixture(), { order: ['nobody'] })), ['UNKNOWN_BLOCK']);
   const changed = check(fixture(), { blocks: { northwind: { kind: 'list' } } });
-  assert.deepEqual(
-    changed.error?.issues.map(issue => issue.path),
-    ['blocks.northwind'],
-  );
+  assert.deepEqual(paths(changed), ['blocks.northwind']);
 });

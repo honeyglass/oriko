@@ -297,19 +297,19 @@
                 "type": "object",
                 "properties": {
                   "posting": {
-                    "description": "the job posting: a PDF, Word, HTML or text file, or an https:// address; a relative path starts at the working directory; needs --profile beside it; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds",
+                    "description": "the job posting: a PDF, Word, HTML or text file, or an https:// address; a relative path starts at the working directory; needs --profile beside it; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
                     "type": "string"
                   },
                   "notes": {
                     "default": [],
-                    "description": "notes on the career, a file or an https:// address, kept beside the CV; may repeat; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds",
+                    "description": "notes on the career, a file or an https:// address, kept beside the CV; may repeat; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
                     "type": "array",
                     "items": {
                       "type": "string"
                     }
                   },
                   "resume": {
-                    "description": "an old CV, a file or an https:// address: its text is answered and stored nowhere; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds",
+                    "description": "an old CV, a file or an https:// address: its text is answered and stored nowhere; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
                     "type": "string"
                   },
                   "profile": {
@@ -1104,7 +1104,7 @@
               "does": "holds the icons and the placeholder photo oriko ships"
             }
           ],
-          "remotes": [],
+          "remotes": ["web"],
           "variables": [],
           "stored": [],
           "kinds": {
@@ -1432,41 +1432,6 @@
               "hint": "Copy the text into a .txt or .md file and pass that file"
             },
             {
-              "code": "ADDRESS_NOT_ALLOWED",
-              "kind": "fix",
-              "hint": "Pass an https:// address without a port, a user or a password, or save the page and pass the file"
-            },
-            {
-              "code": "PRIVATE_ADDRESS",
-              "kind": "fix",
-              "hint": "oriko loads only from the public internet; save the page and pass the file"
-            },
-            {
-              "code": "TOO_MANY_REDIRECTS",
-              "kind": "fix",
-              "hint": "Open it in a browser and pass the address it ends at, or save the page and pass the file"
-            },
-            {
-              "code": "ENCODING_NOT_ALLOWED",
-              "kind": "fix",
-              "hint": "Save the page and pass the file"
-            },
-            {
-              "code": "HTTP_STATUS",
-              "kind": "fix",
-              "hint": "Check the address, or save the page and pass the file"
-            },
-            {
-              "code": "DOWNLOAD_FAILED",
-              "kind": "retry",
-              "hint": "Check the address and the connection, then call again; a download may take at most 20 seconds, or save the page and pass the file"
-            },
-            {
-              "code": "SITE_BUSY",
-              "kind": "retry",
-              "hint": "Call again later"
-            },
-            {
               "code": "NOT_INSTALLED",
               "kind": "ask",
               "hint": "Ask the person to install LibreOffice, then call again; without it, build a .docx and save it as PDF in Google Docs"
@@ -1541,6 +1506,12 @@
               "most": 30000,
               "unit": "milliseconds",
               "does": "one attempt of a request to a server and its answer"
+            },
+            {
+              "limit": "server redirects",
+              "most": 5,
+              "unit": "redirects",
+              "does": "the redirects a public remote follows in one try"
             },
             {
               "limit": "server retries",
@@ -2756,19 +2727,19 @@
             "type": "object",
             "properties": {
               "posting": {
-                "description": "the job posting: a PDF, Word, HTML or text file, or an https:// address; a relative path starts at the working directory; needs --profile beside it; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds",
+                "description": "the job posting: a PDF, Word, HTML or text file, or an https:// address; a relative path starts at the working directory; needs --profile beside it; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
                 "type": "string"
               },
               "notes": {
                 "default": [],
-                "description": "notes on the career, a file or an https:// address, kept beside the CV; may repeat; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds",
+                "description": "notes on the career, a file or an https:// address, kept beside the CV; may repeat; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
                 "type": "array",
                 "items": {
                   "type": "string"
                 }
               },
               "resume": {
-                "description": "an old CV, a file or an https:// address: its text is answered and stored nowhere; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds",
+                "description": "an old CV, a file or an https:// address: its text is answered and stored nowhere; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
                 "type": "string"
               },
               "profile": {
@@ -2786,13 +2757,13 @@
               "field": "posting",
               "option": "--posting",
               "takes": "text",
-              "does": "the job posting: a PDF, Word, HTML or text file, or an https:// address; a relative path starts at the working directory; needs --profile beside it; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds"
+              "does": "the job posting: a PDF, Word, HTML or text file, or an https:// address; a relative path starts at the working directory; needs --profile beside it; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try"
             },
             {
               "field": "notes",
               "option": "--notes",
               "takes": "text",
-              "does": "notes on the career, a file or an https:// address, kept beside the CV; may repeat; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds",
+              "does": "notes on the career, a file or an https:// address, kept beside the CV; may repeat; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
               "default": [],
               "repeats": true
             },
@@ -2800,7 +2771,7 @@
               "field": "resume",
               "option": "--resume",
               "takes": "text",
-              "does": "an old CV, a file or an https:// address: its text is answered and stored nowhere; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds"
+              "does": "an old CV, a file or an https:// address: its text is answered and stored nowhere; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try"
             },
             {
               "field": "profile",
@@ -9580,10 +9551,10 @@
         "state": "Nothing was changed.",
         "issues": [
           {
-            "code": "ADDRESS_NOT_ALLOWED",
+            "code": "URL_NOT_ALLOWED",
             "path": "posting",
-            "message": "\"http://example.com/job\": The address \"http://example.com/job\" uses no https",
-            "hint": "Pass an https:// address without a port, a user or a password, or save the page and pass the file"
+            "message": "http://example.com/job is no https address",
+            "hint": "Give a value that names one item, and an http or https address for the server"
           }
         ]
       }
@@ -9605,10 +9576,10 @@
         "state": "Nothing was changed.",
         "issues": [
           {
-            "code": "PRIVATE_ADDRESS",
+            "code": "URL_NOT_ALLOWED",
             "path": "posting",
-            "message": "\"https://127.0.0.1/job\": 127.0.0.1 leads to no public address",
-            "hint": "oriko loads only from the public internet; save the page and pass the file"
+            "message": "https://127.0.0.1/job is no public address",
+            "hint": "Give a value that names one item, and an http or https address for the server"
           }
         ]
       }

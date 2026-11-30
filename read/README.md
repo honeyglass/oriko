@@ -7,8 +7,9 @@ folder reads it, turns hidden characters into spaces, and hands the text to the 
 tailors the CV from it. A posting is kept beside its profile, so you can always see what a
 version was made for. Notes are kept beside their CV; an old CV is not kept.
 
-A download only goes to a public address over https, and every file and download has a size
-limit, because a document from outside can be anything.
+A file may sit at any path oriko can read. adx reads the link: a download only goes to a
+public address over https. Every file and download has a size limit, because a document from
+outside can be anything.
 
 ## Modules
 
@@ -20,15 +21,15 @@ limit, because a document from outside can be anything.
 - `html.ts`: turns a web page into Markdown, and prefers the job data that many job pages embed
   for search engines (JSON-LD).
 - `clean.ts`: turns every character that would not show on screen into a space.
-- `web.ts`: downloads a link over https, and checks every redirect on the way.
-- `address.ts`: tells whether an address is public, so a download never reaches a private network.
-- `issues.ts`: the problems `oriko read` reports, each with a hint on what to do next.
+- `issues.ts`: the problems `oriko read` reports itself, each with a hint on what to do next; a
+  link that cannot be read is reported by adx.
 - `limits.ts`: the limits on a Word file's unpacked text, and on the redirects and time of a
   download.
-- `sources.ts`: reads every source of one call, a file anywhere on the disk or a link, and turns
-  it into text, or names every problem of every source at once.
-- `issues.data.ts`: the problems the download and the reading of a document find, as data that
-  `sources.ts` turns into the codes of `issues.ts`.
+- `sources.ts`: reads every source of one call, a file anywhere on the disk or a link through
+  adx, and turns it into text, or names every problem of every source at once; it declares the
+  open web for adx.
+- `files.ts`: reads a file up to a size limit, and names what keeps it from being read: no file
+  there, a folder, too large, or a path the system refuses.
 
 ## Example
 
@@ -43,10 +44,10 @@ Each call answers the text as JSON; [the command list](../docs/cli.md) says wher
 ## Connections
 
 - **Uses:**
-  - [core/](../core/README.md): imports `cv.schema.ts`, `errors.ts`, `files.limits.ts`, `files.ts`,
-    `home.ts`, `issues.data.ts`, `issues.ts`, `load.ts`, `options.ts`, `sources.ts`
+  - [core/](../core/README.md): imports `cv.schema.ts`, `files.limits.ts`, `home.ts`, `issues.ts`,
+    `load.ts`, `options.ts`, `sources.ts`
 - **Used by:**
-  - [cli/](../cli/README.md): imports `documents.ts`
+  - [cli/](../cli/README.md): imports `documents.ts`, `sources.ts`
 
 ---
 

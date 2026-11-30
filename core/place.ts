@@ -7,21 +7,22 @@
  * place: the same on adx, each issue below the file it lies in, such as `cv.pages`.
  * fileOf: the file an issue of the check or of the page plan lies in.
  * fit, Fit: whether a CV an edit changed still fits its pages, answered and not refused.
+ * Located, keyOf: what tells the file of an issue, its code and its path, and both as one key.
  *
  * A column fills from the top, block by block. A block that no longer fits goes to the next
  * page as a whole, with its section heading; it is never split.
  *
  * @example const placed = place(await checked(cv, profile, atFields));
  */
+import { issueAnswer } from '@honeyglass/adx';
+import { shown } from '@honeyglass/utils/ts';
 import { z } from 'zod';
 import { check } from './check.ts';
 import { COLUMN } from './cv.limits.ts';
 import type { Block, Master } from './cv.schema.ts';
-import { done, rejected } from './errors.ts';
-import type { Issue, Result } from './errors.ts';
-import { raised } from './issues.ts';
-import type { Issues, Stored } from './issues.ts';
-import * as issue from './issues.data.ts';
+import * as issue from './issues.ts';
+import { FILE, below, hasIssues, placedEach, within } from './issues.ts';
+import type { Found, Issues, Stored } from './issues.ts';
 import type { Checked } from './load.ts';
 import { blockHeight, contactHeight, roleLines } from './measure.ts';
 import { COLUMN_HEIGHT, LEFT_START, LINE, SPACE, pt } from './metrics.ts';
@@ -59,7 +60,9 @@ export type Plan = z.output<typeof Plan>;
  */
 export function place({ master, cv, profile }: Checked): Plan | Issues<Stored> {
   const placed = pagePlan(master);
-  return placed.error === null ? placed.data : raised(fileOf(cv, profile), placed.error);
+  if (Array.isArray(placed) === false) return placed;
+  const file = fileOf(cv, profile);
+  return placedEach(placed, found => below(file(found), found));
 }
 
 /**
@@ -73,52 +76,60 @@ export function place({ master, cv, profile }: Checked): Plan | Issues<Stored> {
  * @returns the file of each issue of the check, of the page plan or of the photo, with the
  *   profile applied
  */
-export function fileOf(cv: unknown, profile: unknown): (found: Found) => Stored {
+export function fileOf(cv: unknown, profile: unknown): (found: Located) => Stored {
   if (profile === undefined) return () => 'cv';
   const own = new Set(aloneIssues(cv).map(keyOf));
   return found =>
-    own.has(keyOf(found)) === false && holds(profile, found.path) ? 'profile' : 'cv';
+    own.has(keyOf(found)) === false && holds(profile, within(found)) ? 'profile' : 'cv';
 }
 
 // What the check and the page plan find in the CV without the profile.
-function aloneIssues(cv: unknown): Issue[] {
+function aloneIssues(cv: unknown): Found[] {
   const alone = check(cv);
-  if (alone.error !== null) return alone.error.issues;
-  return pagePlan(alone.data).error?.issues ?? [];
+  if (Array.isArray(alone)) return alone;
+  const placed = pagePlan(alone);
+  return Array.isArray(placed) ? placed : [];
 }
 
 /** What fileOf reads of an issue: its code, and its path in the CV with the profile applied. */
-type Found = Pick<Issue, 'code' | 'path'>;
+export type Located = Pick<Found, 'code' | 'path'>;
 
-const keyOf = (found: Found) => `${found.code} ${found.path}`;
+export const keyOf = (found: Located) => `${found.code} ${within(found).join('.')}`;
 
 // Whether the value holds a key at each part of the path; the empty path is the value itself.
-function holds(value: unknown, path: string) {
+function holds(value: unknown, path: (string | number)[]) {
   let at = value;
-  for (const part of path === '' ? [] : path.split('.')) {
+  for (const part of path) {
     const keys = new Map<string, unknown>(
       typeof at === 'object' && at !== null ? Object.entries(at) : [],
     );
-    if (keys.has(part) === false) return false;
-    at = keys.get(part);
+    if (keys.has(`${part}`) === false) return false;
+    at = keys.get(`${part}`);
   }
   return true;
 }
 
 /** Whether a CV fits its pages, and what the check or the page plan would refuse in it. */
-export type Fit = { fits: boolean; layout: Issue[] };
+export type Fit = { fits: boolean; layout: ReturnType<typeof asData>[] };
 
 /**
  * An edit may make a CV too long, and the edit still stands, so this answers and refuses nothing.
- * `layout` holds the issues as the pure code answers them, with their paths into the CV.
+ * `layout` holds each issue as data, as adx answers it, with its path into the CV.
  *
  * @param master - a CV that passed its schema
  * @returns whether it fits, and the issues of the check or of the page plan, if any
  */
 export function fit(master: Master): Fit {
   const cv = check(master);
-  const placed = cv.error === null ? pagePlan(cv.data) : cv;
-  return { fits: placed.error === null, layout: placed.error?.issues ?? [] };
+  const placed = Array.isArray(cv) ? cv : pagePlan(cv);
+  const found = Array.isArray(placed) ? placed : [];
+  return { fits: found.length === 0, layout: found.map(asData) };
+}
+
+// adx reads an issue back as data (decision 102); its path here leads into the CV, not to FILE.
+function asData(found: Found) {
+  const { code, message, hint } = issueAnswer(found);
+  return { code, path: within(found).join('.'), message, hint };
 }
 
 type Side = 'left' | 'right';
@@ -127,9 +138,10 @@ type Spot = Placed & { page: number; bottom: number };
 
 /**
  * @param cv - a checked CV, hidden blocks already left out
- * @returns the plan, or one issue per block that is too high and per column that needs more pages
+ * @returns the plan, or one issue per block that is too high and per column that needs more
+ *   pages, each at its place in the CV, below FILE
  */
-export function pagePlan(cv: Master): Result<Plan> {
+export function pagePlan(cv: Master): Plan | Issues<typeof FILE> {
   const left = fillColumn(cv, 'left');
   const right = fillColumn(cv, 'right');
   const issues = [
@@ -139,13 +151,13 @@ export function pagePlan(cv: Master): Result<Plan> {
     ...overflow(cv, left, 'left'),
     ...overflow(cv, right, 'right'),
   ];
-  if (issues.length > 0) return rejected(issues);
+  if (hasIssues(issues)) return issues;
   const count = Math.max(1, ...[...left, ...right].map(spot => spot.page + 1));
   const pages = Array.from({ length: count }, (_, page) => ({
     left: columnOf(cv, left, 'left', page),
     right: columnOf(cv, right, 'right', page),
   }));
-  return done({ pages });
+  return { pages };
 }
 
 function fillColumn(cv: Master, side: Side) {
@@ -223,25 +235,29 @@ function heightWith(heading: Heading | null, block: Block) {
 }
 
 // The name block has a fixed height, so a second role line would fall below it.
-function roleTooLong(role: string): Issue[] {
+function roleTooLong(role: string): Found[] {
   if (roleLines(role) === 1) return [];
-  return [issue.roleTooLong(role)];
+  const message = `The role ${shown(role)} takes more than one line beside the photo`;
+  return [issue.roleTooLong.at([FILE, 'person', 'role'], message)];
 }
 
 function tooTall(spots: Spot[]) {
-  const issues: Issue[] = [];
+  const issues: Found[] = [];
   for (const spot of spots) {
     if (spot.bottom <= COLUMN_HEIGHT) continue;
     const over = Math.ceil(spot.bottom - COLUMN_HEIGHT);
-    issues.push(issue.blockTooTall(spot.id, over));
+    const message = `The block ${spot.id} is about ${over} pt higher than a page holds`;
+    issues.push(issue.blockTooTall.at([FILE, 'blocks', spot.id], message));
   }
   return issues;
 }
 
-function overflow(cv: Master, spots: Spot[], side: Side): Issue[] {
+// A code has one hint, so the message names the column.
+function overflow(cv: Master, spots: Spot[], side: Side): Found[] {
   const late = spots.filter(spot => spot.page >= cv.pages).map(spot => spot.id);
   if (late.length === 0) return [];
-  return [issue.pageOverflow(side, cv.pages, late)];
+  const message = `These blocks of the ${side} column land after page ${cv.pages}: ${late.join(', ')}`;
+  return [issue.pageOverflow.at([FILE, 'pages'], message)];
 }
 
 function columnOf(cv: Master, spots: Spot[], side: Side, page: number): Column {

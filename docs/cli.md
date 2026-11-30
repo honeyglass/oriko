@@ -58,8 +58,13 @@ answer names the file of each in `posting` and `notes`. A stored posting is repl
 from the content: PDF, Word, HTML or UTF-8 text; any other is refused. A download goes only to a
 public address over https on port 443, at every redirect, and each document stops at a size
 limit. Every character that does not show as itself becomes a space. A source that cannot be read
-is refused at the option that names it, with a code of its own such as `SOURCE_NOT_FOUND` or
-`ADDRESS_NOT_ALLOWED`; a failed download is `DOWNLOAD_FAILED` or `SITE_BUSY`, of kind `retry`.
+is refused at the option that names it: a file with a code of oriko, `SOURCE_NOT_FOUND`,
+`SOURCE_NOT_A_FILE`, `SOURCE_TOO_LARGE` or `SOURCE_REFUSED`, and an address adx does not read
+with adx's `URL_NOT_ALLOWED`. A server that is busy or not reached is `SERVER_BUSY` or
+`NETWORK_FAILED`, of kind `retry`, after adx tried it again up to three times; any other answer
+of a server, a 404, one redirect too many or a page past the size limit, is `REMOTE_REFUSED`, of
+kind `ask`. A document oriko cannot turn into text has a code of oriko too, such as
+`UNSUPPORTED_KIND` or `NO_TEXT`.
 
 > [!WARNING]
 > `read --dry-run` reads and downloads its sources as the real run does; it only writes nothing.

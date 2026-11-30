@@ -28,7 +28,7 @@ import { documentsOf } from './sources.ts';
 import type { Document } from './sources.ts';
 
 // What each source may hold, so the schema names the limits before a call meets one.
-const SOURCE_LIMITS = `at most ${FILE_LIMITS.readBytes} bytes, the text of a Word file at most ${READ_LIMITS.documentBytes} bytes, a download at most ${READ_LIMITS.redirects} redirects and ${READ_LIMITS.downloadSeconds} seconds`;
+const SOURCE_LIMITS = `at most ${FILE_LIMITS.readBytes} bytes, the text of a Word file at most ${READ_LIMITS.documentBytes} bytes, a download at most ${READ_LIMITS.redirects} redirects and ${READ_LIMITS.downloadSeconds} seconds a try`;
 
 // The steps after it, to profile set, show and init, stand in cli/next.ts.
 export const read = effect({

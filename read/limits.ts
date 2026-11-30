@@ -3,13 +3,13 @@
  *
  * READ_LIMITS: the unpacked text of a Word file, and the redirects and time of one download.
  *
- * @example const signal = AbortSignal.timeout(READ_LIMITS.downloadSeconds * 1_000);
+ * @example const web = remote('web', { as: 'the web', public: true, redirects: READ_LIMITS.redirects });
  */
 export const READ_LIMITS = {
   /** The text inside a Word file once unpacked, which its ZIP may state falsely. */
   documentBytes: 5_000_000,
-  /** The redirects one download may follow. */
+  /** The redirects one download may follow, adx's own highest number. */
   redirects: 5,
-  /** The whole download, from the first connect to the last byte. */
+  /** One try of a download with all its redirects, from the first connect to the last byte. */
   downloadSeconds: 20,
 } as const;

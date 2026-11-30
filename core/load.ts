@@ -24,12 +24,19 @@ import { z } from 'zod';
 import { check } from './check.ts';
 import { Profile } from './cv.schema.ts';
 import type { Master } from './cv.schema.ts';
-import { rejected } from './errors.ts';
 import { FILE_LIMITS } from './files.limits.ts';
 import { cvFile, cvNames, home, profileFile } from './home.ts';
-import { SHAPE, cvMismatch, cvRequired, noCv, raised, unknownCv } from './issues.ts';
+import {
+  SHAPE,
+  below,
+  cvMismatch,
+  cvRequired,
+  noCv,
+  placedEach,
+  schemaIssues,
+  unknownCv,
+} from './issues.ts';
 import type { Issues, Stored } from './issues.ts';
-import { schemaIssues } from './issues.data.ts';
 import { fileOf } from './place.ts';
 
 /** The checked CV, the CV and the profile as their files hold them, and where the CV stands. */
@@ -78,8 +85,10 @@ export async function checked(
   const cvAt = at(cvField(cv, fromProfile));
   const master = await storedJson(cvFile(name, cvAt));
   const result = check(master, applied);
-  if (result.error !== null) return raised(fileOf(master, applied), result.error);
-  return { master: result.data, cv: master, profile: applied, cvAt };
+  if (Array.isArray(result) === false)
+    return { master: result, cv: master, profile: applied, cvAt };
+  const file = fileOf(master, applied);
+  return placedEach(result, found => below(file(found), found));
 }
 
 /** A stored CV or profile as its file holds it, read with the byte limit of the JSON input. */
@@ -105,8 +114,8 @@ export async function storedShape(
 export async function storedShape(field: Stored, file: File) {
   const parsed = SHAPE[field].safeParse(await storedJson(file));
   if (parsed.success) return parsed.data;
-  // raised() keeps the code, the path and the message; the command comes from the shape.
-  return raised(() => field, rejected(schemaIssues(parsed.error, [])).error);
+  // The command of each issue comes from the shape.
+  return schemaIssues(parsed.error, [field], SHAPE[field]);
 }
 
 /** The CV a profile names; check() reports a profile that fails its schema, so this one only reads. */
