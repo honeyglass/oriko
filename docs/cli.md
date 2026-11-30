@@ -61,8 +61,9 @@ limit. Every character that does not show as itself becomes a space. A source th
 is refused at the option that names it: a file with a code of oriko, `SOURCE_NOT_FOUND`,
 `SOURCE_NOT_A_FILE`, `SOURCE_TOO_LARGE` or `SOURCE_REFUSED`, and an address adx does not read
 with adx's `URL_NOT_ALLOWED`. A server that is busy or not reached is `SERVER_BUSY` or
-`NETWORK_FAILED`, of kind `retry`, after adx tried it again up to three times; any other answer
-of a server, a 404, one redirect too many or a page past the size limit, is `REMOTE_REFUSED`, of
+`NETWORK_FAILED`, of kind `retry`: adx tries a 429, a 503 and no answer again up to three times,
+a 408, a 502 and a 504 not. A 401 or a 403 is `ACCESS_REFUSED`, and any other answer of a
+server, a 404, one redirect too many or a page past the size limit, `REMOTE_REFUSED`, both of
 kind `ask`. A document oriko cannot turn into text has a code of oriko too, such as
 `UNSUPPORTED_KIND` or `NO_TEXT`.
 
