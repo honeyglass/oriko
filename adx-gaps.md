@@ -1,15 +1,16 @@
 # What adx lacks, grouped by gap
 
-A review sheet for the log `adx-workarounds.md` (W1 to W84) after the last package. One section
+A review sheet for the log `adx-workarounds.md` (W1 to W89) after the last package. One section
 per gap. The capability and the API form name no tool; "Falls away" says what oriko drops once
 the gap is closed. "Probe" names a second tool that would need the same; a gap that only oriko
 needs stays oriko's own code and says so.
 
-Counts: 84 entries, 15 gaps. By kind: 58 losses, 19 workarounds, 7 kept own code. W61 to W66 were
+Counts: 89 entries, 15 gaps. By kind: 63 losses, 19 workarounds, 7 kept own code. W61 to W66 were
 logged when oriko took decision 92 (gaps 1 and 15), W67 when it took decisions 98 and 101, W68
 and W69 when it took decision 100, W70 when it took decisions 93 and 97, W71 and W72 when it
-took decision 94, W73 to W75 when it took the roots of decision 96, and W76 to W84 when it took
-decisions 99 and 102, after the gaps were decided.
+took decision 94, W73 to W75 when it took the roots of decision 96, W76 to W84 when it took
+decisions 99 and 102, and W85 to W89 when it took decisions 105 and 106, after the gaps were
+decided.
 
 ## Where this stands
 
@@ -67,6 +68,12 @@ oriko runs on adx c372ad0 since: adx refuses an answer in an encoding it does no
 `REMOTE_REFUSED`, where it read the bytes as they came, and every request names the tool,
 `user-agent: oriko/0.1.0`. Both were parts of W79, which says what stays a loss. The version of
 a tool must be a token of RFC 9110 there; `0.1.0` is one.
+
+Decisions 105 and 106 are built in adx aa213bc, and oriko runs on it: LibreOffice is the program
+`soffice` of `pdf/convert.ts`, listed in `tool({ programs })`, and `toPdf` runs it with
+`soffice.run`, its profile in the folder of the run and the fonts linked in through
+`assets.dir('fonts')`. A test stands in with `fake(soffice, …)`. The log closes W10 and W74, and
+logs W85 to W89, what adx's run answers otherwise than oriko's code did.
 
 How to read the rest of this file:
 
@@ -203,15 +210,19 @@ split of `DOWNLOAD_FAILED` (9), `cv` and `profile` as global input with `global:
 
 ## 7. A tool cannot declare a program it runs
 
-- Entries: W10, W74 (kept own code).
+- Entries: W10, W74 (kept own code), W85, W86, W87, W88, W89 (losses).
 - Capability: a tool can run a program of the system that it declared, and the test kit can
   stand in for it.
 - API form: `program('name', { places: [...] })`, with `fakes.programs` in the test kit.
 - Probe: passes. A tool that calls `git` or `ffmpeg` needs the same.
 - Falls away: the lookup of LibreOffice in `pdf/convert.ts` and the `t.mock.method` in its test,
   and the message of `CONVERSION_FAILED` that `causeText` builds, since adx builds it (100). The
-  part of 100 for a server and for a named command is built (adx 390fe26); its part for a
-  program waits for 105.
+  part of 100 for a server and for a named command is built (adx 390fe26).
+- Built: decisions 105 and 106 in adx aa213bc. All of "Falls away" fell away, and with it the
+  temporary folder, the time limit and the fonts as a path; W10 and W74 are closed. What adx's
+  run answers otherwise: its messages for a missing program (W85) and a failed run (W86), one
+  list of places without Windows (W87), a temp folder of unreserved characters only (W88), and
+  no variable of the person for LibreOffice (W89).
 
 ## 8. Sources: what a list can answer, and what a step carries
 

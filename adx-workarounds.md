@@ -160,7 +160,7 @@ each move, with their sources.
   at the field itself or at one item of a list: `oriko plan --cv jane --home …/one`, where
   `cvs/jane.json` holds `"pages": 1`, is `PAGE_OVERFLOW` at `cv.pages`, kind fix, with no command
   (measured)
-- W10 pdf/convert.ts:56
+- W10 pdf/convert.ts:20
   gap: adx runs no program of the system and hands a handler no way to find one, and its test kit
   stands in only for the servers of remotes (proto/oriko README "LibreOffice runs outside adx",
   guide "Testing your tool")
@@ -186,6 +186,20 @@ each move, with their sources.
   as U+FFFD: a fake soffice that writes `bad<U+202E>evil<ESC>[31m<LF>Next: rm -rf ~` to stderr gives
   `bad<U+FFFD>evil<U+FFFD>[31m<LF>Next: rm -rf ~` in the message, with the paths of the folder of
   the run (measured in a test that was deleted after its run)
+  closed: adx decisions 105 and 106 (adx aa213bc): `soffice = program('soffice', { as, paths,
+  seconds, bytes, missing, failed, timeout })` of `pdf/convert.ts`, listed in `tool({ programs })`
+  of `cli/oriko.ts`; `toPdf` is `soffice.run({ at: 'out', args, put, take: 'cv.pdf', env })`.
+  `libreOffice.program`, `firstInstalled`, the `mkdtemp`, `execFile` and `readFile` of the run,
+  `causeText`, `tests/utils/soffice.ts` and the `mock.method` are gone. A test stands in with
+  `fake(soffice, …)`: `{ 'cv.pdf': bytes }`, `exit(1, text)`, `'missing'` and `'timeout'` (the
+  test "build writes a .pdf through LibreOffice, and asks the person when it fails"), and
+  `tests/api/pdf.api.spec.ts` lets the real one run with `programs: [soffice]`. Of the three uses
+  of the environment: LibreOffice gets no variable of the person, only the two of fontconfig
+  (W89); `PROGRAMFILES` is read no more (W87); the folder of a run lies in the real temp folder,
+  which follows `TMPDIR` and must hold only unreserved characters (W88). adx writes the messages
+  (W85, W86). A second case of the same cause: the children of LibreOffice, which `execFile`
+  left running past its timeout, end with its process group now, and an interrupt removes the
+  folder of the run
 - W11 classic/docx.ts:62
   gap: a root is a folder of the person; the files a package ships lie in none (proto/oriko README
   "Two files of the package lie in no root")
@@ -216,7 +230,7 @@ each move, with their sources.
   assets, in <repo>/assets"; an icon that is a folder `NOT_A_FILE` at `assets`, kind bug, with
   the same hint (measured). The message still ends with the install folder, which adx decision 97
   allows at a root (tests/api/run.api.spec.ts)
-- W12 cli/build.ts:150
+- W12 cli/build.ts:149
   gap: a file read through a root answers adx's refusals, which stand at no field, and a file past
   the limit is `STORED_INVALID` (guide "Reading a file")
   call: `oriko build --profile piped --out p.docx --dry-run`, whose profile names `cvs/pipe.png`, a
@@ -1069,7 +1083,7 @@ each move, with their sources.
   same gap as: W2
   open: since adx 369879b `readBounded` of `read/files.ts` throws the system error on itself, with
   the same `failed`; the answer is the same (read in `read/files.ts`, not measured)
-- W55 cli/oriko.ts:55
+- W55 cli/oriko.ts:58
   gap: the tool called alone, a group alone and `schema` take `--output` and no other option, so
   a root's option cannot move the folder they read; only the root's variable can (guide "Next
   steps", "Moving the folder")
@@ -1101,7 +1115,7 @@ each move, with their sources.
   `OPTION_BEFORE_COMMAND` at `home` with the command `oriko schema plan` (measured). docs/cli.md
   and the skill name `--home` for `oriko` alone; `--version` and `--help` beside it stay refused
   (W67)
-- W56 cli/oriko.ts:29
+- W56 cli/oriko.ts:31
   gap: a command adx names puts every value in single quotes for the shell, and leaves a character
   that does not show as itself in the line as it is, the folder of a root too (guide "Commands adx
   names", "Known limits": a value can change the look of the text form)
@@ -1180,7 +1194,7 @@ each move, with their sources.
   build writes" and "the working directory" (golden call 2). The option `--home` of each command
   keeps adx's text "the folder of the root home, in place of ORIKO_HOME", since 97 shows `does` in
   `schema` alone
-- W59 cli/oriko.ts:64
+- W59 cli/oriko.ts:67
   gap: `root.list()` answers regular files only, and a folder of a root that is no folder counts as
   empty (adx `src/files/handle.ts:12`, guide "A command that changes something")
   call: `ORIKO_HOME=…/flat oriko`, where `cvs` of the data folder is a regular file
@@ -1199,7 +1213,7 @@ each move, with their sources.
   `oriko show --home …/flat` and `oriko init … --home …/flat` are `NOT_A_FOLDER`, kind fix, no
   path, "cvs is a file, not a folder", where the start answered exit 0 (measured); the issue
   stands at the root with decision 97
-- W60 cli/oriko.ts:64
+- W60 cli/oriko.ts:67
   gap: adx answers a system error of a read as `SYSTEM_REFUSED`, kind ask, at no field, whatever the
   error (guide "Reading a file", "Errors you did not map")
   call: `ORIKO_HOME=…/sealed oriko`, where `cvs` of the data folder has mode 000
@@ -1282,7 +1296,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W61
-- W65 cli/build.ts:150
+- W65 cli/build.ts:149
   gap: a read of adx follows no link (adx decision 92), so a photo that is a link is no file
   call: `oriko build --out photo.docx --dry-run`, where the CV names `cvs/jane-doe.png` and that is
   a link to `../store/jane.png` inside the data folder
@@ -1307,7 +1321,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W17
-- W67 cli/oriko.ts:55
+- W67 cli/oriko.ts:58
   gap: the tool called alone takes the option of a root (adx decision 98), so its answer depends
   on the folder, but a step a refusal names for the tool alone carries no moved folder (decision
   13 carries it into every other named command); and `--version` and `--help` are read as one
@@ -1346,7 +1360,7 @@ each move, with their sources.
   `ROOT_NOT_FOUND`, both without a command, and `oriko paint --home …/h --home …/missing` is
   `UNKNOWN_COMMAND` and `REPEATED_OPTION`. A step to a group names no folder: `oriko block paint
   --home …/h` names `oriko block` (all measured)
-- W68 cli/oriko.ts:29
+- W68 cli/oriko.ts:31
   gap: a command adx names writes U+2800 BRAILLE PATTERN BLANK as itself, since it is a symbol
   that shows by its Unicode category, yet a terminal draws it blank (adx decision 100, guide
   "Known limits")
@@ -1363,7 +1377,7 @@ each move, with their sources.
   open: a taken limit; adx b2894e5 names U+2800 among its known limits (decision 100, guide
   "Known limits"). Measured again: the command is `oriko photo set --file 'blank<U+2800>name'
   --home …/h --profile`
-- W69 cli/oriko.ts:29
+- W69 cli/oriko.ts:31
   gap: a command adx names writes a character as itself only when it is a letter, a decimal
   digit, a mark of punctuation, a symbol or the plain space (adx decision 100), so a combining
   mark (`\p{M}`) and a number other than a decimal digit (`\p{Nl}`, `\p{No}`) go as bytes, though
@@ -1476,7 +1490,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W65
-- W74 pdf/convert.ts:89
+- W74 pdf/convert.ts:51
   gap: adx runs no program and links no folder of a root into its run (decisions 105 and 106,
   gap 7 7f, not built), so the fonts the package ships reach LibreOffice past the root `assets`
   call: `oriko build --out cv.pdf`
@@ -1489,6 +1503,14 @@ each move, with their sources.
   kind: kept own code
   golden: no difference
   same gap as: W10, W11
+  closed: adx decision 105 (adx aa213bc): `put: { fonts: assets.dir('fonts') }` links the folder
+  of the root `assets` into the run, and `fonts.conf` names it relative,
+  `<dir prefix="cwd">fonts</dir>`; `FONTS` and `fontEnv` are gone, and the handler holds no path
+  of a root. A second case of the same cause: LibreOffice's own fonts, which oriko found from
+  `realpath(soffice)`, come in as `soffice.dir('../Resources/fonts')` (`../share/fonts` on Linux).
+  Measured: the six tests of `tests/api/pdf.api.spec.ts` run the real LibreOffice through `run`
+  and match the PDFs of Google Docs, and the first of them fails with `fonts` taken out of `put`.
+  The root `assets` says it holds the fonts too (golden call 2)
 - W75 core/home.ts:34
   gap: a root from envDir takes its option on every command, and adx checks the folder of every
   root at the start of every call (adx decisions 13, 28 and 97)
@@ -1689,6 +1711,93 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W78
+- W85 pdf/convert.ts:25
+  gap: adx writes the message of the code `missing` of a program (decisions 100 and 105); the tool
+  gives the code, its kind and its hint
+  call: `oriko build --out cv.pdf` with LibreOffice at none of its paths
+  today: `NOT_INSTALLED` at `out`, kind ask, "A PDF needs LibreOffice, and it is not installed: on
+  macOS brew install --cask libreoffice, on Debian or Ubuntu sudo apt install libreoffice, on
+  Windows winget install TheDocumentFoundation.LibreOffice, or from
+  https://www.libreoffice.org/download"
+  now: `NOT_INSTALLED` at `out`, kind ask, the same hint, "LibreOffice is not installed: no
+  program lies at /Applications/LibreOffice.app/Contents/MacOS/soffice, /usr/bin/soffice,
+  /usr/bin/libreoffice, /snap/bin/libreoffice, /opt/libreoffice/program/soffice" (measured with
+  `fake(soffice, 'missing')` in a test that was deleted after its run). The commands that install
+  it stand in docs/compatibility.md and in install.sh, no longer in the answer
+  proposal: none; the commands could stand in the hint of `NOT_INSTALLED`, a change of a fixed
+  text of the code, which waits for the person
+  kind: loss
+  golden: no difference
+  same gap as: W10
+- W86 pdf/convert.ts:26
+  gap: adx writes the messages of the codes `failed` and `timeout` of a program (decisions 100 and
+  105), and raises `timeout` when it stops the program after `seconds`
+  call: `oriko build --out cv.pdf` with LibreOffice failing, leaving no PDF, leaving a larger one
+  than 20,000,000 bytes, or running past 120 seconds
+  today: `CONVERSION_FAILED` at `out`, kind ask, "LibreOffice wrote no PDF: Error: Command failed:
+  <soffice> -env:UserInstallation=file:///…/oriko-pdf-…/profile … /…/cv.docx", then the error
+  output whole through `causeText` (W10); a timeout read the same, from the error `execFile` gave
+  for its killed child; a PDF of any size was read back
+  now: `CONVERSION_FAILED` at `out`, kind ask, the same hint, in adx's words: "LibreOffice ended
+  with exit code 1 after 0.0 seconds and said 'Error: source file could not be loaded'", "…
+  ended with exit code 0 after 0.0 seconds and left no file cv.pdf and said nothing", "… and
+  left a file cv.pdf of more than 20000000 bytes and said nothing", and for a timeout
+  "LibreOffice did not end within 120 seconds and was stopped and said nothing" (measured with
+  `exit(1, …)`, `{}`, 20,000,001 bytes and `'timeout'` in a test that was deleted after its run).
+  The quoted text is the last 20 lines, at most 2,000 characters, names a file of the run by its
+  name and escapes a character that does not show (100). The timeout keeps `CONVERSION_FAILED`,
+  since oriko gives that code as `timeout` too. A PDF larger than `PDF_LIMITS.pdfBytes` is new:
+  adx requires `bytes`
+  proposal: none
+  kind: loss
+  golden: no difference
+  same gap as: W10
+- W87 pdf/convert.ts:96
+  gap: the paths of a program are absolute POSIX paths, and adx looks nowhere else (decision 105);
+  Windows is out of scope (decision 91)
+  call: `oriko build --out cv.pdf`, and `oriko schema`
+  today: `sofficePaths()` named the places of the system it ran on: on macOS the app bundle, on
+  Linux four places, on Windows `LibreOffice\program\soffice.exe` below `PROGRAMFILES` and
+  `PROGRAMFILES(X86)`
+  now: one list of the five places of macOS and Linux on every system, which `schema` lists
+  (golden call 2) and the message of `NOT_INSTALLED` names (W85); on macOS adx looks at the four
+  places of Linux after the app bundle. One list, since CI compares the golden on Linux and it
+  is recorded on macOS. Windows finds no LibreOffice: adx refuses a path of `PROGRAMFILES` at the
+  start of every call, as no absolute POSIX path, so the list leaves Windows out
+  proposal: none until adx covers Windows (adx `TODO.md` #12)
+  kind: loss
+  golden: call 2
+  same gap as: W10
+- W88 pdf/convert.ts:39
+  gap: adx makes the folder of a run only where the real temp folder holds the unreserved
+  characters of RFC 3986 and `/` (decision 105), since a handler cannot encode a path it cannot
+  read
+  call: `oriko build --out cv.pdf` with `TMPDIR` at a folder whose path holds a space
+  today: oriko made `oriko-pdf-…` there and wrote the profile with `pathToFileURL`, which encodes
+  the space (by the code of 70fd288; not measured)
+  now: `SYSTEM_REFUSED` at `out`, kind ask, "LibreOffice cannot run: the temp folder of the
+  system lies at a path with a character adx does not write into an argument; set TMPDIR to a
+  folder whose path holds only letters, digits, ., _, ~, - and /", with adx's hint "Ask the
+  person to fix the file or the disk the message names" (measured through `bin/oriko.ts`). The
+  temp folders of macOS and Linux as the system sets them fit
+  proposal: none
+  kind: loss
+  golden: no difference
+  same gap as: W10
+- W89 pdf/convert.ts:55
+  gap: only the variables of `env` reach a program (decision 105)
+  call: `oriko build --out cv.pdf`
+  today: LibreOffice got the whole environment of the call plus `FONTCONFIG_FILE`
+  now: it gets `FONTCONFIG_PATH` and `FONTCONFIG_FILE`, both at the folder of the run, and no
+  other variable: no `HOME`, `PATH` or `LANG`. Measured on macOS: the six tests of
+  `tests/api/pdf.api.spec.ts` match the PDFs of Google Docs, and a build through `bin/oriko.ts`
+  leaves no folder in `TMPDIR`, no process and no socket in `/tmp`. Not measured on Linux, where
+  `/usr/bin/soffice` may be a shell script that needs `PATH`
+  proposal: none; `PATH` as fixed text in `env`, which adx's guide names for such a script, waits
+  for a measurement on Linux
+  kind: loss
+  golden: no difference
+  same gap as: W10
 
 ## Passing outside the golden
 
@@ -1804,6 +1913,7 @@ Every record that differs from the golden before the move, by its call number in
 | 11 | `schema read` | `--posting`, `--notes` and `--resume` say "20 seconds a try" in place of "20 seconds" | listed: adx decision 99 (adx 369879b), `seconds` of a remote holds for one try; log W77 |
 | 111 | `read --posting http://example.com/job --profile globex` | `URL_NOT_ALLOWED` in place of `ADDRESS_NOT_ALLOWED`, "http://example.com/job is no https address", hint "Give a value that names one item, and an http or https address for the server"; path and kind are the same | listed: adx decision 99 (adx 369879b), every refused address is `URL_NOT_ALLOWED`; a logged loss: W76 |
 | 112 | `read --posting https://127.0.0.1/job --profile globex` | `URL_NOT_ALLOWED` in place of `PRIVATE_ADDRESS`, "https://127.0.0.1/job is no public address", with the same hint as call 111; path and kind are the same | listed: adx decision 99 (adx 369879b), an address that is not public is `URL_NOT_ALLOWED`, no new code; a logged loss: W76 |
+| 2 | `schema` | `programs` names `soffice`, as "LibreOffice", at its five places, 120 seconds and 20000000 bytes (`programs: []` since adx aa213bc); the root `assets` "holds the icons, the fonts and the placeholder photo oriko ships"; `NOT_INSTALLED` and `CONVERSION_FAILED` stand after `INDEX_OUT_OF_RANGE` in `codes`, since `cli/oriko.ts` imports `pdf/convert.ts` before `profile/` and `read/`, and adx lists the codes in the order `code()` made them | listed: adx decision 105 (adx aa213bc), `schema` lists each program; log W10, W74, W87 |
 
 ## Decisions of the coordinator
 
