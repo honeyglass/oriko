@@ -20,11 +20,13 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
+import { Refused } from '@honeyglass/adx';
 import { fake, reply, run } from '@honeyglass/adx/test';
 import type { Reply } from '@honeyglass/adx/test';
 import { z } from 'zod';
 import { oriko } from '../../cli/oriko.ts';
 import { assets } from '../../core/home.ts';
+import { noText } from '../../read/issues.ts';
 import { web } from '../../read/sources.ts';
 import { NEW_CV, call, workspace } from '../utils/cli.ts';
 import type { Space } from '../utils/cli.ts';
@@ -2385,6 +2387,55 @@ test('read refuses with every issue of every input, and then stores nothing', as
   );
   const [missing] = (await call(space, ['read'])).answer.issues ?? [];
   assert.equal(missing?.command, 'oriko schema read');
+});
+
+// Only adx's refusal of this one address is an issue of the call; any other refusal adx threw,
+// a bug or one that stands elsewhere, ends the call as adx raised it.
+test('read takes a refusal of the web only at the field of its source', async t => {
+  const space = reading();
+  const missing = join(space.cwd, 'missing.md');
+  const refusal = { step: 'web', reason: 'refused', next: 'ask the person', state: '' };
+  const cases: [Refused, string, [string, string | undefined][]][] = [
+    [
+      new Refused({ ...refusal, kind: 'bug' }, [noText.at('posting', 'as a bug')]),
+      'bug',
+      [['NO_TEXT', 'posting']],
+    ],
+    [
+      new Refused({ ...refusal, kind: 'fix' }, [noText.at('notes', 'at another field')]),
+      'fix',
+      [['NO_TEXT', 'notes']],
+    ],
+    [
+      new Refused({ ...refusal, kind: 'fix' }, [noText.at(['posting', 'x'], 'below the field')]),
+      'fix',
+      [['NO_TEXT', 'posting.x']],
+    ],
+    [
+      new Refused({ ...refusal, kind: 'fix' }, [
+        noText.at('posting', 'at the field'),
+        noText.at('notes', 'beside it'),
+      ]),
+      'fix',
+      [
+        ['NO_TEXT', 'posting'],
+        ['NO_TEXT', 'notes'],
+      ],
+    ],
+  ];
+  for (const [thrown, kind, issues] of cases) {
+    const get = t.mock.method(web, 'get', async () => {
+      throw thrown;
+    });
+    const argv = ['read', '--profile', 'acme', '--posting', 'https://jobs.example/1'];
+    const answered = await call(space, [...argv, '--notes', missing]);
+    get.mock.restore();
+    assert.deepEqual(
+      [answered.answer.kind, answered.answer.issues?.map(issue => [issue.code, issue.path])],
+      [kind, issues],
+      kind,
+    );
+  }
 });
 
 // A posting is replaced only on request; the same text again is no change, and a dry run writes nothing.
