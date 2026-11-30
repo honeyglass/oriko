@@ -69,7 +69,7 @@ each move, with their sources.
   closed: adx decision 97 (adx b2894e5), adx ends the message of an issue at a root with the
   folder of the call: "The data folder holds no CV, in …/empty" (measured), and for a missing
   default folder "…, in <ROOT>/home/.oriko" (golden call 129)
-- W5 core/sources.ts:17
+- W5 core/sources.ts:15
   gap: one source answers both the list of an option given without a value and the check of a
   value the call gives (guide "Options and their values")
   call: `oriko plan --profile acme --cv` with the CVs `erika` and `jane` stored
@@ -126,7 +126,7 @@ each move, with their sources.
   golden: no difference
   open: decision 103 keeps `global: false` as the way for `init`; oriko has not moved `cv` and
   `profile` to global input yet, a change of oriko alone
-- W8 core/sources.ts:19
+- W8 core/sources.ts:17
   gap: a tool cannot give a code of adx a hint, and a value outside the list of a field is adx's
   `NOT_IN_LIST` (proto/oriko README "A value outside a list is `NOT_IN_LIST`")
   call: `oriko plan --profile acme` in a data folder with a CV and without a profile
@@ -176,7 +176,7 @@ each move, with their sources.
   proposal: a tool can declare a program it runs, found among a list of places, and the test kit
   can stand in for it as it does for a server
   kind: kept own code
-  golden: no difference
+  golden: call 2
   open: decision 105 declares the program and 106 its fake, not built yet; the program part of
   decision 100 (the message of a failed run) waits for 105. adx 390fe26 changes nothing here:
   `CONVERSION_FAILED` keeps oriko's own message, "LibreOffice wrote no PDF: Error: Command failed:
@@ -209,7 +209,7 @@ each move, with their sources.
   (pdf/convert.ts:89)
   proposal: a tool can declare a read-only root for the files it ships
   kind: kept own code
-  golden: no difference
+  golden: call 2
   open: adx decision 96 (adx 9de3e5c) names a root that only reads for the files a package
   ships, but adx has no source for such a root: envDir, marker and cwd name folders of the person
   or of the call. The coordinator held the point for the person (2026-11-29); the icons stay read
@@ -368,7 +368,7 @@ each move, with their sources.
   proposal: an allow-list of the folders the person opens, so a root can hold a file the person names
   anywhere on the disk
   kind: kept own code
-  golden: no difference
+  golden: calls 2 and 14
   open: adx decision 96 (adx 9de3e5c) gives the root that only reads, `files` at `~`, but a path
   field takes a path relative to its root, so `--file me.png` would start at the home folder, not
   at the working directory. The coordinator held the point for the person (2026-11-29); `photo
@@ -392,7 +392,7 @@ each move, with their sources.
   proposal: a tool can raise one of adx's codes for a file the tool's own code read, at the field that
   named the file
   kind: loss
-  golden: no difference
+  golden: call 2
   same gap as: W2
   closed: adx decision 96 (adx 91224dc): adx reads the picture, so it raises its own codes at `file`:
   `FILE_NOT_FOUND`, `NOT_A_FILE` (a folder, a pipe) and `INPUT_TOO_LARGE`, each kind fix, and
@@ -443,7 +443,7 @@ each move, with their sources.
   proposal: the samples of the test kit can name files a probe finds at a plain path, such as a
   folder copied in as the working directory of each probe, against which the call resolves the path
   kind: workaround
-  golden: no difference
+  golden: call 14
   open: adx decision 104 (adx 9de3e5c) is taken, `seed: { home }` in
   tests/api/conformance.api.spec.ts, but the example still names `assets/placeholder.png`, since
   `photo set` reads no root yet (W19); it falls away with W19
@@ -555,7 +555,9 @@ each move, with their sources.
   issue holds, as a tool raises it
   kind: workaround
   golden: no difference
-- W30 profile/set.ts:36
+  open: taken: decision 102, one code keeps one kind, one hint and one next step, so the values
+  stay in the message
+- W30 profile/set.ts:35
   gap: a handler cannot tell an empty input from none, since options and `--json` fill one object,
   and text piped to stdin that no `--json -` reads is ignored without a word (guide "How adx reads
   a call", "Options")
@@ -569,6 +571,8 @@ each move, with their sources.
   stdin that no option reads is refused, or names the text in its answer
   kind: loss
   golden: no difference
+  open: text on stdin that no option reads waits for adx `TODO.md` #19, as decision 103 says; an
+  empty input against none is taken: decision 103 leaves gap 11 as it is and adds nothing for it
 - W31 profile/issues.ts:13
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet"), and a path
   starts with a field of the input, while `--json` is an option of adx (decision 69)
@@ -583,7 +587,9 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W2
-- W32 profile/set.ts:50
+  open: taken: decision 95, adx does not hand out its codes, so `NOTHING_TO_STORE` stays oriko's, at
+  no field
+- W32 profile/set.ts:105
   gap: a handler gets the input as its schema answers it, with the keys in the order of the schema,
   not of the call (guide "FAQ", `plan` gets `z.output` of the schema)
   call: `oriko profile set --profile globex --json '{"order":["awards"],"cv":"jane"}'`
@@ -597,6 +603,7 @@ each move, with their sources.
   proposal: a handler can read the input object as the call gave it, beside its parsed value
   kind: loss
   golden: no difference
+  open: taken: decision 103, the key order stays adx's (gap 11, a taken loss)
 - W33 profile/list.ts:52
   gap: a stored file read through a root answers adx's refusals, which end the call (guide "Reading
   a file")
@@ -641,7 +648,7 @@ each move, with their sources.
   "profiles/evil.json is a link"; with `--replace` the link itself is replaced by the profile,
   mode 600, and `cvs/jane.json` stays byte-equal, the behavior of the old program; a folder at the
   target with `--replace` is adx's `NOT_A_FILE` at no field (measured)
-- W35 core/issues.ts:81
+- W35 core/issues.ts:71
   gap: adx reads the input itself, `--json -` up to 1,048,576 characters (adx `STDIN_LIMIT`), and
   hands a handler its value only, so a tool cannot set the limit of its input (guide "What every
   tool gets", the limits a call meets); and a tool cannot raise a code adx owns
@@ -662,6 +669,7 @@ each move, with their sources.
   proposal: a tool sets the limit of its input, counted in bytes of the text the call gave
   kind: workaround
   golden: no difference
+  open: taken: decision 103, a tool's own input limit below adx's stays the tool's code, `oversized`
 - W36 core/sources.ts:32
   gap: a source answers choices or `needs()`, and nothing else; it cannot refuse the call for what
   keeps it from listing (guide "Options and their values"; adx `src/values/ask.ts`). That adx answers
@@ -880,7 +888,7 @@ each move, with their sources.
   proposal: an allow-list of the folders the person opens, and a remote for an address the person
   names, which keeps the checks of the address at every redirect
   kind: kept own code
-  golden: no difference
+  golden: call 2
   same gap as: W19
   open: a source of `read` is a path or an https address in one field. A `z.union` with `inFile`
   makes the field JSON only, with no option (measured on adx 9de3e5c), so the file part waits
@@ -945,8 +953,11 @@ each move, with their sources.
   golden: no difference
   same gap as: W29
   open: since adx 369879b (decision 99) `DOWNLOAD_FAILED` is gone: a failed download is adx's
-  `NETWORK_FAILED`, with adx's one hint "Call again in a minute" (W77). `DOCUMENT_UNREADABLE` and
-  `SOURCE_TOO_LARGE` keep one hint each, as logged
+  `NETWORK_FAILED`, with adx's one hint "Call again in a minute" (W77). Since adx c372ad0 a body
+  that does not unpack is adx's `NETWORK_FAILED` too (W79), so `DOCUMENT_UNREADABLE` covers a
+  broken PDF or Word file only (`read/text.ts:47`). What stays is `SOURCE_TOO_LARGE`, one hint
+  without a number for two limits, 10,000,000 bytes of a file and 5,000,000 bytes of a Word file
+  once unpacked: taken: decision 102, one code keeps one hint; a split of the code is oriko's
 - W48 read/documents.ts:85
   gap: adx cannot promise that a dry run sends nothing when the tool's own code sends, and the test
   kit can stand in only for a declared remote (proto/oriko README "`read` reads what adx cannot",
@@ -1024,7 +1035,7 @@ each move, with their sources.
   not a regular file", since `files.update` at a link is `NOT_A_FILE` (decision 92), and the
   posting of the same call is not written; a folder at the posting stays adx's `NOT_A_FILE` at no
   field (measured)
-- W51 core/sources.ts:17
+- W51 core/sources.ts:15
   gap: one source answers both the list of an option given without a value and the check of a
   value the call gives (guide "Options and their values")
   call: `oriko read --profile acme --cv` with the CVs `erika` and `jane` stored
@@ -1047,6 +1058,7 @@ each move, with their sources.
   answer says that nothing was replaced
   kind: loss
   golden: no difference
+  open: taken: decision 103, `--replace` on a call that stages no write stays refused (rule 15)
 - W53 read/documents.ts:150
   gap: a stored file read through a root answers adx's refusals, which stand at no field (guide
   "Reading a file")
@@ -1082,7 +1094,8 @@ each move, with their sources.
   golden: no difference
   same gap as: W2
   open: since adx 369879b `readBounded` of `read/files.ts` throws the system error on itself, with
-  the same `failed`; the answer is the same (read in `read/files.ts`, not measured)
+  the same `failed`; the answer is the same (read in `read/files.ts`, not measured). adx `TODO.md`
+  #27 closes it, with W45
 - W55 cli/oriko.ts:58
   gap: the tool called alone, a group alone and `schema` take `--output` and no other option, so
   a root's option cannot move the folder they read; only the root's variable can (guide "Next
@@ -1147,7 +1160,7 @@ each move, with their sources.
   `ORIKO_HOME=…/esc<ESC>x oriko cvs --output text` prints `--home $'…/esc\033x'` in its `Next:`
   block; no answer holds the raw character (measured). bash reads each back as the one argument.
   U+2800 stays as itself (W68)
-- W57 tests/api/conformance.api.spec.ts:22
+- W57 tests/api/conformance.api.spec.ts:30
   gap: the test kit can give a probe of a program no file outside every root: it starts the
   program in a fresh, empty working directory and copies only the seed into the data folder, and
   its samples hold no files for the working directory (adx `src/test/program.ts`, guide "Testing
@@ -1173,7 +1186,9 @@ each move, with their sources.
   "There is no file …/adx-run-…/work/examples/showcase/go-e-senior-backend/posting.md": `read`
   reads its file with oriko's own code, against the working directory of the process (W45,
   W49), and the kit starts the program in a fresh one. So the program is still not probed in
-  the suite. adx `TODO.md` #27 closes it, with W45
+  the suite. adx `TODO.md` #27 closes the file part, with W45; the probe of the program then
+  still meets W81: the kit refuses for a program it starts the public fake `fake(web, {})` that
+  the tool's own conformance runs with (W49), and no adx `TODO.md` item covers that
 - W58 core/home.ts:21
   gap: a root takes a name and a place, and no text of its own: `schema` names its variable and
   its option, and the option of every command says "the folder of the root home" (adx
@@ -1232,7 +1247,7 @@ each move, with their sources.
   …/locked/cvs failed with EACCES", state "Nothing was changed." (measured). The kind ask stays a taken loss: decision 94 keeps every
   error at a stored file `SYSTEM_REFUSED`, and its message stays as adx builds it (93)
 
-- W61 cli/build.ts:64
+- W61 cli/build.ts:65
   gap: adx follows no link at any part of a path below a root (adx decision 92, D31), so a link
   to a folder on the way of a path field is no folder
   call: `oriko build --out latest/cv.docx`, where `latest` is a link to the folder `reports` of the
@@ -1245,7 +1260,8 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W17
-- W62 cv/init.ts:49
+  open: taken: decision 92, adx follows no link below a root
+- W62 cv/init.ts:46
   gap: `exists` of adx is true for every entry that stands at its place, a link and a folder too,
   and a read follows no link (adx decision 92, D31)
   call: `oriko init --cv erika --json '{"language":"de","firstName":"Erika","lastName":"Muster","role":"Entwicklerin"}'`,
@@ -1262,7 +1278,8 @@ each move, with their sources.
   proposal: none; decision 92 states that it is stricter for a data folder that holds links
   kind: loss
   golden: no difference
-- W63 core/home.ts:22
+  open: taken: decision 92, adx follows no link below a root
+- W63 core/home.ts:50
   gap: `root.list()` of adx names every entry with the suffix, whatever it is (adx decision 92),
   so the names of the CVs and of the profiles hold entries oriko cannot read
   call: `oriko plan` on a data folder with the CV `jane` and a link, a folder or a pipe at
@@ -1280,8 +1297,9 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W6
+  open: taken: decision 92, `root.list()` names every entry with the suffix, whatever it is
 
-- W64 core/home.ts:22
+- W64 core/home.ts:50
   gap: adx follows no link at any part of a path below a root (adx decision 92, D31), so a link
   where a folder of a root must be is no folder
   call: `oriko profile set --profile globex --cv jane-doe`, where `profiles` of the data folder is
@@ -1296,7 +1314,8 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W61
-- W65 cli/build.ts:149
+  open: taken: decision 92, adx follows no link below a root
+- W65 cli/build.ts:158
   gap: a read of adx follows no link (adx decision 92), so a photo that is a link is no file
   call: `oriko build --out photo.docx --dry-run`, where the CV names `cvs/jane-doe.png` and that is
   a link to `../store/jane.png` inside the data folder
@@ -1308,7 +1327,8 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W62
-- W66 cli/build.ts:64
+  open: taken: decision 92, adx follows no link below a root
+- W66 cli/build.ts:65
   gap: a write answers its file as the call named it, cleaned, not as the disk keeps it (guide
   "Files the call names"); a file system that folds case finds a file of another spelling
   call: `oriko build --style terminal --out CASE.docx` in a working directory that holds
@@ -1321,6 +1341,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W17
+  open: no decision or adx `TODO.md` item covers it; the person decides at the end
 - W67 cli/oriko.ts:58
   gap: the tool called alone takes the option of a root (adx decision 98), so its answer depends
   on the folder, but a step a refusal names for the tool alone carries no moved folder (decision
@@ -1360,7 +1381,7 @@ each move, with their sources.
   `ROOT_NOT_FOUND`, both without a command, and `oriko paint --home …/h --home …/missing` is
   `UNKNOWN_COMMAND` and `REPEATED_OPTION`. A step to a group names no folder: `oriko block paint
   --home …/h` names `oriko block` (all measured)
-- W68 cli/oriko.ts:31
+- W68 cli/oriko.ts:32
   gap: a command adx names writes U+2800 BRAILLE PATTERN BLANK as itself, since it is a symbol
   that shows by its Unicode category, yet a terminal draws it blank (adx decision 100, guide
   "Known limits")
@@ -1417,19 +1438,20 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W2
-  closed: coordinator 2026-11-29, variant (b), by the wording of adx decision 93: a CV the call
-  names with `--cv`, or the only one, stands at `cv`; a CV only the profile names stands at
-  `profile` (`cvField` of `core/load.ts`, in `checked`, `shownCv` and the notes of `read`). `oriko
-  plan --profile p --home …/bad` is `STORED_INVALID` at `profile`, "The CV cvs/bad.json holds no
-  JSON", command `oriko plan --home …/bad --profile`, which lists the profiles; with `--cv bad` it
-  stands at `cv`. The same cause in `show --profile p` (at `profile`), in the notes of `read
-  --notes … --profile q` where q names jane and `cvs/jane.notes.md` is a link (`NOT_A_FILE` at
-  `profile`, at `cv` with `--cv jane`), and in the photo of that CV, `build --profile q --out
-  q.docx --dry-run` (`FILE_NOT_FOUND` at `profile`) (all measured; tests/api/run.api.spec.ts).
-  `photo set` reads no CV a profile names. Golden: no difference. An issue inside such a CV,
-  such as `SCHEMA`, `PHOTO_UNREADABLE` or a page issue, stays below `cv`, by oriko's rule in
-  `fileOf` that a path leads to a value in the file its first part names; only the refusal of the
-  file itself (93) moves to `profile` (coordinator, 2026-11-29)
+  closed: coordinator 2026-11-29, variant (b), by the wording of adx decision 93 (adx b2894e5): a
+  CV the call names with `--cv`, or the only one, stands at `cv`; a CV only the profile names
+  stands at `profile` (`cvField` of `core/load.ts`, in `checked`, `shownCv` and the notes of
+  `read`). `oriko plan --profile p --home …/bad` is `STORED_INVALID` at `profile`, "The CV
+  cvs/bad.json holds no JSON", command `oriko plan --home …/bad --profile`, which lists the
+  profiles; with `--cv bad` it stands at `cv`. The same cause in `show --profile p` (at
+  `profile`), in the notes of `read --notes … --profile q` where q names jane and
+  `cvs/jane.notes.md` is a link (`NOT_A_FILE` at `profile`, at `cv` with `--cv jane`), and in the
+  photo of that CV, `build --profile q --out q.docx --dry-run` (`FILE_NOT_FOUND` at `profile`)
+  (all measured; tests/api/run.api.spec.ts). `photo set` reads no CV a profile names. Golden: no
+  difference. An issue inside such a CV, such as `SCHEMA`, `PHOTO_UNREADABLE` or a page issue,
+  stays below `cv`, by oriko's rule in `fileOf` that a path leads to a value in the file its first
+  part names; only the refusal of the file itself (93) moves to `profile` (coordinator,
+  2026-11-29)
 
 - W71 cli/build.ts:65
   gap: adx sorts a system error at a path the caller chose by a list of its own (adx decision 94):
@@ -1490,6 +1512,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W65
+  open: taken: decision 96, a path field follows a link only on the way into its root
 - W74 pdf/convert.ts:52
   gap: adx runs no program and links no folder of a root into its run (decisions 105 and 106,
   gap 7 7f, not built), so the fonts the package ships reach LibreOffice past the root `assets`
@@ -1530,6 +1553,7 @@ each move, with their sources.
   proposal: adx checks a root only where a call uses it, or a command names the roots it uses
   kind: loss
   golden: no difference
+  open: no decision or adx `TODO.md` item covers it; the person decides at the end
 - W76 read/sources.ts:79
   gap: every address a public remote refuses is `URL_NOT_ALLOWED`, with the one hint of that code
   (adx decision 99)
@@ -1552,6 +1576,8 @@ each move, with their sources.
   kind: loss
   golden: calls 111 and 112
   same gap as: W46
+  open: decision 99 keeps the one code `URL_NOT_ALLOWED`; for its hint, which names http,
+  no decision or adx `TODO.md` item covers it; the person decides at the end
 - W77 read/sources.ts:79
   gap: adx sorts the answer of a server by its own table (guide "Errors you did not map"), and
   tries a read again on its own (adx decision 41)
@@ -1578,8 +1604,9 @@ each move, with their sources.
   proposal: a tool can give a status of a public read a kind of its own, as `on` does for a
   server remote
   kind: loss
-  golden: no difference
+  golden: calls 2 and 11
   same gap as: W47
+  open: no decision or adx `TODO.md` item covers it; the person decides at the end
 - W78 read/sources.ts:28
   gap: one redirect too many and an answer past `bytes` are `REMOTE_REFUSED` of a public remote
   (adx decision 99), which has kind ask
@@ -1597,6 +1624,8 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W77
+  open: taken: decision 99, more redirects than `redirects` is `REMOTE_REFUSED`, and no new code is
+  added for them or for an answer past `bytes`
 - W79 read/sources.ts:28
   gap: an answer in an encoding adx does not read is `REMOTE_REFUSED`, which has kind ask and one
   hint (adx decision 99), and a body that does not unpack is a failed read, tried again
@@ -1644,6 +1673,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W76
+  open: taken: decision 99, a message of a remote names the whole address in adx's form
 - W81 tests/api/conformance.api.spec.ts:31
   gap: a fake of a public remote answers by the text of an address: the kit resolves no name,
   answers a status and a body only, and refuses such a fake for a program it starts (adx guide
@@ -1664,6 +1694,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W57
+  open: no decision or adx `TODO.md` item covers it; the person decides at the end
 - W82 core/place.ts:131
   gap: a code has one fixed hint, and `issueAnswer` answers the hint of the code (adx decision
   102: one code keeps one kind, one hint and one next step)
@@ -1680,6 +1711,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W29
+  open: taken: decision 102, one code keeps one kind, one hint and one next step
 
 - W83 core/place.ts:100
   gap: an issue of adx holds its path as a list (adx decision 102), so `fileOf` reads each key of
@@ -1700,6 +1732,8 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W41
+  open: taken: decision 102, an issue of adx holds its path as a list; the coordinator calls the new
+  answer right
 - W84 read/sources.ts:28
   gap: `schema` lists adx's limits, the highest a tool may set, and no limit of a remote the tool
   declares (adx's form: limits per tool)
@@ -1716,6 +1750,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W78
+  open: no decision or adx `TODO.md` item covers it; the person decides at the end
 - W85 pdf/convert.ts:25
   gap: adx writes the message of the code `missing` of a program (decisions 100 and 105); the tool
   gives the code, its kind and its hint
@@ -1736,6 +1771,8 @@ each move, with their sources.
   kind: loss
   golden: call 2
   same gap as: W10
+  open: taken: decisions 100 and 105, adx writes the message of `missing`; the tool gives the code,
+  its kind and its hint
 - W86 pdf/convert.ts:26
   gap: adx writes the messages of the codes `failed` and `timeout` of a program (decisions 100 and
   105), and raises `timeout` when it stops the program after `seconds`
@@ -1759,6 +1796,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W10
+  open: taken: decisions 100 and 105, adx writes the messages of `failed` and `timeout`
 - W87 pdf/convert.ts:92
   gap: the paths of a program are absolute POSIX paths, and adx looks nowhere else (decision 105);
   Windows is out of scope (decision 91)
@@ -1775,6 +1813,8 @@ each move, with their sources.
   kind: loss
   golden: call 2
   same gap as: W10
+  open: taken: decision 91, Windows is out of scope for now; adx `TODO.md` #12, a Windows runner for
+  adx, is the item the proposal waits for
 - W88 pdf/convert.ts:40
   gap: adx makes the folder of a run only where the real temp folder holds the unreserved
   characters of RFC 3986 and `/` (decision 105), since a handler cannot encode a path it cannot
@@ -1791,6 +1831,7 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W10
+  open: taken: decision 105, the folder of a run lies only in a temp folder of unreserved characters
 - W89 pdf/convert.ts:55
   gap: only the variables of `env` reach a program (decision 105)
   call: `oriko build --out cv.pdf`
@@ -1805,6 +1846,9 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W10
+  open: taken: decision 105, only the variables of `env` reach a program; `PATH` as fixed text in
+  `env` waits for a measurement on Linux, which no decision or adx `TODO.md` item covers either;
+  the person decides at the end
 
 ## Passing outside the golden
 
