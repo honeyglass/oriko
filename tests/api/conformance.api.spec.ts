@@ -13,8 +13,9 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { conformance } from '@honeyglass/adx/test';
+import { conformance, fake } from '@honeyglass/adx/test';
 import { oriko } from '../../cli/oriko.ts';
+import { web } from '../../read/sources.ts';
 import { seed } from '../utils/cli.ts';
 import { photo } from '../utils/fixture.ts';
 
@@ -25,4 +26,6 @@ writeFileSync(join(here, 'me.png'), photo());
 
 const samples = { seed: { home, here }, skillFile: '.claude/skills/oriko/SKILL.md' };
 
-test('oriko keeps the agent rules', t => conformance(t, oriko, samples));
+// The fake of the web lets the kit see what a dry run sends; no example names an address.
+test('oriko keeps the agent rules', t =>
+  conformance(t, oriko, { ...samples, fakes: [fake(web, {})] }));

@@ -59,11 +59,11 @@ async function listedOf(name: string) {
   if (read.error instanceof Refused) return unfit(name, read.error.issues);
   if (read.error !== null) throw read.error;
   const checked = check(read.data);
-  if (checked.error !== null) return unfit(name, checked.error.issues);
-  const placed = pagePlan(checked.data);
-  if (placed.error !== null) return unfit(name, placed.error.issues);
-  const { language, person } = checked.data;
-  const pages = placed.data.pages.length;
+  if (Array.isArray(checked)) return unfit(name, checked);
+  const placed = pagePlan(checked);
+  if (Array.isArray(placed)) return unfit(name, placed);
+  const { language, person } = checked;
+  const pages = placed.pages.length;
   return { name, language, person: `${person.firstName} ${person.lastName}`, fits: true, pages };
 }
 

@@ -12,17 +12,16 @@
  *
  * @example const { exit, out } = await run(oriko, ['profile', 'set', '--profile', 'globex', '--cv', 'jane']);
  */
-import { Refused, effect, fresh, schema } from '@honeyglass/adx';
+import { Refused, atField, effect, fresh, schema } from '@honeyglass/adx';
 import type { File, Issue } from '@honeyglass/adx';
 import { $try, trySync$ } from '@honeyglass/utils/ts';
 import { z } from 'zod';
 import { check } from '../core/check.ts';
-import { Block, Id, Master, Profile } from '../core/cv.schema.ts';
-import type { Issue as Found } from '../core/errors.ts';
+import { Id, Profile } from '../core/cv.schema.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { profileFile, profileNames } from '../core/home.ts';
-import { issueAt, oversized, turnedEach } from '../core/issues.ts';
-import type { Stored } from '../core/issues.ts';
+import { below, oversized, placedEach, within } from '../core/issues.ts';
+import type { Found, Stored } from '../core/issues.ts';
 import { storedCv } from '../core/load.ts';
 import { fileOf, fit } from '../core/place.ts';
 import { cvChoices } from '../core/sources.ts';
@@ -38,15 +37,15 @@ export const set = effect({
     const cv = await storedCv(profile.cv);
     if (Array.isArray(cv)) return refuse(...cv);
     const checked = check(cv.master, profile);
-    if (checked.error !== null) {
+    if (Array.isArray(checked)) {
       const inFile = fileOf(cv.master, profile);
-      return refuse(...turnedEach(checked.error, found => placed(inFile(found), found)));
+      return refuse(...placedEach(checked, found => placed(inFile(found), found)));
     }
     const file = profileFile(name, 'profile');
     const stored = await storedText(file);
     const changes = changesOf(parsedOrEmpty(stored), profile);
     const written = files.write(file, textOf(profile, stored, changes));
-    return { name, ...written, changes, cv: cv.name, ...fit(checked.data) };
+    return { name, ...written, changes, cv: cv.name, ...fit(checked) };
   },
 });
 
@@ -71,11 +70,10 @@ const OWN = ['person', 'order', 'blocks'] as const;
  * @returns the issue with the same code and message; SCHEMA inside a patch names the shape block
  */
 function placed(file: Stored, found: Found): Issue<'cv' | (typeof OWN)[number]> {
-  const parts = found.path.split('.');
-  const [first, ...rest] = parts;
+  const [first, ...rest] = within(found);
   const own = OWN.find(field => field === first);
-  if (file === 'profile' && own !== undefined) return issueAt([own, ...rest], found, Block);
-  return issueAt(['cv', ...parts], found, Master);
+  if (file === 'profile' && own !== undefined) return atField(found, [own, ...rest]);
+  return below('cv', found);
 }
 
 // The text of the stored profile; a link, a folder or a special file holds none, and the write

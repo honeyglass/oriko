@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pagePlan } from '../../core/place.ts';
-import { codes, fixture, unwrap } from '../utils/fixture.ts';
+import { codes, fixture, messages, paths, unwrap } from '../utils/fixture.ts';
 
 const ids = (blocks: { id: string }[]) => blocks.map(block => block.id);
 const near = (actual: number | undefined, expected: number) =>
@@ -88,7 +88,7 @@ test('refuses a CV that needs more pages than it allows, and names the blocks', 
   cv.pages = 1;
   const result = pagePlan(cv);
   assert.deepEqual(codes(result), ['PAGE_OVERFLOW', 'PAGE_OVERFLOW']);
-  assert.match(result.error?.issues[0]?.message ?? '', /campus/);
+  assert.match(messages(result)[0] ?? '', /campus/);
 });
 
 // Google Docs broke this role as "Clou d" onto a second line, below the name block.
@@ -97,9 +97,9 @@ test('refuses a role that does not fit on one line beside the photo', () => {
   cv.person.role = 'IT-Projektmanager Infrastruktur & Cloud';
   const result = pagePlan(cv);
   assert.deepEqual(codes(result), ['ROLE_TOO_LONG']);
-  assert.equal(result.error?.issues[0]?.path, 'person.role');
+  assert.deepEqual(paths(result), ['person.role']);
   cv.person.role = 'IT-Projektmanager Infrastruktur';
-  assert.equal(pagePlan(cv).error, null);
+  assert.deepEqual(codes(pagePlan(cv)), []);
 });
 
 test('refuses a block that is higher than a page', () => {

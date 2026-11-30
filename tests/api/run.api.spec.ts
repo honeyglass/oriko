@@ -18,21 +18,19 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import type { TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
-import { run } from '@honeyglass/adx/test';
+import { fake, reply, run } from '@honeyglass/adx/test';
+import type { Reply } from '@honeyglass/adx/test';
 import { z } from 'zod';
 import { oriko } from '../../cli/oriko.ts';
 import { assets } from '../../core/home.ts';
-import { NODE_WEB } from '../../read/web.ts';
+import { web } from '../../read/sources.ts';
 import { NEW_CV, call, workspace } from '../utils/cli.ts';
 import type { Space } from '../utils/cli.ts';
 import { docx, pdf } from '../utils/documents.ts';
 import { libreOffice, sofficePaths } from '../../pdf/convert.ts';
 import { fakeSoffice } from '../utils/soffice.ts';
-import { fakeWeb } from '../utils/web.ts';
-import type { Page } from '../utils/web.ts';
 import { FIXTURE_URL, photo } from '../utils/fixture.ts';
 
 const tall = (cwd: string) => {
@@ -685,7 +683,7 @@ test('an edit that overfills the pages is written, and names no step to build', 
       code: 'PAGE_OVERFLOW',
       path: 'pages',
       message: 'These blocks of the left column land after page 1: campus, freelance, cedar',
-      hint: 'Hide or shorten blocks of the left column, remove a page pin, or raise "pages"',
+      hint: 'Hide or shorten blocks of that column, remove a page pin, or raise "pages"',
     },
   );
   assert.equal(
@@ -2121,16 +2119,12 @@ test('a missing icon or placeholder photo oriko ships is a bug at the root asset
 
 const PAGE = '<!doctype html><html><body><h1>Senior Go Engineer</h1><p>Berlin</p></body></html>';
 
-// read on adx reaches the network through NODE_WEB, so a test replaces its two calls with a fake.
-const reading = (t: TestContext, pages: Record<string, Page> = {}) => {
-  const { web, requests } = fakeWeb(
-    { 'jobs.example': ['93.184.216.34'], 'intranet.example': ['10.0.0.5'] },
-    { 'https://jobs.example/1': { status: 200, body: PAGE }, ...pages },
-  );
-  t.mock.method(NODE_WEB, 'lookup', web.lookup);
-  t.mock.method(NODE_WEB, 'get', web.get);
-  return { ...workspace(), requests };
-};
+// read reaches the web through adx's public remote, so a fake answers each whole address; the
+// test kit sends to nothing else, and an address no route names answers 404.
+const reading = (pages: Record<string, string | Uint8Array | Reply> = {}): Space => ({
+  ...workspace(),
+  fakes: [fake(web, { 'GET https://jobs.example/1': PAGE, ...pages })],
+});
 
 const stored = (space: Space, ...path: string[]) => {
   const file = join(space.home, ...path);
@@ -2138,14 +2132,14 @@ const stored = (space: Space, ...path: string[]) => {
 };
 
 const Read = z.object({
-  read: z.array(z.looseObject({ role: z.string(), source: z.string() })),
+  read: z.array(z.looseObject({ role: z.string(), source: z.string(), kind: z.string() })),
   posting: z.unknown().optional(),
   notes: z.unknown().optional(),
 });
 
 // A source is named by its absolute path: adx's test kit leaves the working directory as it is.
-test('read stores a posting from a file or an https address beside its profile', async t => {
-  const space = reading(t);
+test('read stores a posting from a file or an https address beside its profile', async () => {
+  const space = reading();
   const job = join(space.cwd, 'job.pdf');
   writeFileSync(job, pdf('Senior Go Engineer'));
   const fromFile = await call(space, ['read', '--profile', 'acme', '--posting', job]);
@@ -2176,29 +2170,26 @@ test('read stores a posting from a file or an https address beside its profile',
     `---\nsource: "${job}"\nkind: pdf\n---\n\nSenior Go Engineer\n`,
   );
   assert.equal(statSync(join(space.home, 'profiles', 'acme.posting.md')).mode & 0o777, 0o600);
-  // A dry run of a download sends its request as the real run does, and stores nothing.
+  // A dry run of a download reads the page as the real run does, and stores nothing.
   const link = 'https://jobs.example/1';
   const dry = await call(space, ['read', '--profile', 'globex', '--posting', link, '--dry-run']);
   assert.deepEqual(
-    [dry.exit, stored(space, 'profiles', 'globex.posting.md'), space.requests.length],
-    [0, null, 1],
+    [
+      dry.exit,
+      Read.parse(dry.answer.result).read[0]?.kind,
+      stored(space, 'profiles', 'globex.posting.md'),
+    ],
+    [0, 'html', null],
   );
   const fromWeb = await call(space, ['read', '--profile', 'globex', '--posting', link]);
   assert.deepEqual(
-    [fromWeb.exit, stored(space, 'profiles', 'globex.posting.md'), space.requests],
-    [
-      0,
-      `---\nsource: "${link}"\nkind: html\n---\n\n# Senior Go Engineer\n\nBerlin\n`,
-      [
-        { address: '93.184.216.34', url: link },
-        { address: '93.184.216.34', url: link },
-      ],
-    ],
+    [fromWeb.exit, stored(space, 'profiles', 'globex.posting.md')],
+    [0, `---\nsource: "${link}"\nkind: html\n---\n\n# Senior Go Engineer\n\nBerlin\n`],
   );
 });
 
-test('read appends notes beside the CV, and answers an old CV without storing it', async t => {
-  const space = reading(t);
+test('read appends notes beside the CV, and answers an old CV without storing it', async () => {
+  const space = reading();
   const [a, b, old] = ['a.md', 'b.txt', 'old.docx'].map(name => join(space.cwd, name));
   writeFileSync(a, 'Led the move to Go');
   writeFileSync(b, 'Mentored four engineers');
@@ -2247,8 +2238,8 @@ test('read appends notes beside the CV, and answers an old CV without storing it
 });
 
 // Notes go to the CV the profile names, as for every command that takes both.
-test('read picks the CV its notes belong to, and refuses a call that names no CV of them', async t => {
-  const space = reading(t);
+test('read picks the CV its notes belong to, and refuses a call that names no CV of them', async () => {
+  const space = reading();
   const a = join(space.cwd, 'a.md');
   writeFileSync(a, 'Led the move to Go');
   writeFileSync(join(space.home, 'profiles', 'ghost.json'), JSON.stringify({ cv: 'ghost' }));
@@ -2323,11 +2314,12 @@ test('read picks the CV its notes belong to, and refuses a call that names no CV
   });
 });
 
-// One answer names every issue of every input, and a refused call stores nothing at all.
-test('read refuses with every issue of every input, and then stores nothing', async t => {
-  const space = reading(t, {
-    'https://jobs.example/gone': { status: 404 },
-    'https://jobs.example/busy': { status: 503 },
+// One answer names every issue of every input, and a refused call stores nothing at all. adx
+// reads an address through its remote and raises its own codes; a file keeps codes of oriko.
+test('read refuses with every issue of every input, and then stores nothing', async () => {
+  const space = reading({
+    'GET https://jobs.example/busy': reply(503),
+    'GET https://jobs.example/away': reply(302, undefined, { location: 'http://jobs.example/1' }),
   });
   const at = (name: string) => join(space.cwd, name);
   writeFileSync(at('job.pdf'), pdf('Senior Go Engineer'));
@@ -2347,11 +2339,12 @@ test('read refuses with every issue of every input, and then stores nothing', as
       ['NO_TEXT', 'UNSUPPORTED_KIND'],
       'fix',
     ],
-    [[...posting, 'http://jobs.example/1'], ['ADDRESS_NOT_ALLOWED'], 'fix'],
-    [[...posting, 'https://intranet.example/1'], ['PRIVATE_ADDRESS'], 'fix'],
-    [[...posting, 'https://jobs.example/gone'], ['HTTP_STATUS'], 'fix'],
-    [[...posting, 'https://jobs.example/busy'], ['SITE_BUSY'], 'retry'],
-    [[...posting, 'https://nowhere.example/1'], ['DOWNLOAD_FAILED'], 'retry'],
+    // An address is https on port 443 at a public address, at every redirect too.
+    [[...posting, 'http://jobs.example/1'], ['URL_NOT_ALLOWED'], 'fix'],
+    [[...posting, 'https://127.0.0.1/1'], ['URL_NOT_ALLOWED'], 'fix'],
+    [[...posting, 'https://jobs.example/away'], ['URL_NOT_ALLOWED'], 'fix'],
+    [[...posting, 'https://jobs.example/gone'], ['REMOTE_REFUSED'], 'ask'],
+    [[...posting, 'https://jobs.example/busy'], ['SERVER_BUSY'], 'retry'],
     [[...posting, at('missing.pdf')], ['SOURCE_NOT_FOUND'], 'fix'],
     [[...posting, at('empty')], ['SOURCE_NOT_A_FILE'], 'fix'],
     [[...posting, at('huge.txt')], ['SOURCE_TOO_LARGE'], 'fix'],
@@ -2370,19 +2363,27 @@ test('read refuses with every issue of every input, and then stores nothing', as
     [stored(space, 'profiles', 'acme.posting.md'), stored(space, 'cvs', 'jane.notes.md')],
     [null, null],
   );
-  // Each issue stands at the option that named its source, its message headed by the source.
-  const [refused] = (await call(space, [...posting, 'http://jobs.example/1'])).answer.issues ?? [];
+  // A broken file and a refused address stand in one answer, each at the field of its source;
+  // the message of a file is headed by the source, since two notes share a field.
+  const mixed = ['read', '--notes', at('a.md'), '--notes', at('missing.md'), '--resume'];
   assert.deepEqual(
-    [refused?.path, refused?.message],
-    ['posting', '"http://jobs.example/1": The address "http://jobs.example/1" uses no https'],
+    (await call(space, [...mixed, 'http://jobs.example/1'])).answer.issues?.map(issue => [
+      issue.code,
+      issue.path,
+      issue.message,
+    ]),
+    [
+      ['SOURCE_NOT_FOUND', 'notes', `${at('missing.md')}: There is no file ${at('missing.md')}`],
+      ['URL_NOT_ALLOWED', 'resume', 'http://jobs.example/1 is no https address'],
+    ],
   );
   const [missing] = (await call(space, ['read'])).answer.issues ?? [];
   assert.equal(missing?.command, 'oriko schema read');
 });
 
 // A posting is replaced only on request; the same text again is no change, and a dry run writes nothing.
-test('read keeps a stored posting unless --replace is given', async t => {
-  const space = reading(t);
+test('read keeps a stored posting unless --replace is given', async () => {
+  const space = reading();
   const [job, other] = [join(space.cwd, 'job.pdf'), join(space.cwd, 'new.txt')];
   writeFileSync(job, pdf('Senior Go Engineer'));
   writeFileSync(other, 'Staff Go Engineer');
@@ -2407,8 +2408,8 @@ test('read keeps a stored posting unless --replace is given', async t => {
 
 // adx follows no link at a target: a link at the posting is ALREADY_EXISTS and --replace replaces
 // the link itself; notes at a link are no file to append to. No stored file behind a link changes.
-test('read replaces a link at the posting only with --replace, and appends no notes to a link', async t => {
-  const space = reading(t);
+test('read replaces a link at the posting only with --replace, and appends no notes to a link', async () => {
+  const space = reading();
   const a = join(space.cwd, 'a.md');
   writeFileSync(a, 'Led the move to Go');
   const outside = join(space.cwd, 'outside.md');
@@ -2477,8 +2478,8 @@ test('read replaces a link at the posting only with --replace, and appends no no
 });
 
 // The notes of a CV stay within the size of a read file, as each source does.
-test('read refuses notes that would grow past the limit of a read file', async t => {
-  const space = reading(t);
+test('read refuses notes that would grow past the limit of a read file', async () => {
+  const space = reading();
   const a = join(space.cwd, 'a.md');
   writeFileSync(a, 'Led the move to Go');
   const notes = join(space.home, 'cvs', 'jane.notes.md');

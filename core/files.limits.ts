@@ -1,9 +1,9 @@
 /**
- * The largest input, photo and file oriko reads, which core/files.ts and the features share.
+ * The largest input, photo and file oriko reads, which the features share.
  *
  * FILE_LIMITS: the bytes the JSON input, a photo and a read file may have.
  *
- * @example const bytes = await readBounded(path, FILE_LIMITS.readBytes, 'home');
+ * @example const bytes = await file.bytes(FILE_LIMITS.photoBytes);
  */
 export const FILE_LIMITS = {
   inputBytes: 1_000_000,

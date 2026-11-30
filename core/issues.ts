@@ -1,30 +1,33 @@
 /**
- * The codes core raises on adx, and the turn of an issue of oriko's pure code into one of adx.
+ * The codes core raises on adx, and an issue of oriko's pure code placed at a field of the call.
  *
- * Issues: what a helper answers in place of its value, at least one issue at a field of the call.
+ * Issues, hasIssues: at least one issue at a field of the call, and whether a list holds one.
  * noCv, cvRequired, unknownCv, cvMismatch: what the data folder does not hold for a call.
  * oversized: an input past the byte limit.
- * Stored, SHAPE, raised: the field that names a stored file, the shape of each, and an issue of
- * the check of a CV or of the page plan below it.
- * turnedEach: every issue of such a refusal, turned at a place the caller picks.
- * issueAt, unknownBlock: one such issue at a field an edit picks, and a block id no block has.
+ * duplicateId, unknownBlock, untitledNotAlone, itemNotInMaster, levelRaised, factChanged, jobMoved,
+ * roleTooLong, blockTooTall, pageOverflow: what the check finds, and what does not fit the pages.
+ * Stored, SHAPE: the field that names a stored file, and the shape of each.
+ * FILE, Found, within: where the pure code raises an issue, such an issue, and its place there.
+ * below, placedEach: one found issue below a field, and every one as the caller places it.
+ * schemaIssues: the issues of a failed schema, raised as SCHEMA through adx's check.
  *
- * A code of adx has one hint. Where oriko's hint named the field or the column, the message of
- * the issue already names it. The check and the page plan answer the issues of ./issues.data.ts,
- * with code, path, message and hint as data, since `layout` answers them so and an issue of adx
- * shows only its code and path; raised() turns each one.
+ * The check and the page plan know no field of the call, so they raise at FILE, and the caller
+ * places each issue with adx's atField (adx decision 102). A code of adx has one hint; where
+ * oriko's hint named the field or the column, the message of the issue names it.
  *
- * @example return raised(() => 'cv', placed.error);
+ * @example return placedEach(found, one => below(file(one), one));
  */
+import { atField, check, code } from '@honeyglass/adx';
+import type { Issue } from '@honeyglass/adx';
 import { RefusalError } from '@honeyglass/utils/ts';
-import { check, code } from '@honeyglass/adx';
-import type { Code, Issue } from '@honeyglass/adx';
 import { z } from 'zod';
-import { Block, Master, Profile } from './cv.schema.ts';
-import type { Issue as OldIssue, Rejection } from './errors.ts';
+import { Master, Profile } from './cv.schema.ts';
 import { FILE_LIMITS } from './files.limits.ts';
 
 export type Issues<F extends string> = [Issue<F>, ...Issue<F>[]];
+
+export const hasIssues = <F extends string>(issues: Issue<F>[]): issues is Issues<F> =>
+  issues.length > 0;
 
 // What the data folder does not hold.
 export const noCv = code(
@@ -68,63 +71,54 @@ export const oversized = (input: object) =>
     : [];
 
 // What the check of a CV and of its profile finds.
-const duplicateId = code('DUPLICATE_ID', 'fix', 'Give every block its own id');
+export const duplicateId = code('DUPLICATE_ID', 'fix', 'Give every block its own id');
 export const unknownBlock = code(
   'UNKNOWN_BLOCK',
   'fix',
   'Run the command and use one of the block ids it lists',
 );
-const untitledNotAlone = code(
+export const untitledNotAlone = code(
   'UNTITLED_NOT_ALONE',
   'fix',
   'Give the block a title, or make it the only block of its section',
 );
-const itemNotInMaster = code(
+export const itemNotInMaster = code(
   'ITEM_NOT_IN_MASTER',
   'fix',
   'Keep only items of the master, or add the item to the master first',
 );
-const levelRaised = code('LEVEL_RAISED', 'fix', 'Keep the level of the master, or a lower one');
-const factChanged = code(
+export const levelRaised = code(
+  'LEVEL_RAISED',
+  'fix',
+  'Keep the level of the master, or a lower one',
+);
+export const factChanged = code(
   'FACT_CHANGED',
   'fix',
   'Leave the field out of the profile, so the job keeps the value of the master',
 );
-const jobMoved = code(
+export const jobMoved = code(
   'JOB_MOVED',
   'fix',
   'Take the job out of order, and hide an old or unrelated job instead of moving it',
 );
 
 // What does not fit the pages.
-const roleTooLong = code(
+export const roleTooLong = code(
   'ROLE_TOO_LONG',
   'fix',
   'Shorten the role, in the master or with "person.role" in the profile',
 );
-const blockTooTall = code(
+export const blockTooTall = code(
   'BLOCK_TOO_TALL',
   'fix',
   'Shorten the block, for example by removing items',
 );
-const pageOverflow = code(
+export const pageOverflow = code(
   'PAGE_OVERFLOW',
   'fix',
   'Hide or shorten blocks of that column, remove a page pin, or raise "pages"',
 );
-
-const RAISED: Record<string, Code | undefined> = {
-  DUPLICATE_ID: duplicateId,
-  UNKNOWN_BLOCK: unknownBlock,
-  UNTITLED_NOT_ALONE: untitledNotAlone,
-  ITEM_NOT_IN_MASTER: itemNotInMaster,
-  LEVEL_RAISED: levelRaised,
-  FACT_CHANGED: factChanged,
-  JOB_MOVED: jobMoved,
-  ROLE_TOO_LONG: roleTooLong,
-  BLOCK_TOO_TALL: blockTooTall,
-  PAGE_OVERFLOW: pageOverflow,
-};
 
 /** The field of the call that names a stored file: `cv` for the CV, `profile` for the profile. */
 export type Stored = 'cv' | 'profile';
@@ -133,87 +127,80 @@ export type Stored = 'cv' | 'profile';
 export const SHAPE = { cv: Master, profile: Profile };
 
 /**
+ * Where the check and the page plan raise an issue: in a stored file, before a field names it.
+ *
+ * A name with a space is no option, so no command has such a field, and an issue left there
+ * compiles in no refusal.
+ */
+export const FILE = 'stored file';
+
+/** An issue of the check or of the page plan, at FILE and its place inside the file. */
+export type Found = Issue<typeof FILE>;
+
+/**
+ * @param found - an issue the pure code raised, or its code and path alone
+ * @returns its place inside the file, such as `['blocks', 'nobody']`; none for the file itself
+ */
+export const within = (found: Pick<Found, 'path'>) => found.path?.slice(1) ?? [];
+
+/**
  * The path of a stored file starts with the field of the call that names the file (adx decision
  * 69), so `blocks.nobody` of the profile is `profile.blocks.nobody`.
  *
- * @param fileOf - the file an issue lies in
- * @param refused - the refusal of the check or of the page plan
- * @returns its issues with the same codes, messages and paths, below the field of their file
- * @throws a bug refusal for a code this file lacks, or a refusal without an issue
+ * @param field - the field of the call that names the file
+ * @param found - an issue of the check or of the page plan
+ * @returns the issue with the same code, message and place, below that field
  */
-export function raised<F extends Stored>(
-  fileOf: (found: OldIssue) => F,
-  refused: Rejection,
+export const below = <F extends string>(field: F, found: Found): Issue<F> =>
+  atField(found, [field, ...within(found)]);
+
+/**
+ * @param found - the issues of the check or of the page plan, at least one
+ * @param place - the issue of the call for one of them
+ * @returns the placed issues, as many
+ */
+export function placedEach<F extends string>(
+  [first, ...rest]: Issues<typeof FILE>,
+  place: (found: Found) => Issue<F>,
 ): Issues<F> {
-  return turnedEach(refused, found => turned(fileOf(found), found));
+  return [place(first), ...rest.map(found => place(found))];
 }
 
 /**
- * Every issue of a refusal of the pure code, turned one by one, as the caller places it.
+ * adx owns SCHEMA, so only its check() raises it: with a part that always fails with the message.
+ * `as` names the shape the value lies in, so the command of the issue shows that shape; adx's
+ * atField keeps it when the issue moves below a field.
  *
- * @param refused - the refusal of the check or of the page plan
- * @param turn - the issue of adx for one issue of the refusal
- * @returns the turned issues, at least one
- * @throws a bug refusal for a refusal without an issue
+ * @param error - the error of a failed safeParse
+ * @param at - where the checked value stands: FILE or a field of the call, then the place below
+ * @param as - the shape the value lies in, one the tool lists
+ * @returns one SCHEMA issue per issue of the schema, each at its place below `at`
  */
-export function turnedEach<F extends string>(
-  refused: Rejection,
-  turn: (found: OldIssue) => Issue<F>,
-): Issues<F> {
-  const [first, ...rest] = refused.issues.map(turn);
-  if (first === undefined) throw notTurned('a refusal of the check holds no issue');
-  return [first, ...rest];
-}
-
-function turned<F extends Stored>(field: F, found: OldIssue): Issue<F> {
-  const path: [F, ...string[]] = [field, ...(found.path === '' ? [] : found.path.split('.'))];
-  return issueAt(path, found, shapeAt(path));
-}
-
-// A profile takes its patches as values of any shape, so an issue below `blocks.<id>` lies in a
-// patch, which the check holds against the block's shape.
-function shapeAt([field, first, id]: [Stored, ...string[]]) {
-  return field === 'profile' && first === 'blocks' && id !== undefined ? Block : SHAPE[field];
-}
-
-/**
- * One issue of the pure code at a place the caller picks, such as a field of an edit.
- *
- * @param path - the field of the call, then the place below it
- * @param found - the issue of the check or of the page plan
- * @param as - the shape a SCHEMA issue names in its command, one the tool lists
- * @returns the issue with the same code and message at that path
- * @throws a bug refusal for a code this file lacks
- */
-export function issueAt<F extends string>(
-  path: [F, ...string[]],
-  found: OldIssue,
+export function schemaIssues<F extends string>(
+  error: z.ZodError,
+  at: readonly [F, ...string[]],
   as: z.ZodType,
-): Issue<F> {
-  if (found.code === 'SCHEMA') return schemaIssue(path, found.message, as);
-  const declared = RAISED[found.code];
-  if (declared === undefined) throw notTurned(`the code ${found.code} has no code of adx`);
-  return declared.at(path, found.message);
+): Issues<F> {
+  const [first, ...rest] = error.issues.map(found =>
+    schemaIssue([...at, ...found.path.map(String)], found.message, as),
+  );
+  // Zod names at least one issue; the value itself stands in for an error that names none.
+  return [first ?? schemaIssue(at, error.message, as), ...rest];
 }
 
-// adx owns SCHEMA, so only its check() raises it: with a part that always fails with the message.
-// `as` names the shape the value lies in, so the command of the issue shows that shape.
 function schemaIssue<F extends string>(
-  path: [F, ...string[]],
+  path: readonly [F, ...string[]],
   message: string,
   as: z.ZodType,
 ): Issue<F> {
   const { issues } = check(z.never(message), undefined, path, { as });
   const [issue] = issues ?? [];
-  if (issue === undefined) throw notTurned('the check of adx passed a part that always fails');
-  return issue;
-}
-
-const notTurned = (reason: string) =>
-  new RefusalError({
+  if (issue !== undefined) return issue;
+  throw new RefusalError({
     kind: 'bug',
-    step: 'raised',
-    reason,
+    step: 'schemaIssues',
+    reason: 'the check of adx passed a part that always fails',
     next: 'stop and tell the person; the maintainer of oriko fixes core/issues.ts',
     state: 'Nothing was written.',
   });
+}

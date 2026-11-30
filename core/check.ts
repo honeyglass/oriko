@@ -6,11 +6,12 @@
  *
  * @example const cv = check(JSON.parse(masterText), JSON.parse(profileText));
  */
-import { done, rejected } from './errors.ts';
-import type { Issue, Result } from './errors.ts';
-import * as issue from './issues.data.ts';
+import { shown } from '@honeyglass/utils/ts';
 import { COLUMN } from './cv.limits.ts';
 import { Block, Master, PATCH, Profile } from './cv.schema.ts';
+import * as issue from './issues.ts';
+import { FILE, hasIssues, schemaIssues } from './issues.ts';
+import type { Found, Issues } from './issues.ts';
 
 type Rated = Extract<Block, { kind: 'rated' }>;
 type Entries = Extract<Block, { kind: 'entries' }>;
@@ -20,56 +21,70 @@ type Entries = Extract<Block, { kind: 'entries' }>;
  *
  * @param master - the parsed master file
  * @param profile - the parsed profile of one job posting, or nothing
- * @returns the CV to build, or every issue of the first layer that failed
+ * @returns the CV to build, or every issue of the first layer that failed, each at its place in
+ *   the file, below FILE
  */
-export function check(master: unknown, profile?: unknown): Result<Master> {
+export function check(master: unknown, profile?: unknown): Master | Issues<typeof FILE> {
   const parsed = Master.safeParse(master);
-  if (parsed.success === false) return rejected(issue.schemaIssues(parsed.error, []));
+  if (parsed.success === false) return schemaIssues(parsed.error, [FILE], Master);
   const duplicates = duplicateIds(parsed.data.blocks);
-  if (duplicates.length > 0) return rejected(duplicates);
+  if (hasIssues(duplicates)) return duplicates;
   const resolved = applyProfile(parsed.data, profile);
-  if (resolved.error !== null) return resolved;
-  const lonely = untitledBesideSection(resolved.data.blocks);
-  if (lonely.length > 0) return rejected(lonely);
+  if (Array.isArray(resolved)) return resolved;
+  const lonely = untitledBesideSection(resolved.blocks);
+  if (hasIssues(lonely)) return lonely;
   return resolved;
 }
 
 function duplicateIds(blocks: Block[]) {
   const seen = new Set<string>();
-  const issues: Issue[] = [];
-  for (const block of blocks) {
-    if (seen.has(block.id)) issues.push(issue.duplicateId(block.id));
-    seen.add(block.id);
+  const issues: Found[] = [];
+  for (const { id } of blocks) {
+    if (seen.has(id))
+      issues.push(
+        issue.duplicateId.at([FILE, 'blocks', id], `Two blocks have the id ${shown(id)}`),
+      );
+    seen.add(id);
   }
   return issues;
 }
 
-function applyProfile(master: Master, value: unknown): Result<Master> {
-  if (value === undefined) return done(withoutHidden(master, master.blocks));
+function applyProfile(master: Master, value: unknown): Master | Issues<typeof FILE> {
+  if (value === undefined) return withoutHidden(master, master.blocks);
   const parsed = Profile.safeParse(value);
-  if (parsed.success === false) return rejected(issue.schemaIssues(parsed.error, []));
+  if (parsed.success === false) return schemaIssues(parsed.error, [FILE], Profile);
   const profile = parsed.data;
   const issues = unknownIds(master, profile);
   const blocks = master.blocks.map(block => patched(block, profile.blocks?.[block.id], issues));
   issues.push(...changedFacts(master.blocks, blocks));
   const sorted = ordered(blocks, profile.order ?? []);
-  if (jobsMoved(master.blocks, sorted)) issues.push(issue.jobMoved());
-  if (issues.length > 0) return rejected(issues);
+  if (jobsMoved(master.blocks, sorted)) issues.push(jobMoved());
+  if (hasIssues(issues)) return issues;
   const person = { ...master.person, ...profile.person };
-  return done(withoutHidden({ ...master, person }, sorted));
+  return withoutHidden({ ...master, person }, sorted);
 }
+
+const jobMoved = () =>
+  issue.jobMoved.at(
+    [FILE, 'order'],
+    'The profile moves a job out of the order of the master, where jobs stand newest first',
+  );
 
 function unknownIds(master: Master, profile: Profile) {
   const known = new Set(master.blocks.map(block => block.id));
-  const issues: Issue[] = [];
+  const issues: Found[] = [];
   for (const id of Object.keys(profile.blocks ?? {})) {
-    if (known.has(id) === false) issues.push(issue.unknownBlock(id, `blocks.${id}`));
+    if (known.has(id) === false) issues.push(unknownBlock(id, 'blocks', id));
   }
   for (const [index, id] of (profile.order ?? []).entries()) {
-    if (known.has(id) === false) issues.push(issue.unknownBlock(id, `order.${index}`));
+    if (known.has(id) === false) issues.push(unknownBlock(id, 'order', `${index}`));
   }
   return issues;
 }
+
+// The tool adds the command that lists the block ids, as only it knows the name of the CV.
+const unknownBlock = (id: string, ...at: string[]) =>
+  issue.unknownBlock.at([FILE, ...at], `No block has the id ${shown(id)}`);
 
 /**
  * The facts of the master a profile changes: a profile may hide, drop, reorder, shorten and reword,
@@ -89,10 +104,10 @@ function changedFacts(master: Block[], blocks: Block[]) {
 /** The fields of a job that state a fact, unlike its bullets, which a profile may reword. */
 const JOB_FACTS = ['from', 'to', 'employer', 'title', 'place'] as const;
 
-function blockFacts(block: Block, result: Block | undefined): Issue[] {
+function blockFacts(block: Block, result: Block | undefined): Found[] {
   if (block.kind === 'job' && result?.kind === 'job')
     return JOB_FACTS.filter(field => result[field] !== block[field]).map(field =>
-      issue.factChanged(block.id, field),
+      factChanged(block.id, field),
     );
   if (block.kind === 'list' && result?.kind === 'list')
     return added(
@@ -125,7 +140,7 @@ function ratedFacts(block: Rated, result: Rated) {
     ...(raised.length === 0
       ? []
       : [
-          issue.levelRaised(
+          levelRaised(
             block.id,
             raised.map(item => item.name),
           ),
@@ -133,8 +148,27 @@ function ratedFacts(block: Rated, result: Rated) {
   ];
 }
 
+const factChanged = (id: string, field: string) =>
+  issue.factChanged.at(
+    [FILE, 'blocks', id, field],
+    `The profile changes the ${field} of the job ${shown(id)}, a fact only the master holds`,
+  );
+
+const levelRaised = (id: string, names: string[]) =>
+  issue.levelRaised.at(
+    [FILE, 'blocks', id, 'items'],
+    `The block ${shown(id)} rates ${names.map(shown).join(', ')} higher than the master does`,
+  );
+
 const added = (id: string, items: string[]) =>
-  items.length === 0 ? [] : [issue.itemsNotInMaster(id, items)];
+  items.length === 0
+    ? []
+    : [
+        issue.itemNotInMaster.at(
+          [FILE, 'blocks', id, 'items'],
+          `The block ${shown(id)} lists ${items.map(shown).join(', ')}, which the master does not hold`,
+        ),
+      ];
 
 // Jobs stand newest first in the master; a profile hides an old job, but never moves one.
 function jobsMoved(master: Block[], blocks: Block[]) {
@@ -149,19 +183,19 @@ const jobIds = (blocks: Block[]) =>
  *
  * @param block - the block of the master file
  * @param patch - the unchecked fields to replace, or nothing
- * @param issues - collects what is wrong with the patch
+ * @param issues - collects what is wrong with the patch, a SCHEMA issue that names the shape block
  * @returns the patched block, or the block as it was when the patch is refused
  */
-function patched(block: Block, patch: unknown, issues: Issue[]) {
+function patched(block: Block, patch: unknown, issues: Found[]) {
   if (patch === undefined) return block;
   const fields = PATCH[block.kind].safeParse(patch);
   if (fields.success === false) {
-    issues.push(...issue.schemaIssues(fields.error, ['blocks', block.id]));
+    issues.push(...schemaIssues(fields.error, [FILE, 'blocks', block.id], Block));
     return block;
   }
   const merged = Block.safeParse(laidOver(block, fields.data));
   if (merged.success) return merged.data;
-  issues.push(...issue.schemaIssues(merged.error, ['blocks', block.id]));
+  issues.push(...schemaIssues(merged.error, [FILE, 'blocks', block.id], Block));
   return block;
 }
 
@@ -192,12 +226,18 @@ const withoutHidden = (master: Master, blocks: Block[]): Master => ({
 // A block without a title sits right below its section heading, so no second block fits beside it.
 function untitledBesideSection(blocks: Block[]) {
   const right = blocks.filter(block => COLUMN[block.kind] === 'right');
-  const issues: Issue[] = [];
+  const issues: Found[] = [];
   for (const [index, block] of right.entries()) {
     const neighbours = [right[index - 1], right[index + 1]];
     const shared = neighbours.some(neighbour => neighbour?.section === block.section);
     const isUntitled = block.kind !== 'job' && block.title === undefined;
-    if (isUntitled && shared) issues.push(issue.untitledNotAlone(block.id));
+    if (isUntitled && shared) issues.push(untitledNotAlone(block.id));
   }
   return issues;
 }
+
+const untitledNotAlone = (id: string) =>
+  issue.untitledNotAlone.at(
+    [FILE, 'blocks', id],
+    `The block ${shown(id)} has no title but shares its section with a block next to it`,
+  );

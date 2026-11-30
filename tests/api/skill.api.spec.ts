@@ -66,12 +66,12 @@ const codes = (text: string) =>
   spans(text).inline.filter(span => /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/.test(span));
 
 // Every code an issue can carry: a 'code:' literal, a constant that holds its own name, or a
-// code() of adx, in each folder's issues.ts or issues.data.ts and in core; and adx's own codes,
-// as the schema of the tool lists them.
+// code() of adx, in each folder's issues.ts and in core; and adx's own codes, as the schema of
+// the tool lists them.
 function issueCodes() {
   const folders = readdirSync(ROOT, { withFileTypes: true }).filter(entry => entry.isDirectory());
   const issues = folders
-    .flatMap(folder => [join(folder.name, 'issues.ts'), join(folder.name, 'issues.data.ts')])
+    .map(folder => join(folder.name, 'issues.ts'))
     .filter(path => existsSync(join(ROOT, path)));
   const core = readdirSync(join(ROOT, 'core'))
     .filter(name => name.endsWith('.ts'))

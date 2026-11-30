@@ -4,19 +4,37 @@
  * nothingToRead, profileMissing: a call that names no source, and a posting without a profile.
  * sourceNotFound, sourceNotAFile, sourceTooLarge, sourceRefused: a source file that cannot be read.
  * unsupportedKind, unreadable, noText: a document oriko cannot turn into text.
- * addressNotAllowed, privateAddress, tooManyRedirects, encodingNotAllowed, httpStatus: a download
- * the checks refuse.
- * downloadFailed, siteBusy: a download a later call may finish.
+ * Role, Source: the field that names a document, and that field with the path or address it holds.
+ * atSource: an issue at the field of its source, its message headed by the source.
  *
- * adx owns MISSING_INPUT, FILE_NOT_FOUND, NOT_A_FILE, INPUT_TOO_LARGE, PATH_REFUSED,
- * URL_NOT_ALLOWED, NETWORK_FAILED and SERVER_BUSY, and a tool that declares one does not start,
- * so these codes have names of their own. A code has one hint, so where the issues of
- * ./issues.data.ts have several, the message names what differs.
+ * adx owns MISSING_INPUT, FILE_NOT_FOUND, NOT_A_FILE, INPUT_TOO_LARGE and PATH_REFUSED, and a
+ * tool that declares one does not start, so these codes have names of their own. An address is
+ * read by adx, which raises its own codes for it, such as URL_NOT_ALLOWED, NETWORK_FAILED,
+ * SERVER_BUSY and REMOTE_REFUSED. A code has one hint, so the message names what differs.
  *
- * @example return [issue.nothingToRead.at('posting', 'The command names nothing to read')];
+ * @example return issue.atSource(issue.noText, source, 'The document holds no text');
  */
 import { code } from '@honeyglass/adx';
-import { READ_LIMITS } from './limits.ts';
+import type { Code } from '@honeyglass/adx';
+import { shown } from '@honeyglass/utils/ts';
+import type { Issues } from '../core/issues.ts';
+
+export type Role = 'posting' | 'notes' | 'resume';
+export type Source = { role: Role; source: string };
+
+/**
+ * Two notes share a field, so the message says which source the issue is about.
+ *
+ * @param declared - the code of the issue
+ * @param source - the field that named the source, and the path or address it holds
+ * @param message - what is wrong with it
+ * @returns the one issue, at that field
+ */
+export const atSource = (
+  declared: Code,
+  { role, source }: Source,
+  message: string,
+): Issues<Role> => [declared.at(role, `${shown(source)}: ${message}`)];
 
 export const nothingToRead = code(
   'NOTHING_TO_READ',
@@ -65,36 +83,3 @@ export const noText = code(
   'fix',
   'Copy the text into a .txt or .md file and pass that file',
 );
-
-export const addressNotAllowed = code(
-  'ADDRESS_NOT_ALLOWED',
-  'fix',
-  'Pass an https:// address without a port, a user or a password, or save the page and pass the file',
-);
-export const privateAddress = code(
-  'PRIVATE_ADDRESS',
-  'fix',
-  'oriko loads only from the public internet; save the page and pass the file',
-);
-export const tooManyRedirects = code(
-  'TOO_MANY_REDIRECTS',
-  'fix',
-  'Open it in a browser and pass the address it ends at, or save the page and pass the file',
-);
-export const encodingNotAllowed = code(
-  'ENCODING_NOT_ALLOWED',
-  'fix',
-  'Save the page and pass the file',
-);
-export const httpStatus = code(
-  'HTTP_STATUS',
-  'fix',
-  'Check the address, or save the page and pass the file',
-);
-
-export const downloadFailed = code(
-  'DOWNLOAD_FAILED',
-  'retry',
-  `Check the address and the connection, then call again; a download may take at most ${READ_LIMITS.downloadSeconds} seconds, or save the page and pass the file`,
-);
-export const siteBusy = code('SITE_BUSY', 'retry', 'Call again later');

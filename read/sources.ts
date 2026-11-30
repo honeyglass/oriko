@@ -1,40 +1,46 @@
 /**
  * The sources of one `oriko read` as clean text: files anywhere on the disk, or https pages.
  *
+ * web: the open web as a remote of adx, which the tool lists.
  * documentsOf: every source of a call, read and turned into text, or every issue of every source.
- * Role, Document: the option that names a source, and one source with its kind and text.
+ * Role, Document: the field that names a source, and one source with its kind and text.
  *
- * adx reads a file only inside a root and talks only to a server the tool declares, so this is
- * oriko's own code: a file through core/files.ts, with the byte limit and the refusal of what is
- * no regular file, and a download through ./web.ts with all its checks. Each refusal, an issue of
- * core/issues.data.ts or ./issues.data.ts, becomes a code of ./issues.ts at the option that names
- * the source, its message headed by the source.
+ * adx reads an address (adx decision 99): through the public remote, over https on port 443 at a
+ * public address, checked again at every redirect, and with its own codes at the field of the
+ * source. One field takes a path or an address, which adx has no field for yet (adx TODO #27),
+ * so a file is still read by ./files.ts, at any path and with codes of oriko.
  *
  * @example const read = await documentsOf({ posting: 'job.pdf', notes: [], resume: undefined });
  */
-import { resolve } from 'node:path';
-import { failed } from '@honeyglass/adx';
-import type { Code } from '@honeyglass/adx';
-import { shown } from '@honeyglass/utils/ts';
-import type { Rejection } from '../core/errors.ts';
-import { readBounded } from '../core/files.ts';
+import { Refused, remote } from '@honeyglass/adx';
+import type { Issue } from '@honeyglass/adx';
+import { $try } from '@honeyglass/utils/ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import type { Issues } from '../core/issues.ts';
-import * as issue from './issues.ts';
+import { readBounded } from './files.ts';
+import type { Role, Source } from './issues.ts';
+import { READ_LIMITS } from './limits.ts';
 import { textOf } from './text.ts';
 import type { Kind } from './text.ts';
-import { NODE_WEB, download } from './web.ts';
 
-export type Role = 'posting' | 'notes' | 'resume';
-type Source = { role: Role; source: string };
+export type { Role } from './issues.ts';
 export type Document = Source & { kind: Kind; text: string; replaced: number };
+
+export const web = remote('web', {
+  as: 'the web',
+  public: true,
+  redirects: READ_LIMITS.redirects,
+  seconds: READ_LIMITS.downloadSeconds,
+  bytes: FILE_LIMITS.readBytes,
+});
 
 /**
  * One answer names the issues of every source, so a call with several broken ones is fixed at once.
  *
  * @param sources - the posting, the notes and the old CV a call names
  * @returns every document, in the order of the options; else every issue of every source
- * @throws adx's SYSTEM_REFUSED, kind ask, for any other refusal of the system on a file
+ * @throws adx's SYSTEM_REFUSED, kind ask, for a refusal of the system on a file that no other
+ *   path fixes
  */
 export async function documentsOf(sources: {
   posting: string | undefined;
@@ -56,43 +62,39 @@ const sourcesOf = (sources: Parameters<typeof documentsOf>[0]): Source[] => [
 // The kind of a document comes from its content, never from its name.
 async function documentOf(input: Source): Promise<Document | Issues<Role>> {
   const bytes = await bytesOf(input);
-  if (bytes.error !== null) return turned(bytes.error, input);
-  const read = await textOf(bytes.data, input.role);
-  if (read.error !== null) return turned(read.error, input);
-  return { ...input, ...read.data };
+  if (Array.isArray(bytes)) return bytes;
+  const read = await textOf(bytes, input);
+  return Array.isArray(read) ? read : { ...input, ...read };
 }
 
-// A source with a scheme is downloaded, anything else is a file; a relative path starts at the
-// working directory of the process, since adx hands a handler none of the call.
-const bytesOf = ({ role, source }: Source) =>
-  /^[a-z][a-z0-9+.-]*:\/\//i.test(source)
-    ? download(source, NODE_WEB, role)
-    : readBounded(resolve(source), FILE_LIMITS.readBytes, role);
+// A source with a scheme is an address, anything else a path. Which address may be read is
+// adx's to check, not this line's.
+const bytesOf = (input: Source) =>
+  /^[a-z][a-z0-9+.-]*:\/\//i.test(input.source)
+    ? downloaded(input)
+    : readBounded(input, FILE_LIMITS.readBytes);
 
-/** The code of read for each code that core/files.ts, ./web.ts and ./text.ts answer. */
-const TURNED: Record<string, Code | undefined> = {
-  FILE_NOT_FOUND: issue.sourceNotFound,
-  NOT_A_FILE: issue.sourceNotAFile,
-  INPUT_TOO_LARGE: issue.sourceTooLarge,
-  PATH_REFUSED: issue.sourceRefused,
-  UNSUPPORTED_KIND: issue.unsupportedKind,
-  DOCUMENT_UNREADABLE: issue.unreadable,
-  NO_TEXT: issue.noText,
-  URL_NOT_ALLOWED: issue.addressNotAllowed,
-  PRIVATE_ADDRESS: issue.privateAddress,
-  TOO_MANY_REDIRECTS: issue.tooManyRedirects,
-  ENCODING_NOT_ALLOWED: issue.encodingNotAllowed,
-  HTTP_STATUS: issue.httpStatus,
-  NETWORK_FAILED: issue.downloadFailed,
-  SERVER_BUSY: issue.siteBusy,
-};
-
-// A system error only the person solves holds no issue, so it goes to adx whole, which sorts it;
-// a code missing from the list goes the same way, and adx answers it as a bug.
-function turned(refused: Rejection, { role, source }: Source): Issues<Role> {
-  const [found] = refused.issues;
-  const declared = TURNED[found?.code ?? ''];
-  if (found === undefined || declared === undefined)
-    throw failed('Nothing was written.', refused.cause);
-  return [declared.at(role, `${shown(source)}: ${found.message}`)];
+// adx refuses an address by throwing, so the refusal is taken here and the call reads on.
+async function downloaded({ role, source }: Source): Promise<Uint8Array | Issues<Role>> {
+  const got = await $try(() => web.get(source, 'bytes', { at: role }));
+  return got.error === null ? got.data : issuesOf(got.error, role);
 }
+
+/**
+ * adx raises the refusal of an address at the field `at` names, so nothing is placed here.
+ *
+ * @param error - what the download threw
+ * @param role - the field that names the address
+ * @returns the issues of adx's refusal, which stand at that field
+ * @throws the error itself when it is no refusal of this source: a bug, or an issue that stands
+ *   elsewhere
+ */
+function issuesOf(error: Error, role: Role): Issues<Role> {
+  if (error instanceof Refused === false || error.kind === 'bug') throw error;
+  const [first, ...rest] = error.issues.filter(issue => standsAt(issue, role));
+  if (first === undefined || rest.length + 1 !== error.issues.length) throw error;
+  return [first, ...rest];
+}
+
+const standsAt = <F extends string>(issue: Issue, field: F): issue is Issue<F> =>
+  issue.path?.length === 1 && issue.path[0] === field;

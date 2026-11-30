@@ -23,7 +23,7 @@ every other test calls the tool in its own process, through the test kit of adx.
     every file and folder each call writes against `fixtures/behavior.json`.
   - `conformance.api.spec.ts`: runs the checks of adx's test kit on the tool, such as a value
     outside a list, an option given without a value, or a skill file without its frontmatter. It
-    runs in the repository's root, where the examples of `photo set` and `read` find their files.
+    runs in the repository's root, where the example of `read` finds its file.
   - `pdf.api.spec.ts`: checks that the PDF through LibreOffice shows the lines of the Google PDF;
     it is skipped without LibreOffice.
   - `stale.api.spec.ts`: fails when a showcase .docx no longer matches the sha256 in its
@@ -33,7 +33,7 @@ every other test calls the tool in its own process, through the test kit of adx.
 - `fixtures/`: `cv.json`, the reference CV most tests start from, and `behavior.json`, the
   recorded answers of the program.
 - `utils/`: helpers that run oriko in a temporary data folder, build test documents, read the
-  lines of a PDF, and stand in for the network and LibreOffice.
+  lines of a PDF, and stand in for LibreOffice.
 
 ## Example
 
@@ -52,7 +52,8 @@ alone. A change of the answer's shape for every call is best a commit of its own
 > [!WARNING]
 > The golden sees no answer at a terminal, since the calls run without one, no PDF through
 > LibreOffice, no download from the network, and no crash with exit code 2. Other tests cover the
-> first three: `next.api.spec.ts`, `pdf.api.spec.ts` and `web.api.spec.ts`.
+> first three: `next.api.spec.ts`, `pdf.api.spec.ts` and the tests of `read` in
+> `run.api.spec.ts`, which answer a download from a fake of adx's test kit.
 
 After a change to a style, `run.api.spec.ts` fails until the showcase .docx files are built
 again, and `stale.api.spec.ts` until their PDFs are renewed as [Baselines](../docs/baselines.md)

@@ -18,8 +18,9 @@ for the PDF.
 
 - `build.ts`: runs `preview` and `build` on adx, which need the page plan, a style and maybe the
   PDF; `build` writes its file inside the working directory.
-- `oriko.ts`: the tool on adx: its name, its skill, its folders, the table of its commands, and
-  the first steps of `oriko` alone, which follow what the data folder holds.
+- `oriko.ts`: the tool on adx: its name, its skill, its folders, the open web as its one remote,
+  the table of its commands, and the first steps of `oriko` alone, which follow what the data
+  folder holds.
 - `plan.ts`: runs `plan` on adx: it checks the CV and its profile and places every block.
 - `issues.ts`: the errors of `build` on adx: an `--out` file that is no .docx or .pdf, and
   `--credits` without the terminal style.
@@ -52,7 +53,7 @@ answer.
   - [edit/](../edit/README.md): imports `commands.ts`
   - [pdf/](../pdf/README.md): imports `convert.ts`, `limits.ts`
   - [profile/](../profile/README.md): imports `list.ts`, `set.ts`, `show.ts`
-  - [read/](../read/README.md): imports `documents.ts`
+  - [read/](../read/README.md): imports `documents.ts`, `sources.ts`
   - [terminal/](../terminal/README.md): imports `credits.ts`, `docx.ts`, `sheets.ts`
 - **Used by:**
   - [bin/](../bin/README.md): imports `oriko.ts`

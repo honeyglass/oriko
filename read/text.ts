@@ -5,74 +5,80 @@
  * Kind: the kinds oriko reads.
  *
  * The kind comes from the content, never from a file name or a header a server sends. The list
- * holds PDF, Word, HTML and UTF-8 text; a kind nobody planned for is refused.
+ * holds PDF, Word, HTML and UTF-8 text; a kind nobody planned for is refused. Each issue stands at
+ * the field of its source, its message headed by the source.
  *
- * @example const read = await textOf(bytes, 'posting');
+ * @example const read = await textOf(bytes, { role: 'posting', source: 'job.pdf' });
  */
-import { trySync$ } from '@honeyglass/utils/ts';
-import { done, rejected } from '../core/errors.ts';
-import type { Result } from '../core/errors.ts';
-import * as issue from './issues.data.ts';
-import * as coreIssue from '../core/issues.data.ts';
-import { READ_LIMITS } from './limits.ts';
+import { shown, trySync$ } from '@honeyglass/utils/ts';
+import type { Issues } from '../core/issues.ts';
 import { cleanText } from './clean.ts';
 import { docxText } from './docx.ts';
 import { htmlText } from './html.ts';
+import * as issue from './issues.ts';
+import type { Role, Source } from './issues.ts';
+import { READ_LIMITS } from './limits.ts';
 import { pdfText } from './pdf.ts';
 
 export type Kind = 'pdf' | 'docx' | 'html' | 'text';
 
 type Read = { kind: Kind; text: string; replaced: number };
+type Raw = { kind: Kind; text: string };
 
 /**
  * @param bytes - the whole document
- * @param option - the cli option that named it, for the path of an issue
- * @returns its kind and clean text; a refusal for another kind, a broken document or no text
+ * @param source - the field that named it, and the path or address it holds
+ * @returns its kind and clean text; UNSUPPORTED_KIND, DOCUMENT_UNREADABLE, NO_TEXT or
+ *   SOURCE_TOO_LARGE at that field
  */
-export async function textOf(bytes: Buffer, option: string): Promise<Result<Read>> {
-  const raw = await rawText(bytes, option);
-  if (raw.error !== null) return raw;
-  const { text, replaced } = cleanText(raw.data.text);
-  if (text === '') return rejected([issue.noText(option)]);
-  return done({ kind: raw.data.kind, text, replaced });
+export async function textOf(bytes: Uint8Array, source: Source): Promise<Read | Issues<Role>> {
+  const raw = await rawText(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), source);
+  if (Array.isArray(raw)) return raw;
+  const { text, replaced } = cleanText(raw.text);
+  if (text === '') {
+    const message = `The document behind --${shown(source.role)} holds no text, such as a scan`;
+    return issue.atSource(issue.noText, source, message);
+  }
+  return { kind: raw.kind, text, replaced };
 }
+
+const NO_KIND = 'The document is no PDF, Word file, HTML page or UTF-8 text';
+
+const unreadable = (source: Source, kind: string) =>
+  issue.atSource(issue.unreadable, source, `The ${kind} is broken, encrypted or cannot be opened`);
 
 const PDF = Buffer.from('%PDF-');
 const ZIP = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
 
 // One property per kind, tested in this order; the first that holds decides.
-async function rawText(
-  bytes: Buffer,
-  option: string,
-): Promise<Result<{ kind: Kind; text: string }>> {
+async function rawText(bytes: Buffer, source: Source): Promise<Raw | Issues<Role>> {
   if (startsWith(bytes, PDF)) {
     const read = await pdfText(bytes);
-    if (read.error !== null) return rejected([issue.unreadable(option, 'PDF')], read.error);
-    return done({ kind: 'pdf', text: read.data });
+    return read.error === null ? { kind: 'pdf', text: read.data } : unreadable(source, 'PDF');
   }
-  if (startsWith(bytes, ZIP)) return wordText(bytes, option);
+  if (startsWith(bytes, ZIP)) return wordText(bytes, source);
   const decoded = utf8(bytes);
-  if (decoded === null) return rejected([issue.unsupportedKind(option)]);
-  if (HTML_START.test(decoded)) return done({ kind: 'html', text: htmlText(decoded) });
-  return done({ kind: 'text', text: decoded });
+  if (decoded === null) return issue.atSource(issue.unsupportedKind, source, NO_KIND);
+  if (HTML_START.test(decoded)) return { kind: 'html', text: htmlText(decoded) };
+  return { kind: 'text', text: decoded };
 }
 
 const startsWith = (bytes: Buffer, magic: Buffer) => bytes.subarray(0, magic.length).equals(magic);
 
-async function wordText(
-  bytes: Buffer,
-  option: string,
-): Promise<Result<{ kind: Kind; text: string }>> {
+// adx raises nothing for what a document holds, so the unpacked limit keeps a code of oriko.
+async function wordText(bytes: Buffer, source: Source): Promise<Raw | Issues<Role>> {
   const read = await docxText(bytes);
   switch (read.problem) {
     case null:
-      return done({ kind: 'docx', text: read.text });
+      return { kind: 'docx', text: read.text };
     case 'no-word':
-      return rejected([issue.unsupportedKind(option)]);
-    case 'too-large':
-      return rejected([coreIssue.tooLarge(option, READ_LIMITS.documentBytes)]);
+      return issue.atSource(issue.unsupportedKind, source, NO_KIND);
+    case 'too-large': {
+      const message = `The input is larger than ${READ_LIMITS.documentBytes} bytes`;
+      return issue.atSource(issue.sourceTooLarge, source, message);
+    }
     case 'broken':
-      return rejected([issue.unreadable(option, 'Word file')]);
+      return unreadable(source, 'Word file');
   }
 }
 

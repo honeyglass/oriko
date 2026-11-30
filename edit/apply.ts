@@ -11,16 +11,16 @@
  *
  * @example const edited = apply(master, 'block move', { id: 'awards', page: 2 });
  */
-import { check } from '@honeyglass/adx';
+import { atField, check } from '@honeyglass/adx';
 import type { Field, Issue } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
 import type { z } from 'zod';
 import { check as checkCv, laidOver } from '../core/check.ts';
 import { COLUMN } from '../core/cv.limits.ts';
 import { Block, ContactItem, ITEM, ITEM_PATCH, Item, Master, PATCH } from '../core/cv.schema.ts';
-import type { Issue as Found } from '../core/errors.ts';
-import { issueAt, unknownBlock } from '../core/issues.ts';
-import type { Issues } from '../core/issues.ts';
+import { below, unknownBlock } from '../core/issues.ts';
+import type { Found, Issues } from '../core/issues.ts';
+import { keyOf } from '../core/place.ts';
 import type { EditName, INPUT } from './edit.schema.ts';
 import * as issue from './issues.ts';
 
@@ -71,21 +71,18 @@ function checked<F extends string>(
   changed: F,
 ): Master | Issues<F | 'cv'> {
   const result = checkCv(after);
-  if (result.error === null) return after;
-  const old = new Set((checkCv(before).error?.issues ?? []).map(keyOf));
-  const [first, ...rest] = result.error.issues.map(found =>
-    old.has(keyOf(found)) ? inCv(found) : broughtIn(found, changed),
+  if (Array.isArray(result) === false) return after;
+  const earlier = checkCv(before);
+  const old = new Set((Array.isArray(earlier) ? earlier : []).map(keyOf));
+  const [first, ...rest] = result.map(found =>
+    old.has(keyOf(found)) ? below('cv', found) : broughtIn(found, changed),
   );
   return first === undefined ? after : [first, ...rest];
 }
 
-const keyOf = (found: Found) => `${found.code} ${found.path}`;
-
-const inCv = (found: Found) => issueAt(['cv', ...found.path.split('.')], found, Master);
-
 // A duplicate id lies in the id of the new block; any other issue in the change as a whole.
 const broughtIn = <F extends string>(found: Found, changed: F) =>
-  issueAt(found.code === 'DUPLICATE_ID' ? [changed, 'id'] : [changed], found, Master);
+  atField(found, found.code === 'DUPLICATE_ID' ? [changed, 'id'] : [changed]);
 
 const missing = <F extends string>(field: F, id: string) =>
   unknownBlock.at(field, `No block has the id ${shown(id)}`);

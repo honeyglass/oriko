@@ -3,9 +3,9 @@
  *
  * oriko: the tool, whose main() runs one call.
  *
- * adx reads the call, checks it, guards the folders and answers; `oriko schema` is adx's own
- * command, made from these declarations. The skill is named here and lives in
- * `.claude/skills/oriko/`; the tool never reads it.
+ * adx reads the call, checks it, guards the folders and the one remote, the open web, and
+ * answers; `oriko schema` is adx's own command, made from these declarations. The skill is named
+ * here and lives in `.claude/skills/oriko/`; the tool never reads it.
  *
  * @example await oriko.main();
  */
@@ -21,6 +21,7 @@ import { profiles } from '../profile/list.ts';
 import { set as profileSet } from '../profile/set.ts';
 import { show as profileShow } from '../profile/show.ts';
 import { read } from '../read/documents.ts';
+import { web } from '../read/sources.ts';
 import { build, preview } from './build.ts';
 import { hints } from './hints.ts';
 import { next } from './next.ts';
@@ -32,6 +33,7 @@ export const oriko = tool({
   does: 'builds a two-column CV as .docx or PDF from a master file and a profile per job posting',
   skill: 'oriko',
   roots: [home, work, here, files, assets],
+  remotes: [web],
   // What a caller writes and no command takes whole, so a SCHEMA issue inside one names its
   // shape, such as `oriko schema item`; adx knows a shape by its value, the one the input or
   // check() names. block, item and contact share their word with a group: `oriko schema block`
