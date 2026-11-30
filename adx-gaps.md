@@ -73,7 +73,8 @@ Decisions 105 and 106 are built in adx aa213bc, and oriko runs on it: LibreOffic
 `soffice` of `pdf/convert.ts`, listed in `tool({ programs })`, and `toPdf` runs it with
 `soffice.run`, its profile in the folder of the run and the fonts linked in through
 `assets.dir('fonts')`. A test stands in with `fake(soffice, …)`. The log closes W10 and W74, and
-logs W85 to W89, what adx's run answers otherwise than oriko's code did.
+logs W85 to W89, what adx's run answers otherwise than oriko's code did. oriko runs on adx 81379b8
+since, which adds round 6d of decision 99 and changes no code of oriko.
 
 How to read the rest of this file:
 
