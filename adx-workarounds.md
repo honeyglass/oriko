@@ -1512,8 +1512,9 @@ each move, with their sources.
   (measured on macOS by the review and the coordinator: without it the six tests of
   `pdf.api.spec.ts` pass and the PDF of go-e embeds the same fonts at the same size; Linux not
   measured). A link would refuse every PDF of a LibreOffice without that folder beside its
-  program, `CONVERSION_FAILED`, where fontconfig skipped a missing folder. Measured: the six tests of `tests/api/pdf.api.spec.ts` run the real LibreOffice through `run`
-  and match the PDFs of Google Docs, and the first of them fails with `fonts` taken out of `put`.
+  program, `CONVERSION_FAILED`, where fontconfig skipped a missing folder. Measured: the six
+  tests of `tests/api/pdf.api.spec.ts` run the real LibreOffice through `run` and match the PDFs
+  of Google Docs, and the first of them fails with `fonts` taken out of `put`.
   The root `assets` says it holds the fonts too (golden call 2)
 - W75 core/home.ts:34
   gap: a root from envDir takes its option on every command, and adx checks the folder of every
