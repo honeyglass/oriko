@@ -1106,6 +1106,7 @@
           ],
           "remotes": ["web"],
           "variables": [],
+          "programs": [],
           "stored": [],
           "kinds": {
             "fix": {
