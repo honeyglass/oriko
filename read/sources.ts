@@ -3,7 +3,7 @@
  *
  * web: the open web as a remote of adx, which the tool lists.
  * documentsOf: every source of a call, read and turned into text, or every issue of every source.
- * Role, Document: the field that names a source, and one source with its kind and text.
+ * Document: one source with its kind and text.
  *
  * adx reads an address (adx decision 99): through the public remote, over https on port 443 at a
  * public address, checked again at every redirect, and with its own codes at the field of the
@@ -23,7 +23,6 @@ import { READ_LIMITS } from './limits.ts';
 import { textOf } from './text.ts';
 import type { Kind } from './text.ts';
 
-export type { Role } from './issues.ts';
 export type Document = Source & { kind: Kind; text: string; replaced: number };
 
 export const web = remote('web', {

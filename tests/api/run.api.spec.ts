@@ -2194,6 +2194,9 @@ test('read stores a posting from a file or an https address beside its profile',
     [fromWeb.exit, stored(space, 'profiles', 'globex.posting.md')],
     [0, `---\nsource: "${link}"\nkind: html\n---\n\n# Senior Go Engineer\n\nBerlin\n`],
   );
+  // A scheme is a scheme in any case, so this is the same address, and no file.
+  const upper = await call(space, ['read', '--resume', 'HTTPS://jobs.example/1']);
+  assert.deepEqual([upper.exit, Read.parse(upper.answer.result).read[0]?.kind], [0, 'html']);
 });
 
 test('read appends notes beside the CV, and answers an old CV without storing it', async () => {
@@ -2351,6 +2354,9 @@ test('read refuses with every issue of every input, and then stores nothing', as
     [[...posting, 'http://jobs.example/1'], ['URL_NOT_ALLOWED'], 'fix'],
     [[...posting, 'https://127.0.0.1/1'], ['URL_NOT_ALLOWED'], 'fix'],
     [[...posting, 'https://jobs.example/away'], ['URL_NOT_ALLOWED'], 'fix'],
+    // Any scheme makes an address, which adx refuses unless it is https; none makes a file.
+    [[...posting, 'ftp://jobs.example/1'], ['URL_NOT_ALLOWED'], 'fix'],
+    [[...posting, 'file:///etc/hosts'], ['URL_NOT_ALLOWED'], 'fix'],
     [[...posting, 'https://jobs.example/gone'], ['REMOTE_REFUSED'], 'ask'],
     [[...posting, 'https://jobs.example/busy'], ['SERVER_BUSY'], 'retry'],
     [[...posting, at('missing.pdf')], ['SOURCE_NOT_FOUND'], 'fix'],
@@ -2387,6 +2393,39 @@ test('read refuses with every issue of every input, and then stores nothing', as
   );
   const [missing] = (await call(space, ['read'])).answer.issues ?? [];
   assert.equal(missing?.command, 'oriko schema read');
+});
+
+// The web of read follows at most 5 redirects in one try and reads at most 10,000,000 bytes.
+// The 20 seconds of a try cannot be faked: a fake answers at once.
+test('read follows the redirects and reads the bytes the web allows, and refuses one more', async () => {
+  const hops = Object.fromEntries(
+    [0, 1, 2, 3, 4, 5].map(hop => [
+      `GET https://jobs.example/hop${hop}`,
+      reply(302, undefined, { location: `https://jobs.example/hop${hop + 1}` }),
+    ]),
+  );
+  const space = reading({
+    ...hops,
+    'GET https://jobs.example/hop6': PAGE,
+    'GET https://jobs.example/full': new Uint8Array(10_000_000).fill(0xff),
+    'GET https://jobs.example/over': new Uint8Array(10_000_001).fill(0xff),
+  });
+  const cases: [string, number, string | undefined, string | undefined][] = [
+    ['https://jobs.example/hop1', 0, undefined, undefined],
+    ['https://jobs.example/hop0', 1, 'REMOTE_REFUSED', 'ask'],
+    // The bytes at the limit are read, and no text of a kind oriko reads.
+    ['https://jobs.example/full', 1, 'UNSUPPORTED_KIND', 'fix'],
+    ['https://jobs.example/over', 1, 'REMOTE_REFUSED', 'ask'],
+  ];
+  for (const [link, exit, code, kind] of cases) {
+    const answered = await call(space, ['read', '--resume', link]);
+    const [issue] = answered.answer.issues ?? [];
+    assert.deepEqual(
+      [answered.exit, issue?.code, issue?.path, answered.answer.kind],
+      [exit, code, code === undefined ? undefined : 'resume', kind],
+      link,
+    );
+  }
 });
 
 // Only adx's refusal of this one address is an issue of the call; any other refusal adx threw,
