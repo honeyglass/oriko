@@ -17,6 +17,11 @@ each move, with their sources.
   proposal: a tool can raise `SCHEMA` at a path with its own message and name the shape it shows
   kind: workaround
   golden: no difference
+  open: since adx decision 102 (adx 369879b) the pure code raises the issue itself: `schemaIssues` of
+  `core/issues.ts` raises `SCHEMA` through `check()` with `z.never(message)` and the shape, at its
+  place in the file, and adx's `atField` moves it below the field; the issue keeps its shape, so
+  its command stays `oriko schema profile`, `master` or `block` (the tests of
+  tests/api/run.api.spec.ts). The part that always fails stays, since only `check()` raises `SCHEMA`
 - W2 core/load.ts:59
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet"), and a
   stored file read through a root answers adx's refusals, which stand at no field (guide
@@ -769,6 +774,15 @@ each move, with their sources.
   placed below a field after it is made
   kind: workaround
   golden: no difference
+  closed: adx decision 102 (adx 369879b), adx exports `atField` and `issueAnswer`. `core/check.ts` and
+  `core/place.ts` raise issues of adx, at their place in the stored file below `FILE` of
+  `core/issues.ts`, and the caller places each with `atField`: `below(field, found)` for the field
+  that names the file, or a field an edit picks. `layout` of an edit answer is `issueAnswer` of
+  each issue, and `fileOf` of `core/place.ts` reads the code and the path of the issue itself.
+  `core/issues.data.ts`, `read/issues.data.ts`, `core/errors.ts`, `raised`, `turnedEach`,
+  `issueAt` and the table of codes are gone. Kept: `schemaIssues`, since only `check()` raises
+  `SCHEMA` (W1), and `placedEach`, which keeps a list of issues a list of at least one. W82 logs
+  the one hint `layout` now holds
 - W42 core/sources.ts:30
   gap: a step of a hint carries each value checked alone against its source, beside the other
   fields of the refused call, not the carried values together as one call of the target (adx
@@ -831,7 +845,7 @@ each move, with their sources.
   …/h/cvs/sealed.json failed with EACCES", command `oriko show --home …/h --cv` (measured).
   The kind ask stays a taken loss: decision 94 keeps every
   error at a stored file `SYSTEM_REFUSED`, and its message stays as adx builds it (93)
-- W45 read/sources.ts:68
+- W45 read/sources.ts:75
   gap: adx reads a file only inside a root and talks only to a server the tool declares (guide
   "Reading a file", "Wrapping a remote API"; proto/oriko README "`read` reads what adx cannot", adx
   TODO #6)
@@ -852,7 +866,17 @@ each move, with their sources.
   open: a source of `read` is a path or an https address in one field. A `z.union` with `inFile`
   makes the field JSON only, with no option (measured on adx 9de3e5c), so the file part waits
   with the remote of adx decision 99 (coordinator, 2026-11-29, variant B); `readBounded` stays
-- W46 read/sources.ts:74
+  open: adx decision 99 (adx 369879b) closes the download. A source that is an address is read
+  through the public remote `web` of `read/sources.ts`, `remote('web', { as: 'the web', public:
+  true, redirects: 5, seconds: 20, bytes: 10_000_000 })`, with `web.get(address, 'bytes', { at
+  })`; `read/web.ts`, `read/address.ts`, `NODE_WEB` and `pipedBytes` are gone, and W76 to W80
+  log what adx's read answers otherwise than oriko's did. The file part stays open: one field
+  takes a path or an address, and adx has no field for that (a `z.union` with `inFile` goes in
+  through `--json` only, measured on 369879b), so `readBounded` still reads a file at any path,
+  now from `read/files.ts`, its one caller's folder. The line of `read/sources.ts` that tells a
+  path from an address is the one place that does. adx `TODO.md` #27, "a field takes a path or
+  an address", closes it (coordinator, 2026-11-30, variant C)
+- W46 read/issues.ts:50
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet")
   call: `oriko read --resume missing.pdf`, `oriko read --resume <folder>`, `oriko read --resume
   huge.txt` with 10,000,001 bytes, `oriko read --posting http://example.com/job --profile globex`,
@@ -874,7 +898,16 @@ each move, with their sources.
   same gap as: W2
   open: since adx decision 94 (adx 9de3e5c) adx owns `PATH_REFUSED`, so oriko's code of that name
   is `SOURCE_REFUSED` (W72); the other renamed codes wait for decisions 96 and 99 (W19, W45)
-- W47 read/issues.ts:90
+  open: adx decision 99 (adx 369879b) reads the address and raises its own codes at the field of
+  the source, `URL_NOT_ALLOWED`, `NETWORK_FAILED`, `SERVER_BUSY`, `REMOTE_REFUSED` and
+  `ACCESS_REFUSED`, so `ADDRESS_NOT_ALLOWED`, `PRIVATE_ADDRESS`, `DOWNLOAD_FAILED`, `SITE_BUSY`,
+  `HTTP_STATUS`, `TOO_MANY_REDIRECTS` and `ENCODING_NOT_ALLOWED` are gone, and the table
+  `TURNED` of `read/sources.ts` with them (golden calls 2, 111 and 112; W76 to W79). The codes
+  of a file stay, raised by `read/files.ts`: `SOURCE_NOT_FOUND`, `SOURCE_NOT_A_FILE`,
+  `SOURCE_TOO_LARGE` and `SOURCE_REFUSED` (W72), with the messages and hints they had (golden
+  call 116 is the same), and so does `NOTHING_TO_READ`, a check of the command. adx `TODO.md`
+  #27 closes the codes of a file, with W45
+- W47 read/issues.ts:76
   gap: a code has one fixed hint, declared once with `code()` (guide "Refusing bad input with a
   hint"; proto/oriko README "A code has one hint")
   call: `oriko read --posting https://nowhere.example/ --profile acme`, a download that stops
@@ -892,6 +925,9 @@ each move, with their sources.
   kind: workaround
   golden: no difference
   same gap as: W29
+  open: since adx 369879b (decision 99) `DOWNLOAD_FAILED` is gone: a failed download is adx's
+  `NETWORK_FAILED`, with adx's one hint "Call again in a minute" (W77). `DOCUMENT_UNREADABLE` and
+  `SOURCE_TOO_LARGE` keep one hint each, as logged
 - W48 read/documents.ts:85
   gap: adx cannot promise that a dry run sends nothing when the tool's own code sends, and the test
   kit can stand in only for a declared remote (proto/oriko README "`read` reads what adx cannot",
@@ -905,6 +941,14 @@ each move, with their sources.
   on a dry run, as it does for a declared server
   kind: kept own code
   golden: no difference
+  closed: adx decision 99 (adx 369879b), the download goes through the remote `web`, which the tool
+  lists, so the test kit stands in for it: `fake(web, { 'GET https://jobs.example/1': PAGE })`
+  and `reply(302, undefined, { location })` in tests/api/run.api.spec.ts; the `mock.method` on
+  `NODE_WEB` and tests/utils/web.ts are gone, and under the kit a request without a fake goes
+  nowhere. Measured: a dry run of `oriko read --posting https://jobs.example/1 --profile acme`
+  sends one GET of the page, as the real run does, and writes nothing; through a redirect it
+  sends one GET per hop. `conformance` with the tool and a fake of `web` passes "dry runs" with
+  no note. The kit refuses a fake of a public remote for a program it starts (W81)
 - W49 read/documents.ts:68
   gap: the test kit can give a probe no file outside every root, and its probe of `--replace`
   fails an effect whose example stages no `files.write` (guide "Testing your tool", "`--replace`")
@@ -923,6 +967,12 @@ each move, with their sources.
   same gap as: W23
   open: adx decision 104 (adx 9de3e5c) is taken, but the example still names
   `examples/showcase/go-e-senior-backend/posting.md`, since `read` reads no root yet (W45)
+  open: nothing changes on adx 369879b. `read` still reads its file with oriko's own code (W45),
+  which resolves a relative path against the working directory of the process, so no seed of
+  `here` can hold the file of the example: it still names
+  `examples/showcase/go-e-senior-backend/posting.md`, and `conformance` passes while the test
+  runs in the repository's root. Measured: with `fakes: [fake(web, {})]` the tool passes all 15
+  probes there. adx `TODO.md` #27 closes it, with W45
 - W50 read/documents.ts:97
   gap: a write follows a link at its target to a file inside the root and writes through it, while
   the guide says a link at the target is replaced (guide "Files the call names"; adx
@@ -998,7 +1048,7 @@ each move, with their sources.
   closed: adx decision 93 (adx b2894e5): `oriko read --notes …/a.md --cv jane --home …/h` with notes of 10,000,001
   bytes is `STORED_INVALID`, kind ask, at `cv`, "The notes file cvs/jane.notes.md holds more than
   10000000 bytes" (measured). The byte limit stays
-- W54 read/sources.ts:97
+- W54 read/files.ts:83
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet")
   call: `oriko read --resume old.docx`, where the read of `old.docx` fails with a system error
   outside the list of `core/files.ts` that the caller fixes, such as EIO
@@ -1012,6 +1062,8 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W2
+  open: since adx 369879b `readBounded` of `read/files.ts` throws the system error on itself, with
+  the same `failed`; the answer is the same (read in `read/files.ts`, not measured)
 - W55 cli/oriko.ts:55
   gap: the tool called alone, a group alone and `schema` take `--output` and no other option, so
   a root's option cannot move the folder they read; only the root's variable can (guide "Next
@@ -1097,6 +1149,12 @@ each move, with their sources.
   open: adx decision 104 (adx 9de3e5c) is taken; the program is still not probed, since the
   example of `read` resolves its file against the working directory of the process (W49). The
   example of `photo set` names `me.png` of a seed of `here` since W23 closed
+  open: measured on adx 369879b with `seed: { home, here }`: 13 of the 15 probes of the program
+  pass. "raw JSON input" and "dry runs" fail on the example of `read` alone, `SOURCE_NOT_FOUND`,
+  "There is no file …/adx-run-…/work/examples/showcase/go-e-senior-backend/posting.md": `read`
+  reads its file with oriko's own code, against the working directory of the process (W45,
+  W49), and the kit starts the program in a fresh one. So the program is still not probed in
+  the suite. adx `TODO.md` #27 closes it, with W45
 - W58 core/home.ts:21
   gap: a root takes a name and a place, and no text of its own: `schema` names its variable and
   its option, and the option of every command says "the folder of the root home" (adx
@@ -1371,7 +1429,9 @@ each move, with their sources.
   kind: loss
   golden: no difference
   same gap as: W15
-- W72 read/issues.ts:42
+  open: since adx 369879b the list stands in `read/files.ts`, with `readBounded`; `read` alone
+  keeps it, until adx `TODO.md` #27 (W45)
+- W72 read/issues.ts:60
   gap: adx owns `PATH_REFUSED` since decision 94 and refuses a tool that declares a code of that
   name (`DECLARATION`, "the tool makes the code PATH_REFUSED, which is one of adx's own: rename
   it", measured on adx 9de3e5c, for every call), and a tool cannot raise a code adx owns (95)
@@ -1391,6 +1451,9 @@ each move, with their sources.
   open: since adx 91224dc (decision 96) `photo set` reads through the roots `here` and `files` and
   raises adx's `PATH_REFUSED`; `SOURCE_REFUSED` serves the sources of `read` alone, until 99, so
   it moved to `read/issues.ts`
+  open: nothing changes on adx 369879b: a file source of `read` is still read by oriko's own code
+  (W45), so `SOURCE_REFUSED` stays, raised by `read/files.ts`, where `readBounded` and the list
+  of system errors moved from `core/files.ts`. adx `TODO.md` #27 closes it, with W45 and W46
 - W73 classic/photo.ts:31
   gap: a path field follows a link only on the way into its root (adx decision 96), and a read
   follows no link below it (92)
@@ -1435,6 +1498,134 @@ each move, with their sources.
   proposal: adx checks a root only where a call uses it, or a command names the roots it uses
   kind: loss
   golden: no difference
+- W76 read/sources.ts:79
+  gap: every address a public remote refuses is `URL_NOT_ALLOWED`, with the one hint of that code
+  (adx decision 99)
+  call: `oriko read --posting http://example.com/job --profile globex`, `oriko read --posting
+  https://127.0.0.1/job --profile globex`, an address with a port or a user, and a redirect to
+  such an address
+  today: `ADDRESS_NOT_ALLOWED`, "…: The address "http://example.com/job" uses no https", hint
+  "Pass an https:// address without a port, a user or a password, or save the page and pass the
+  file"; `PRIVATE_ADDRESS`, "…: 127.0.0.1 leads to no public address", hint "oriko loads only
+  from the public internet; save the page and pass the file"
+  now: `URL_NOT_ALLOWED` for both, kind fix, at the option of the source: "http://example.com/job
+  is no https address", "https://127.0.0.1/job is no public address", "… names a port other than
+  443", "… holds a user or a password", and for a redirect "GET https://jobs.example/plain of the
+  web: the address a redirect led on to is no https address: 'http://ats.example/job'" (measured).
+  The hint is adx's for every remote, "Give a value that names one item, and an http or https
+  address for the server": it names http, which a public remote does not read, and no longer
+  says to save the page and pass the file
+  proposal: a public remote gets a hint of its own for a refused address, or `URL_NOT_ALLOWED`
+  one that fits both forms of a remote
+  kind: loss
+  golden: calls 111 and 112
+  same gap as: W46
+- W77 read/sources.ts:79
+  gap: adx sorts the answer of a server by its own table (guide "Errors you did not map"), and
+  tries a read again on its own (adx decision 41)
+  call: `oriko read --posting https://jobs.example/gone --profile acme`, whose server answers
+  404, and the same for 403, 500, 503 and a server that is not reached
+  today: 429 and every status from 500 on were `SITE_BUSY`, kind retry, hint "Call again later";
+  any other status outside 2xx `HTTP_STATUS`, kind fix, hint "Check the address, or save the
+  page and pass the file"; no answer `DOWNLOAD_FAILED`, kind retry, with a hint that names the
+  20 seconds; one try, no more
+  now: 408, 429, 502, 503 and 504 are `SERVER_BUSY`, and no answer is `NETWORK_FAILED`, kind
+  retry, hint "Call again in a minute", after adx tried again up to three times, 0.2, 0.4 and
+  0.8 seconds apart; 401 and 403 are `ACCESS_REFUSED`, kind ask; every other status, a 404 and a
+  500 too, is `REMOTE_REFUSED`, kind ask, hint "Ask the person: the server refused the request"
+  (measured for 403, 404, 429, 500 and 503). A wrong address of a page is no longer the agent's
+  to fix: kind ask stops it. The message is adx's, "GET https://jobs.example/gone of the web: the
+  server answered 404 after 0.0 seconds and said '…'", with what the server said, quoted
+  (decision 100). `seconds: 20` holds for one try with its redirects, so a call can take four
+  tries of 20 seconds, where it took 20 at most
+  proposal: a tool can give a status of a public read a kind of its own, as `on` does for a
+  server remote
+  kind: loss
+  golden: no difference
+  same gap as: W47
+- W78 read/sources.ts:29
+  gap: one redirect too many and an answer past `bytes` are `REMOTE_REFUSED` of a public remote
+  (adx decision 99), which has kind ask
+  call: `oriko read --posting https://jobs.example/hop0 --profile acme`, which leads on six
+  times, and `oriko read --posting https://jobs.example/big --profile acme`, whose page holds
+  10,000,001 bytes
+  today: `TOO_MANY_REDIRECTS`, kind fix, hint "Open it in a browser and pass the address it ends
+  at, or save the page and pass the file"; `SOURCE_TOO_LARGE`, kind fix, as for a file
+  now: `REMOTE_REFUSED`, kind ask, at the option of the source, "GET https://jobs.example/hop0 of
+  the web led on more than 5 times after 0.0 seconds, led on to 'https://jobs.example/hop5'", and
+  "GET https://jobs.example/big of the web answered more than 10000000 bytes after 0.0 seconds"
+  (measured); a file of that size is `SOURCE_TOO_LARGE`, kind fix, so the same limit has two
+  kinds
+  proposal: none; decision 99 names `REMOTE_REFUSED` for both and adds no code
+  kind: loss
+  golden: no difference
+  same gap as: W77
+- W79 read/sources.ts:29
+  gap: adx reads the body of an answer by its own rules: gzip, deflate and br decoded, any other
+  encoding as it came (adx `src/node/network.ts`)
+  call: a download whose server names a content encoding outside gzip, x-gzip, deflate and br,
+  or sends a body that does not unpack
+  today: `ENCODING_NOT_ALLOWED`, kind fix, "The server sent the body as "x-unknown"", hint "Save
+  the page and pass the file"; a body that does not unpack `DOCUMENT_UNREADABLE`, kind fix
+  now: the bytes of an encoding adx did not ask for are read as they came, so oriko's check of
+  the kind answers them: `UNSUPPORTED_KIND` for bytes that are no text, or their text; a body
+  that does not unpack is adx's `NETWORK_FAILED`, kind retry, tried again. Read in adx
+  `src/node/network.ts`, not measured: a fake of the kit answers a body, no encoding of it. adx
+  sends no `user-agent`, where oriko sent `user-agent: oriko`
+  proposal: none; which encodings a remote reads is adx's
+  kind: loss
+  golden: no difference
+  same gap as: W77
+- W80 read/issues.ts:33
+  gap: adx's message of an address names the source in adx's words, and a code of the tool
+  cannot take them over (adx decision 99)
+  call: `oriko read --notes a.md --notes missing.md --resume http://jobs.example/1`
+  today: every issue of a source read "<source>: <what is wrong>", whatever raised it
+  now: the same for oriko's own codes, of a file and of a document, such as "missing.md: There is
+  no file <path>/missing.md" and "scan.pdf: The document behind --posting holds no text, such as
+  a scan"; an issue of adx names the address in adx's form, "http://jobs.example/1 is no https
+  address" or "GET https://… of the web: …", so one answer holds two forms. Both stand at the
+  option of their source (measured; the test "read refuses with every issue of every input, and
+  then stores nothing")
+  proposal: none
+  kind: loss
+  golden: no difference
+  same gap as: W76
+- W81 tests/api/conformance.api.spec.ts:31
+  gap: a fake of a public remote answers by the text of an address: the kit resolves no name,
+  answers a status and a body only, and refuses such a fake for a program it starts (adx guide
+  "Testing your tool"; adx decision 99, a known limit)
+  call: `conformance(t, ['node', 'bin/oriko.ts'], { seed, skillFile, fakes: [fake(web, {})] })`,
+  and a test of a name that resolves to a private address or of a server that is not reached
+  today: tests/api/web.api.spec.ts gave the download a resolver and pages of its own, and tested
+  a name that leads to 10.0.0.5, a connection that fails, a body that never ends and a gzip bomb
+  now: with the tool the fake counts the sends of a dry run. The samples of a program with such
+  a fake are refused, `URL_NOT_ALLOWED` (measured), so a probe of the program could count no
+  send; the program is not probed, for its example (W57). oriko tests what a fake can show: an
+  http address, a literal private address, a redirect to http, 404 and 503
+  (tests/api/run.api.spec.ts). The lookup of a name, `NETWORK_FAILED`, the byte limit of a body
+  that streams and a body that unpacks without end are adx's code and adx's tests;
+  tests/api/web.api.spec.ts is gone with the code it tested
+  proposal: the kit serves a public fake to a program it starts, and a fake can refuse to answer
+  kind: loss
+  golden: no difference
+  same gap as: W57
+- W82 core/place.ts:130
+  gap: a code has one fixed hint, and `issueAnswer` answers the hint of the code (adx decision
+  102: one code keeps one kind, one hint and one next step)
+  call: `oriko cv update --cv jane --json '{"pages":1}'`, whose answer lists under `layout` what
+  no longer fits
+  today: `layout` held the issue as oriko's pure code made it, `PAGE_OVERFLOW` with the hint
+  "Hide or shorten blocks of the left column, remove a page pin, or raise "pages""
+  now: `layout` is `issueAnswer` of the issue: the same code, path `pages` and message, "These
+  blocks of the left column land after page 1: campus, freelance, cedar", with the one hint of
+  the code, "Hide or shorten blocks of that column, remove a page pin, or raise "pages""
+  (measured; the test "an edit that overfills the pages is written, and names no step to
+  build"). The message names the column. No other code of `layout` had a hint of its own
+  proposal: an issue can carry a hint of its own beside the hint its code declares
+  kind: loss
+  golden: no difference
+  same gap as: W29
 
 ## Passing outside the golden
 
@@ -1546,6 +1737,10 @@ Every record that differs from the golden before the move, by its call number in
 | 4 to 27, 126 | `schema <command>` for each of the 24 commands, `plan --help` | `options` names `--files`, "the folder of the root files, in place of ORIKO_FILES" | listed: adx decision 96 (adx 91224dc): a root from envDir takes an option of its name (13, 28) |
 | 14 | `schema photo set` | the example names `me.png` in place of `assets/placeholder.png`; `--file` says "the picture, a PNG or JPEG file of at most 20000000 bytes: a relative path starts at the working directory, an absolute one lies there or below the folder of --files, the home folder by default" | listed: adx decision 96 (adx 91224dc), `inFile([here, files], { as: 'photo' })`; log W19, W23 |
 | 118, 119 | `photo set --file me.png --cv jane --dry-run`, `photo set --file me.png --cv jane` | the command of `ALREADY_EXISTS` names the picture from `/`, `--file <ROOT>/work/me.png` | listed: adx decision 96 (adx 91224dc): a step names a path of a list of roots from `/` |
+| 2 | `schema` | `codes` loses `ADDRESS_NOT_ALLOWED`, `PRIVATE_ADDRESS`, `TOO_MANY_REDIRECTS`, `ENCODING_NOT_ALLOWED`, `HTTP_STATUS`, `DOWNLOAD_FAILED` and `SITE_BUSY`; `remotes` names `web`; `limits` names "server redirects", at most 5, "the redirects a public remote follows in one try"; the texts of `posting`, `notes` and `resume` of `read` say "20 seconds a try" | listed: adx decision 99 (adx 369879b), adx reads the address of a source and raises its own codes; log W45, W46, W77 |
+| 11 | `schema read` | `--posting`, `--notes` and `--resume` say "20 seconds a try" in place of "20 seconds" | listed: adx decision 99 (adx 369879b), `seconds` of a remote holds for one try; log W77 |
+| 111 | `read --posting http://example.com/job --profile globex` | `URL_NOT_ALLOWED` in place of `ADDRESS_NOT_ALLOWED`, "http://example.com/job is no https address", hint "Give a value that names one item, and an http or https address for the server"; path and kind are the same | listed: adx decision 99 (adx 369879b), every refused address is `URL_NOT_ALLOWED`; a logged loss: W76 |
+| 112 | `read --posting https://127.0.0.1/job --profile globex` | `URL_NOT_ALLOWED` in place of `PRIVATE_ADDRESS`, "https://127.0.0.1/job is no public address", with the same hint as call 111; path and kind are the same | listed: adx decision 99 (adx 369879b), an address that is not public is `URL_NOT_ALLOWED`, no new code; a logged loss: W76 |
 
 ## Decisions of the coordinator
 
