@@ -12,8 +12,8 @@
  * and every one as the caller places it.
  * schemaIssues: the issues of a failed schema, raised as SCHEMA through adx's check.
  *
- * The check and the page plan know no field of the call, so they raise at FILE, and the caller
- * places each issue (adx decision 102). The place decides the shape a SCHEMA issue names.
+ * The check and the page plan know no field of the call, so they raise at FILE, and the caller,
+ * which knows that field, places each issue. The place decides the shape a SCHEMA issue names.
  *
  * @example return placedEach(found, one => below(file(one), one));
  */
@@ -165,8 +165,9 @@ const shapeAt = (file: Stored, [first, id]: (string | number)[]) =>
   file === 'profile' && first === 'blocks' && id !== undefined ? Block : SHAPE[file];
 
 /**
- * The path of a stored file starts with the field of the call that names the file (adx decision
- * 69), so `blocks.nobody` of the profile is `profile.blocks.nobody`.
+ * The path of a stored file starts with the field of the call that names the file and goes on to
+ * the wrong part, so the caller need not search the file: `blocks.nobody` of the profile is
+ * `profile.blocks.nobody`.
  *
  * @param file - the stored file the issue lies in, and the field of the call that names it
  * @param found - an issue of the check or of the page plan

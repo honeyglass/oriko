@@ -7,7 +7,8 @@
  * photo goes to `cvs/NAME.png`, or to `profiles/NAME.png` for a profile, and the CV or the profile
  * names it. adx writes nothing when the plan refuses; else it stages both files whole and renames
  * them one after the other, so a failed second rename leaves the photo moved, and the answer's state
- * names it. A photo is kept data, so a stored one is replaced only with --replace (adx decision 70).
+ * names it. A photo is kept data that nothing builds again, so a stored one is replaced only with
+ * --replace.
  *
  * adx reads the picture through the roots `here` and `files`, which only read: from the working
  * directory, or below the folder of --files, and never past the photo byte limit.
@@ -52,7 +53,7 @@ export const set = effect({
 
 /**
  * The file that names the photo, where the photo goes, the file's new text, and the field that
- * names the file, where a refusal of the photo stands (adx decision 93).
+ * names the file, where a refusal of the photo stands, so the caller sees which value to change.
  */
 type Owner = { file: File; photo: string; text: string; at: Stored };
 

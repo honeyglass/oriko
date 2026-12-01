@@ -5,10 +5,11 @@
  * documentsOf: every source of a call, read and turned into text, or every issue of every source.
  * Document: one source with its kind and text.
  *
- * adx reads an address (adx decision 99): through the public remote, over https on port 443 at a
- * public address, checked again at every redirect, and with its own codes at the field of the
- * source. One field takes a path or an address, which adx has no field for yet (adx TODO #27),
- * so a file is still read by ./files.ts, at any path and with codes of oriko.
+ * adx reads an address, so an address a call names never reaches a server that is not public:
+ * through the public remote, over https on port 443 at a public address, checked again at every
+ * redirect, and with its own codes at the field of the source. One field takes a path or an
+ * address, which adx has no field for yet (adx TODO #27), so a file is still read by ./files.ts,
+ * at any path and with codes of oriko.
  *
  * @example const read = await documentsOf({ posting: 'job.pdf', notes: [], resume: undefined });
  */

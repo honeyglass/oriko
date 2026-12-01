@@ -4,7 +4,8 @@
  * hints: the command of every issue of NO_CV, UNKNOWN_CV and UNKNOWN_BLOCK, with hint().
  *
  * The three codes lie in core/, which imports no feature, and every feature raises them, while
- * their commands init, cvs and show lie in cv/, so they meet here (adx decision 73).
+ * their commands init, cvs and show lie in cv/, so they meet where the tool is put together, and
+ * the import rule holds with no exception.
  *
  * @example tool({ ..., hints });
  */
@@ -21,6 +22,6 @@ export const hints = [
   hint(unknownCv, () => cvs.step()),
   // The ids of the CV the refused call worked on. adx checks the carried values together as one
   // call of show and leaves out a profile that is not stored yet, as in profile set with a new
-  // name, or one of another CV (adx decision 101).
+  // name, or one of another CV, so the step names only a call that runs.
   hint(unknownBlock, () => show.step().carry('cv', 'profile').lists('block')),
 ];

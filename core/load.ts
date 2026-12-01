@@ -13,7 +13,7 @@
  *
  * Both files are read through the root `home`, which keeps them inside the data folder, with the
  * byte limit of the JSON input. adx refuses a file that is too large or holds no JSON, at the
- * field of the call that names it (adx decision 93).
+ * field of the call that names it, so the caller sees which value to change.
  *
  * @example const loaded = await checked(cv, profile, atFields);
  */
@@ -43,8 +43,8 @@ import { fileOf } from './place.ts';
 export type Checked = { master: Master; cv: unknown; profile: unknown; cvAt: Stored | Root };
 
 /**
- * Where a refusal of a stored file stands (adx decision 93): at the field of the call that names
- * the file, or at the data folder in a list that no field asks for.
+ * Where a refusal of a stored file stands, so the caller sees which value to change: at the field
+ * of the call that names the file, or at the data folder in a list that no field asks for.
  */
 export type At = <F extends Stored>(field: F) => F | Root;
 export const atFields: At = field => field;
@@ -52,7 +52,8 @@ export const atHome: At = () => home;
 
 /**
  * A CV the call names with `--cv`, or the only one, stands at `cv`; one only the profile names
- * stands at `profile`, the field that named it (adx decision 93).
+ * stands at `profile`, the field that named it, since another profile changes that CV and another
+ * `--cv` does not.
  *
  * @param explicit - the name `--cv` gives
  * @param fromProfile - the CV the profile names, or nothing
@@ -62,8 +63,9 @@ export const cvField = (explicit: string | undefined, fromProfile: string | unde
   explicit === undefined && fromProfile !== undefined ? 'profile' : 'cv';
 
 /**
- * An issue inside a stored file stands below the field of the call that names the file (adx
- * decision 69): the unknown block of the profile `broken` stands at `profile.blocks.nobody`.
+ * An issue inside a stored file stands below the field of the call that names the file, at the
+ * wrong part, so the caller need not search the file: the unknown block of the profile `broken`
+ * stands at `profile.blocks.nobody`.
  *
  * @param cv - the name `--cv` gives, which adx found among the stored CVs
  * @param profile - the name `--profile` gives, which adx found among the stored profiles
@@ -177,7 +179,7 @@ export async function profileCvOf(profile: string | undefined, at: 'profile' | R
   return cvOf(await $try(read, { or: undefined, expected: error => error instanceof Refused }));
 }
 
-/** NO_CV, at the data folder, whose place adx adds to the message (adx decision 97). */
+/** NO_CV, at the data folder, which no field names; adx adds its place to the message. */
 export const noStoredCv = () => noCv.at(home, 'The data folder holds no CV');
 
 /**

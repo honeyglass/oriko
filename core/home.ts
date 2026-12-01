@@ -11,10 +11,10 @@
  * follows no link in it. A missing default folder holds no CV and no profile. `--files` and
  * ORIKO_FILES move `files`; `assets` lies beside the code, so no call moves it.
  *
- * A refusal of a file stands at `at` (adx decision 93): the field of the call that names it, or
- * the data folder in a list that no field asks for. A CV only a profile names stands at
- * `profile`. A list read for its names alone reads no entry, so its refusals stand at the data
- * folder.
+ * A refusal of a file stands at `at`, so the caller sees which value to change: the field of the
+ * call that names it, or the data folder in a list that no field asks for. A CV only a profile
+ * names stands at `profile`. A list read for its names alone reads no entry, so its refusals stand
+ * at the data folder.
  *
  * @example const names = await cvNames();
  */

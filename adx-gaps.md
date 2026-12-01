@@ -5,6 +5,9 @@ per gap. The capability and the API form name no tool; "Falls away" says what or
 the gap is closed. "Probe" names a second tool that would need the same; a gap that only oriko
 needs stays oriko's own code and says so.
 
+adx removed its file of decisions, since every decision is built. Decision N means decision N of
+https://github.com/honeyglass/adx/blob/aac7352/design/decisions.md, its last version.
+
 Counts: 89 entries, 15 gaps. By kind: 63 losses, 19 workarounds, 7 kept own code. W61 to W66 were
 logged when oriko took decision 92 (gaps 1 and 15), W67 when it took decisions 98 and 101, W68
 and W69 when it took decision 100, W70 when it took decisions 93 and 97, W71 and W72 when it
@@ -35,8 +38,8 @@ and W60 keep kind ask as a taken loss, since 94 keeps a system error at a stored
 93 says a list that goes on takes the refusal of one read itself, so it stays. W68 stays as a
 taken limit. W70, where the CV only a profile names stands, is closed by the coordinator's
 variant (b): at `profile`, the field that named it. Every gap is built, as the paragraphs below
-say. What adx gets stands in adx, `design/decisions.md`, decisions 92 to 106: that file is the one
-source for the API. adx `TODO.md` #25 built them, after the measurements it names. This file keeps what belongs to oriko: the gaps, the entries behind them and what oriko
+say. What adx gets stood in adx, https://github.com/honeyglass/adx/blob/aac7352/design/decisions.md,
+decisions 92 to 106: that file was the one source for the API. adx `TODO.md` #25 built them, after the measurements it names. This file keeps what belongs to oriko: the gaps, the entries behind them and what oriko
 drops.
 
 Decisions 94 and 104, and the parts of 96 for a path field, are built in adx 9de3e5c, and oriko

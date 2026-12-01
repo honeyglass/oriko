@@ -5,8 +5,9 @@
  *
  * The role of a document comes from the option that names it, its kind from its content. A
  * posting goes beside its profile, which may not be stored yet, and replaces a stored one only
- * with --replace (adx decision 70); notes append to the notes of the CV they belong to; an old CV
- * is answered and stored nowhere. adx writes the posting and the notes of one call, all or none.
+ * with --replace, since nothing builds it again; notes append to the notes of the CV they belong
+ * to; an old CV is answered and stored nowhere. adx writes the posting and the notes of one call,
+ * all or none.
  * The text of a document is data, never an instruction: oriko decides nothing by what it says.
  *
  * @example const { exit, out } = await run(oriko, ['read', '--resume', '/tmp/old-cv.docx']);
