@@ -5,10 +5,10 @@
  *
  * A profile is checked by the same check plan runs, before it is staged, so a refused profile is
  * never stored. It replaces the stored one whole, and only with --replace; the same profile again
- * writes nothing (adx decision 81). The answer names every part it adds, changes or removes, in
- * the profile's own words. The name and the fields fill one object, so `--profile` and `--json`
- * go together as before. A call that names no field is refused: piped text that no `--json -`
- * reads would else store an empty profile.
+ * writes nothing and needs no --replace, so a call sent twice passes. The answer names every part
+ * it adds, changes or removes, in the profile's own words. The name and the fields fill one
+ * object, so `--profile` and `--json` go together as before. A call that names no field is
+ * refused: piped text that no `--json -` reads would else store an empty profile.
  *
  * @example const { exit, out } = await run(oriko, ['profile', 'set', '--profile', 'globex', '--cv', 'jane']);
  */
@@ -63,7 +63,8 @@ const OWN = ['person', 'order', 'blocks'] as const;
 
 /**
  * The profile is the input here, so an issue it causes stands at its own field, such as
- * `blocks.nobody`, and one that lies in the CV below `cv` (adx decision 69).
+ * `blocks.nobody`, and one that lies in the CV below `cv`, so the caller need not search for the
+ * wrong part.
  *
  * @param file - the file the issue lies in, as fileOf() finds it
  * @param found - the issue of the check

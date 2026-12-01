@@ -3,13 +3,13 @@
  *
  * init: the command, which the tool lists under the word init.
  *
- * The CV goes to `cvs/NAME.json` as a new file, and init never replaces one (adx decision 70):
- * `cv update` and the block commands change it. Every CV starts with the one placeholder
- * `placeholder.png`, directly in the data folder, written once when it is missing, so no name
- * of a CV can meet it; one that stands there is read first, so it must be a regular file. adx
- * writes both files or none, the placeholder first, so a CV never names a photo that is not
- * there. The placeholder's bytes are `placeholder.png` of the root `assets`, the folder the
- * package ships, read only when the data folder has none.
+ * The CV goes to `cvs/NAME.json` as a new file, and init never replaces one, since a CV is kept
+ * data that nothing builds again: `cv update` and the block commands change it. Every CV starts
+ * with the one placeholder `placeholder.png`, directly in the data folder, written once when it is
+ * missing, so no name of a CV can meet it; one that stands there is read first, so it must be a
+ * regular file. adx writes both files or none, the placeholder first, so a CV never names a photo
+ * that is not there. The placeholder's bytes are `placeholder.png` of the root `assets`, the
+ * folder the package ships, read only when the data folder has none.
  *
  * @example const { exit, out } = await run(oriko, ['init', '--cv', 'erika', '--json', input]);
  */

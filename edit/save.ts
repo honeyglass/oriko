@@ -5,7 +5,8 @@
  *
  * The CV is read through the root `home`, with the byte limit of the JSON input, and checked
  * against its shape before the edit, so a broken CV is never written. An edit exists to change
- * the CV file, so it updates it with files.update and takes no --replace (adx decision 70).
+ * the CV file, so it updates it with files.update and takes no --replace, which every edit would
+ * need and which would then guard nothing.
  *
  * @example const done = await saved(input.cv, files, master => apply(master, 'block add', input));
  */

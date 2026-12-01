@@ -19,7 +19,8 @@ export const profileChoices = async () => (await profileNames()).map(value => ({
 /**
  * Every block of the stored CV, hidden ones too, with no profile applied, so the hint of an
  * unknown block lists the ids a profile or an edit may name. What keeps the CV from being read,
- * such as NO_CV or CV_REQUIRED, refuses the call, of the kind of its first issue (adx decision 101).
+ * such as NO_CV or CV_REQUIRED, refuses the call, of the kind of its first issue, since a list
+ * without the CV would name no id that holds.
  *
  * @param input - the fields `--cv` and `--profile` of the call, as far as adx found them
  * @returns one choice per block, its id with its kind, section and title, or the refusal

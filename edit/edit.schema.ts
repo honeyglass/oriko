@@ -21,7 +21,7 @@ export const INPUT = {
   'block add': z.strictObject({ cv, block: Block, before: Id.optional(), after: Id.optional() }),
   'block update': z.strictObject({ cv, id: Id, set: z.record(z.string(), z.unknown()) }),
   'block remove': z.strictObject({ cv, id: Id }),
-  // `page` stays a field: an effect has no --page of adx (adx decision 71).
+  // `page` stays a field: adx reserves the name only on a list, which has adx's --page.
   'block move': z.strictObject({
     cv,
     id: Id,

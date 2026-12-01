@@ -126,7 +126,7 @@ export function fit(master: Master): Fit {
   return { fits: found.length === 0, layout: found.map(asData) };
 }
 
-// adx reads an issue back as data (decision 102); its path here leads into the CV, not to FILE.
+// adx reads an issue back as the data an answer holds; its path leads into the CV, not to FILE.
 function asData(found: Found) {
   const { code, message, hint } = issueAnswer(found);
   return { code, path: within(found).join('.'), message, hint };

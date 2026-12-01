@@ -4,6 +4,11 @@ Each place where oriko on adx meets a gap of adx: what oriko builds around it wi
 offers, the code of its own it keeps, or the behavior it loses, and the golden differences of
 each move, with their sources.
 
+adx removed the files this log cites; their last versions stay readable. Decision N means
+decision N of https://github.com/honeyglass/adx/blob/aac7352/design/decisions.md, and the
+proto/oriko README means https://github.com/honeyglass/adx/blob/bcf7b60/proto/oriko/README.md,
+adx's sketch of oriko.
+
 - W1 core/issues.ts:208
   gap: a tool cannot raise `SCHEMA` itself; adx owns the code, and only `check()` raises it,
   against a schema (decision 78, guide "Input that has parts")
@@ -1441,7 +1446,7 @@ each move, with their sources.
   now: `STORED_INVALID` at `cv`, "The CV cvs/bad.json holds no JSON", command `oriko plan --profile
   p --home …/bad --cv`; that list names bad and jane, and `--cv jane` beside the profile is
   `CV_MISMATCH` (measured). oriko places the CV at `cv` for every command, as adx's sketch
-  `proto/oriko/core/home.ts` does
+  https://github.com/honeyglass/adx/blob/bcf7b60/proto/oriko/core/home.ts does
   proposal: the coordinator decides between (a) `cv` as now, and (b) `profile` for a CV that only
   the profile names: the step then lists the profiles, and another profile can name another CV
   kind: loss

@@ -6,7 +6,8 @@
  *
  * Both combine the page plan of core/ with a look of classic/ or terminal/ and with pdf/, so they
  * live in cli/, where features meet. The file of build is derived: every build makes it again
- * from the CV, so it is replaced without --replace (adx decision 70), and others may read it.
+ * from the CV, so it is replaced without --replace, which every call would need and which would
+ * then guard nothing, and others may read it.
  *
  * @example const { exit, out } = await run(oriko, ['build', '--out', 'cv.docx']);
  */
@@ -148,7 +149,8 @@ async function planned(
 async function rendered({ loaded, plan }: Sheet, style: (typeof STYLES)[number], engine: Engine) {
   if (style === 'terminal') return renderTerminal(loaded.master, plan);
   // The photo lies in the file that holds `person.photo`: the profile when it sets one. A
-  // refusal of the photo stands where that file stands (adx decision 93).
+  // refusal of the photo stands where that file stands, at the field that named it, so the caller
+  // sees which value to change.
   const file = fileOf(
     loaded.cv,
     loaded.profile,

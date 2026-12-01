@@ -195,10 +195,10 @@ test('a CV is chosen by --cv, by the profile, or as the only one', async () => {
   assert.deepEqual((await call(space, ['plan', '--cv', 'nobody'])).codes, ['NOT_IN_LIST']);
 });
 
-// The field that named a CV is where a refusal of its file stands (adx decision 93): --cv, or
-// the profile when only the profile names it, whose step then lists the profiles. The same holds
-// for every reader of such a CV: plan, show and its --block, the notes of read, and the photo the
-// CV names in build.
+// The field that named a CV is where a refusal of its file stands, so the caller sees which value
+// to change: --cv, or the profile when only the profile names it, whose step then lists the
+// profiles. The same holds for every reader of such a CV: plan, show and its --block, the notes of
+// read, and the photo the CV names in build.
 test('a CV file stands at --cv when the call names it, else at the profile that names it', async () => {
   const space = workspace();
   const a = join(space.cwd, 'a.md');
@@ -243,7 +243,8 @@ test('a CV file stands at --cv when the call names it, else at the profile that 
 // A missing default folder holds no CV; ORIKO_HOME moves the folder as --home does.
 test('plan finds the data folder by --home, by ORIKO_HOME, or holds no CV in a missing one', async () => {
   const space = workspace();
-  // NO_CV stands at the data folder, and adx ends its message with the folder (adx decision 97).
+  // NO_CV stands at the data folder, which no field of the call names, and adx ends its message
+  // with the folder.
   const missing = JSON.parse((await run(oriko, ['plan'])).out);
   const folder = missing.issues?.[0]?.message.replace(/^The data folder holds no CV, in /, '');
   assert.equal(folder.endsWith('/.oriko'), true, folder);
@@ -1941,7 +1942,7 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
   );
   assert.deepEqual(readdirSync(join(space.cwd, 'reports')), []);
   // adx answers a folder the caller may not write to as the person's to solve, at the field of
-  // the file (adx decision 93).
+  // the file, so the caller sees which value led there.
   chmodSync(join(space.home, 'cvs'), 0o555);
   const edit = await call(space, ['block', 'remove', '--json', JSON.stringify({ id: 'awards' })]);
   const [refused] = edit.answer.issues ?? [];
@@ -2107,7 +2108,8 @@ test('init refuses a link or a folder at the CV or at the placeholder, and write
 });
 
 // The root assets holds the files oriko ships, so a missing one is a broken install, which no
-// call fixes (adx decision 96). The test makes adx look for each shipped file in a missing folder.
+// call fixes, since no field of the call chose the file. The test makes adx look for each shipped
+// file in a missing folder.
 test('a missing icon or placeholder photo oriko ships is a bug at the root assets', async t => {
   const file = assets.file.bind(assets);
   t.mock.method(assets, 'file', (rel: string, named: Parameters<typeof file>[1]) =>
@@ -2532,7 +2534,8 @@ test('read replaces a link at the posting only with --replace, and appends no no
     ...flags,
   ];
   const acme = readFileSync(join(profiles, 'acme.json'));
-  // The posting stands at the profile it belongs to, the notes at their CV (adx decision 93).
+  // The posting stands at the profile it belongs to, the notes at their CV: each refusal stands at
+  // the field that named its file.
   const cases: [string[], string, string][] = [
     [posting('linked'), 'ALREADY_EXISTS', 'profile'],
     [posting('nowhere'), 'ALREADY_EXISTS', 'profile'],
@@ -2628,7 +2631,7 @@ test('profile set stores a checked profile and names what it adds, changes and r
     ],
   );
   assert.equal(stored(space, 'profiles', 'globex.json'), `${JSON.stringify(fresh, null, 2)}\n`);
-  // The same profile again writes nothing and needs no --replace (adx decision 81).
+  // The same profile again writes nothing and needs no --replace, so a call sent twice passes.
   const again = await call(space, profileSet('globex', fresh));
   assert.deepEqual(
     [again.exit, z.looseObject({ unchanged: z.boolean() }).parse(again.answer.result).unchanged],
