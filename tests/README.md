@@ -16,9 +16,10 @@ every other test calls the tool in its own process, through the test kit of adx.
 ## Modules
 
 - `api/`: one spec file per topic, named `*.api.spec.ts`, and one type test per topic, named
-  `*.api.tst.ts`, which [TSTyche](https://tstyche.org) runs against oriko's real modules. A case
-  that must not compile carries a `@ts-expect-error` with a fragment of the one error it expects,
-  and TSTyche fails when the error is missing or another one stands there. The ones to know first:
+  `*.api.tst.ts`, which [TSTyche](https://tstyche.org) runs against oriko's real modules. Each case
+  is an `expect(...).type` assertion, such as `.not.toBeCallableWith(...)`, and a refused call
+  stands beside a valid form of the same call, so it cannot pass for an unrelated reason. The ones
+  to know first:
   - `layout.api.spec.ts`: fails when a folder imports from a folder it must not.
   - `run.api.spec.ts`: runs the commands, and checks that each example builds the showcase .docx
     byte for byte.
