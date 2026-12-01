@@ -1,17 +1,35 @@
 # TODO
 
 Open work on oriko, the CLI and its skill.
-<!-- last item number: 28 -->
+<!-- last item number: 34 -->
 
 ## Next
 
 - #17
+
+## Bugs
+
+- [ ] #33 Place the patch issue of a profile at a key the profile does not hold under that profile, which caused it, not under `cv` (added 2026-12-01)
+      'core/place.ts'
+- [ ] #34 Remove the temp folders of the tests: workspace() makes an oriko-home-* and an oriko-cwd-* folder per test, and nothing removes them (12,827 in the user temp folder and 37,543 in /tmp on 2026-12-01); clean up in afterEach or afterAll, whichever fits how the tests are built; some tests leave cvs/ read-only, so the cleanup makes it writable first (added 2026-12-01)
+      'tests/utils/cli.ts'
 
 ## Tools
 
 - [ ] #28 Move the folder README tool of tools/readmes/ into @honeyglass/utils and use it in every repository under honeyglass/, all of which follow the layout of oriko and of lean-code's make-repo; enforce it locally, such as through lint-staged, and in CI once utils ships it; each repository passes its own settings, today 'OPTIONS' in 'tools/readmes/update.ts': the folders without a README ('skip') and the extra pages whose links it checks ('pages'); after #27 (added 2026-11-19)
       after:#27
       'tools/readmes/'
+
+## Migration to adx
+
+- [ ] #29 Give the stored CVs and profiles a "version" field through adx's stored kinds, as a step of its own after the migration onto adx, so the golden of tests/fixtures/behavior.json shows that one change alone; the files stay indented, since people edit them by hand (added 2026-11-23)
+      Planned for later (the person, 2026-11-23): stored comes only when the format of the CV or the profile changes; the migration writes both as plain JSON files, as adx's proto/oriko does
+- [ ] #30 Make --cv and --profile global input of every command, with global: false on init, as adx's global({ input, values }) allows; today each command puts the fields of core/options.ts into its own input (adx-gaps.md gap 12d, adx-workarounds.md W7) (added 2026-11-30)
+      'core/options.ts', 'core/sources.ts'
+- [ ] #31 Give "no profile" a code of its own, as NO_CV is for no CV, so 'oriko plan --profile acme' in a data folder without a profile names the step to store one instead of adx's NOT_IN_LIST with an empty list (adx-gaps.md gap 8d, adx-workarounds.md W8) (added 2026-11-30)
+      'core/sources.ts'
+- [ ] #32 Give SOURCE_TOO_LARGE a hint per limit, a file of over 10,000,000 bytes and a Word file that unpacks to over 5,000,000 bytes, by a code of its own per limit, since adx gives a code one fixed hint (decision 102, adx-workarounds.md W47) (added 2026-11-30)
+      'read/issues.ts', 'read/limits.ts'
 
 ## Community
 
