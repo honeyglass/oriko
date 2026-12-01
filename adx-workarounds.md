@@ -1162,7 +1162,7 @@ each move, with their sources.
   `ORIKO_HOME=…/esc<ESC>x oriko cvs --output text` prints `--home $'…/esc\033x'` in its `Next:`
   block; no answer holds the raw character (measured). bash reads each back as the one argument.
   U+2800 stays as itself (W68)
-- W57 tests/api/conformance.api.spec.ts:30
+- W57 tests/api/conformance.api.spec.ts:41
   gap: the test kit can give a probe of a program no file outside every root: it starts the
   program in a fresh, empty working directory and copies only the seed into the data folder, and
   its samples hold no files for the working directory (adx `src/test/program.ts`, guide "Testing
@@ -1191,6 +1191,13 @@ each move, with their sources.
   the suite. adx `TODO.md` #27 closes the file part, with W45; the probe of the program then
   still meets W81: the kit refuses for a program it starts the public fake `fake(web, {})` that
   the tool's own conformance runs with (W49), and no adx `TODO.md` item covers that
+  closed: oriko probes the program, tests/api/conformance.api.spec.ts:41. The test copies
+  `examples/showcase/go-e-senior-backend/posting.md` into the seed of `here`, and the kit copies
+  that seed into the working directory it starts the program in, so the example of `read` finds
+  its file there. Measured on adx 81379b8 without a fake of `web`: all 15 probes of the program
+  pass, none fails; "dry runs" notes "no recorder for "web"", so it counts no send (W81). Without
+  the posting in the seed, "raw JSON input" and "dry runs" fail with `SOURCE_NOT_FOUND`. The
+  probe of the program takes 80 to 100 s, the tool's 2 s
 - W58 core/home.ts:21
   gap: a root takes a name and a place, and no text of its own: `schema` names its variable and
   its option, and the option of every command says "the folder of the root home" (adx
@@ -1676,7 +1683,7 @@ each move, with their sources.
   golden: no difference
   same gap as: W76
   open: taken: decision 99, a message of a remote names the whole address in adx's form
-- W81 tests/api/conformance.api.spec.ts:31
+- W81 tests/api/conformance.api.spec.ts:37
   gap: a fake of a public remote answers by the text of an address: the kit resolves no name,
   answers a status and a body only, and refuses such a fake for a program it starts (adx guide
   "Testing your tool"; adx decision 99, a known limit)
@@ -1697,6 +1704,8 @@ each move, with their sources.
   golden: no difference
   same gap as: W57
   open: no decision or adx `TODO.md` item covers it; the person decides at the end
+  open: since W57 closed, the program is probed without the fake of `web`, so its probe of "dry
+  runs" counts no send ("no recorder for "web""); the tool's probe counts them
 - W82 core/place.ts:131
   gap: a code has one fixed hint, and `issueAnswer` answers the hint of the code (adx decision
   102: one code keeps one kind, one hint and one next step)

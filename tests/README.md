@@ -25,9 +25,10 @@ every other test calls the tool in its own process, through the test kit of adx.
   - `behavior.api.spec.ts`: starts `bin/oriko.ts` for every call in `utils/behavior.ts`, in a
     home with the reference CV and in an empty one, and checks stdout, stderr, the exit code and
     every file and folder each call writes against `fixtures/behavior.json`.
-  - `conformance.api.spec.ts`: runs the checks of adx's test kit on the tool, such as a value
-    outside a list, an option given without a value, or a skill file without its frontmatter. It
-    runs in the repository's root, where the example of `read` finds its file.
+  - `conformance.api.spec.ts`: runs the checks of adx's test kit on the tool and on the program
+    `bin/oriko.ts`, such as a value outside a list, an option given without a value, or a skill
+    file without its frontmatter. The tool runs in the repository's root, where the example of
+    `read` finds its file; the program finds it in the seed of `here`, and takes about 80 s.
   - `pdf.api.spec.ts`: checks that the PDF through LibreOffice shows the lines of the Google PDF;
     it is skipped without LibreOffice.
   - `stale.api.spec.ts`: fails when a showcase .docx no longer matches the sha256 in its

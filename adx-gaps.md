@@ -60,8 +60,9 @@ are seven codes of `read`; the pure code raises issues of adx, which `atField` p
 closes W41 and W48, and logs W76 to W84, what adx's read of an address and `issueAnswer` answer
 otherwise than oriko's code did. A source that is a file stays on `readBounded`, now in
 `read/files.ts`, with its four codes: adx has no field that takes a path or an address (adx
-`TODO.md` #27), so W45, W46, W49, W54, W57 and W72, and the read part of W71, stay open for the
-file (the coordinator, variant C).
+`TODO.md` #27), so W45, W46, W49, W54 and W72, and the read part of W71, stay open for the
+file (the coordinator, variant C). W57 is closed without #27: the probe of the program finds the
+posting of the example in the seed of `here` (gap 13).
 
 oriko runs on adx c372ad0 since: adx refuses an answer in an encoding it does not read,
 `REMOTE_REFUSED`, where it read the bytes as they came, and every request names the tool,
@@ -300,15 +301,17 @@ from the seed (13b).
 - API form: `conformance(t, target, { seed, work: 'tests/work' })`.
 - Probe: passes. Any tool with a path field has an example that needs a file.
 - Falls away: the two examples that name a file of the package relative to its root; the
-  program is checked by the kit again (13 of 15 probes pass today).
+  program is checked by the kit again (it is, since W57 closed).
   104 is built in adx 9de3e5c and oriko takes it: `seed: { home, here }`. The example of
   `photo set` names `me.png` from the seed of `here`, and W23 ends. The example of `read` and the
   probes of the program wait with the file part of `read` for 99 (W49, W57).
   On adx 369879b nothing changes for them: the file of `read` stays on oriko's own code, so its
   example names a file of the package, and 13 of the 15 probes of the program pass (measured);
-  W49 and W57 wait for adx `TODO.md` #27. W81 logs that the kit refuses a fake of a public
-  remote for a program it starts, so after #27 the probe of the program still meets W81, which no
-  adx `TODO.md` item covers.
+  W49 waits for adx `TODO.md` #27. On adx 81379b8 the test copies that posting into the seed of
+  `here`, the working directory the kit starts the program in, so all 15 probes of the program
+  pass (measured, 80 to 100 s) and W57 ends without #27. W81 logs that the kit refuses a fake of
+  a public remote for a program it starts, so the probe of the program counts no send of a dry
+  run, which no adx `TODO.md` item covers.
 
 ## 14. A named command shows an invisible character raw
 
