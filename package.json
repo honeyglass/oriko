@@ -24,21 +24,21 @@
   "dependencies": {
     "@honeyglass/adx": "github:honeyglass/adx#81379b8816efe6f5f2c6ddb7a430ed23a0a780ed",
     "@honeyglass/utils": "github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf",
-    "docx": "9.15.3",
+    "docx": "9.16.1",
     "jpeg-js": "0.4.4",
     "jszip": "3.10.2",
     "parse5": "8.1.1",
     "pngjs": "7.0.0",
-    "unpdf": "2.1.0",
-    "zod": "4.6.5"
+    "unpdf": "2.2.3",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "@types/pngjs": "6.0.5",
-    "lint-staged": "17.6.0",
-    "micromark": "4.0.2",
+    "lint-staged": "17.6.2",
+    "micromark": "4.0.3",
     "micromark-extension-gfm": "3.0.0",
-    "prettier": "3.9.10",
+    "prettier": "3.10.1",
     "tstyche": "7.2.5",
     "typescript": "5.9.3"
   },
