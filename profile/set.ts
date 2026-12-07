@@ -7,12 +7,12 @@
  * never stored. It replaces the stored one whole, and only with --replace; the same profile again
  * writes nothing and needs no --replace, so a call sent twice passes. The answer names every part
  * it adds, changes or removes, in the profile's own words. The name and the fields fill one
- * object, so `--profile` and `--json` go together as before. A call that names no field is
- * refused: piped text that no `--json -` reads would else store an empty profile.
+ * object, so `--profile` and `--input` go together as before. A call that names no field is
+ * refused: piped text that no `--input -` reads would else store an empty profile.
  *
- * @example const { exit, out } = await run(oriko, ['profile', 'set', '--profile', 'globex', '--cv', 'jane']);
+ * @example const { exitCode, stdout } = await run(oriko, ['profile', 'set', '--profile', 'globex', '--cv', 'jane']);
  */
-import { Refused, effect, fresh, schema } from '@honeyglass/adx';
+import { Refused, effect, existing, schema } from '@honeyglass/adx';
 import type { File, Issue } from '@honeyglass/adx';
 import { $try, trySync$ } from '@honeyglass/utils/ts';
 import { z } from 'zod';
@@ -24,14 +24,14 @@ import { below, oversized, placedEach, placedIn, within } from '../core/issues.t
 import type { Found, Stored } from '../core/issues.ts';
 import { storedCv } from '../core/load.ts';
 import { fileOf, fit } from '../core/place.ts';
-import { cvChoices } from '../core/sources.ts';
+import { cvValues } from '../core/sources.ts';
 import * as issue from './issues.ts';
 
 export const set = effect({
-  does: 'stores the profile of one job posting, checked against its CV',
+  description: 'stores the profile of one job posting, checked against its CV',
   input: z.object({ profile: Id.describe('the name of the profile'), ...Profile.shape }),
   example: { profile: 'globex', cv: 'jane', blocks: { freelance: { hidden: true } } },
-  values: { profile: fresh(profileNames), cv: cvChoices },
+  values: { profile: existing(profileNames), cv: cvValues },
   check: input => [...oversized(input), ...(namesAField(input) ? [] : [nothingToStore()])],
   plan: async ({ profile: name, ...profile }, { files, refuse }) => {
     const cv = await storedCv(profile.cv);
@@ -77,7 +77,7 @@ function placed(file: Stored, found: Found): Issue<'cv' | (typeof OWN)[number]> 
   return below('cv', found);
 }
 
-// The text of the stored profile; a link, a folder or a special file holds none, and the write
+// The text of the stored profile; a link, a directory or a special file holds none, and the write
 // replaces or refuses it itself.
 async function storedText(file: File) {
   if (file.exists === false) return undefined;

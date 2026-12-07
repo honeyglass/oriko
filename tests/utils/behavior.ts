@@ -3,11 +3,11 @@
  *
  * Each call runs `node bin/oriko.ts` as a person or an agent starts it. The calls of a scenario
  * share one home and one working directory in order, so a later call sees what an earlier one
- * wrote: 'seeded' starts with the reference CV, 'empty' with a home that has no data folder.
- * A record holds the arguments, the exit code, stdout, stderr and every file or folder the call
+ * wrote: 'seeded' starts with the reference CV, 'empty' with a home that has no data directory.
+ * A record holds the arguments, the exit code, stdout, stderr and every file or directory the call
  * created, wrote or removed: a text file by its lines, any other file by its sha256.
  *
- * behaviorOf: runs every scenario in a fresh folder and answers the records.
+ * behaviorOf: runs every scenario in a fresh directory and answers the records.
  * BEHAVIOR_URL: the recorded golden, tests/fixtures/behavior.json; pnpm behavior:update records it.
  *
  * @example assert.deepEqual(behaviorOf(), JSON.parse(readFileSync(BEHAVIOR_URL, 'utf8')));
@@ -49,7 +49,7 @@ type Call = { argv: string[]; stdin?: string };
 
 type Scenario = 'seeded' | 'empty';
 
-/** Every command and every shape `oriko schema` names. */
+/** Every command and every schema `oriko schema` names. */
 const SCHEMA_NAMES = [
   'schema',
   'cvs',
@@ -84,7 +84,7 @@ const SCHEMA_NAMES = [
 ];
 
 const edit = (command: string, input: object): Call => ({
-  argv: [...command.split(' '), '--cv', 'erika', '--json', JSON.stringify(input)],
+  argv: [...command.split(' '), '--cv', 'erika', '--input', JSON.stringify(input)],
 });
 
 /** The calls on the reference CV, in their order; the commands that write change what later ones read. */
@@ -131,11 +131,11 @@ const SEEDED: Call[] = [
   { argv: ['cvs', 'extra'] },
   { argv: ['cvs', '--output', 'text'] },
   { argv: ['plan', '--profile', 'broken', '--output', 'text'] },
-  { argv: ['init', '--cv', 'erika', '--dry-run', '--json', '-'], stdin: NEW_CV },
-  { argv: ['init', '--cv', 'erika', '--json', NEW_CV] },
-  { argv: ['init', '--cv', 'erika', '--json', NEW_CV] },
+  { argv: ['init', '--cv', 'erika', '--dry-run', '--input', '-'], stdin: NEW_CV },
+  { argv: ['init', '--cv', 'erika', '--input', NEW_CV] },
+  { argv: ['init', '--cv', 'erika', '--input', NEW_CV] },
   { argv: ['init', '--cv'] },
-  { argv: ['init', '--cv', 'x', '--json', '{'] },
+  { argv: ['init', '--cv', 'x', '--input', '{'] },
   { argv: ['init', '--cv', 'x'] },
   { argv: ['cvs'] },
   { argv: ['plan'] },
@@ -157,14 +157,14 @@ const SEEDED: Call[] = [
   edit('block update', { id: 'tools', set: { section: 'Werkzeuge' } }),
   edit('block move', { id: 'tools', before: 'skills' }),
   edit('block remove', { id: 'tools' }),
-  { argv: ['profile', 'set', '--profile', 'globex', '--json'] },
+  { argv: ['profile', 'set', '--profile', 'globex', '--input'] },
   {
     argv: [
       'profile',
       'set',
       '--profile',
       'globex',
-      '--json',
+      '--input',
       '{"cv":"jane","blocks":{"freelance":{"hidden":true}}}',
     ],
   },
@@ -174,7 +174,7 @@ const SEEDED: Call[] = [
       'set',
       '--profile',
       'globex',
-      '--json',
+      '--input',
       '{"cv":"jane","blocks":{"freelance":{"hidden":true}}}',
     ],
   },
@@ -185,7 +185,7 @@ const SEEDED: Call[] = [
       '--profile',
       'globex',
       '--replace',
-      '--json',
+      '--input',
       '{"cv":"jane","order":["awards"]}',
       '--dry-run',
     ],
@@ -196,11 +196,11 @@ const SEEDED: Call[] = [
       'set',
       '--profile',
       'globex',
-      '--json',
+      '--input',
       '{"cv":"jane","blocks":{"nobody":{"hidden":true}}}',
     ],
   },
-  { argv: ['profile', 'set', '--profile', 'initech', '--json', '-'], stdin: '{"cv":"jane"}' },
+  { argv: ['profile', 'set', '--profile', 'initech', '--input', '-'], stdin: '{"cv":"jane"}' },
   { argv: ['profile', 'show', '--profile', 'globex'] },
   { argv: ['profile', 'show', '--profile', 'nope'] },
   { argv: ['read', '--posting', 'posting.txt', '--profile', 'globex'] },
@@ -231,7 +231,7 @@ const SEEDED: Call[] = [
 const EMPTY: Call[] = [
   { argv: [] },
   { argv: ['cvs'] },
-  { argv: ['init', '--cv', 'erika', '--json', NEW_CV] },
+  { argv: ['init', '--cv', 'erika', '--input', NEW_CV] },
   { argv: ['cvs'] },
 ];
 
@@ -241,11 +241,11 @@ const EMPTY: Call[] = [
  */
 type Text = { json: unknown } | { lines: string[] };
 
-/** One path a call touched: a text file, any other file, a folder, or removed. */
+/** One path a call touched: a text file, any other file, a directory, or removed. */
 type Touched =
   | { lines: string[]; mode: string }
   | { sha256: string; mode: string; bytes: number }
-  | { folder: true; mode: string }
+  | { directory: true; mode: string }
   | 'removed';
 
 /** A path as it lies on disk, with the time it was last written, which only says whether a call wrote it. */
@@ -255,13 +255,13 @@ type Behavior = {
   scenario: Scenario;
   argv: string[];
   stdin: string | null;
-  exit: number | null;
+  exitCode: number | null;
   stdout: Text;
   stderr: Text;
   files: Record<string, Touched>;
 };
 
-/** Runs every scenario in a fresh folder, under the umask of CI. */
+/** Runs every scenario in a fresh directory, under the umask of CI. */
 export const behaviorOf = (): Behavior[] => {
   const mask = process.umask(UMASK);
   const records = trySync$(() => [...scenarioOf('seeded', SEEDED), ...scenarioOf('empty', EMPTY)]);
@@ -310,22 +310,22 @@ function recorded(root: string, home: string, cwd: string, { argv, stdin }: Call
   return {
     argv,
     stdin: stdin ?? null,
-    exit: ran.status,
+    exitCode: ran.status,
     stdout: shown(ran.stdout),
     stderr: shown(ran.stderr),
     files: touchedBetween(before, treeOf(root)),
   };
 }
 
-/** The paths a call created, wrote, changed the mode of, or removed; a folder counts only when created or removed. */
+/** The paths a call created, wrote, changed the mode of, or removed; a directory counts only when created or removed. */
 function touchedBetween(before: Record<string, Entry>, after: Record<string, Entry>) {
   const files: Record<string, Touched> = {};
   for (const [path, entry] of Object.entries(after)) {
     const old = before[path];
     const isWritten = old === undefined || old.written !== entry.written;
     const isChanged = JSON.stringify(old?.touched) !== JSON.stringify(entry.touched);
-    const isFolder = typeof entry.touched === 'object' && 'folder' in entry.touched;
-    if (isChanged || (isWritten && isFolder === false)) files[path] = entry.touched;
+    const isDirectory = typeof entry.touched === 'object' && 'directory' in entry.touched;
+    if (isChanged || (isWritten && isDirectory === false)) files[path] = entry.touched;
   }
   for (const path of Object.keys(before)) if (after[path] === undefined) files[path] = 'removed';
   return files;
@@ -346,7 +346,7 @@ function treeOf(root: string) {
 }
 
 function touchedOf(path: string, isFile: boolean, mode: string): Touched {
-  if (isFile === false) return { folder: true, mode };
+  if (isFile === false) return { directory: true, mode };
   const bytes = readFileSync(path);
   if (TEXT.has(extname(path))) return { lines: bytes.toString('utf8').split('\n'), mode };
   const sha256 = createHash('sha256').update(bytes).digest('hex');
@@ -365,7 +365,7 @@ const notRun = (argv: string[], cause: Error) =>
     step: 'behavior',
     reason: `oriko ${argv.join(' ')} did not finish within ${TIMEOUT_MS} ms or did not start`,
     next: 'Run the call by hand in a fresh home and fix the program; the golden is not to blame',
-    state: 'The recording stopped and its folder is removed; the golden is unchanged.',
+    state: 'The recording stopped and its directory is removed; the golden is unchanged.',
     cause,
   });
 

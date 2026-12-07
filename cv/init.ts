@@ -5,15 +5,15 @@
  *
  * The CV goes to `cvs/NAME.json` as a new file, and init never replaces one, since a CV is kept
  * data that nothing builds again: `cv update` and the block commands change it. Every CV starts
- * with the one placeholder `placeholder.png`, directly in the data folder, written once when it is
- * missing, so no name of a CV can meet it; one that stands there is read first, so it must be a
+ * with the one placeholder `placeholder.png`, directly in the data directory, written once when it
+ * is missing, so no name of a CV can meet it; one that stands there is read first, so it must be a
  * regular file. adx writes both files or none, the placeholder first, so a CV never names a photo
  * that is not there. The placeholder's bytes are `placeholder.png` of the root `assets`, the
- * folder the package ships, read only when the data folder has none.
+ * directory the package ships, read only when the data directory has none.
  *
- * @example const { exit, out } = await run(oriko, ['init', '--cv', 'erika', '--json', input]);
+ * @example const { exitCode, stdout } = await run(oriko, ['init', '--cv', 'erika', '--input', input]);
  */
-import { effect, fresh } from '@honeyglass/adx';
+import { effect, existing } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
 import { z } from 'zod';
 import { Id, NewCv } from '../core/cv.schema.ts';
@@ -25,7 +25,7 @@ import * as issue from './issues.ts';
 const PLACEHOLDER = 'placeholder.png';
 
 export const init = effect({
-  does: 'creates a CV',
+  description: 'creates a CV',
   input: z.object({ cv: Id.describe('the name of the new CV'), ...NewCv.shape }),
   example: {
     cv: 'erika',
@@ -34,15 +34,15 @@ export const init = effect({
     lastName: 'Muster',
     role: 'Entwicklerin',
   },
-  values: { cv: fresh(cvNames) },
+  values: { cv: existing(cvNames) },
   replace: false,
   plan: async ({ cv, ...fields }, { files, refuse }) => {
     if ((await cvNames()).includes(cv))
-      return refuse(issue.cvExists.at('cv', `The data folder already holds a CV ${shown(cv)}`));
+      return refuse(issue.cvExists.at('cv', `The data directory already holds a CV ${shown(cv)}`));
     const file = cvFile(cv, 'cv');
-    const shared = home.file(PLACEHOLDER, { at: home, as: 'placeholder photo' });
+    const shared = home.file(PLACEHOLDER, { at: home, label: 'placeholder photo' });
     const isStored = shared.exists;
-    // adx refuses a link, a folder or a special file at its read, so no CV names such a photo.
+    // adx refuses a link, a directory or a special file at its read, so no CV names such a photo.
     if (isStored) await shared.bytes(FILE_LIMITS.photoBytes);
     const placeholder = isStored ? undefined : files.write(shared, await shippedPlaceholder());
     const text = `${JSON.stringify(emptyCv(fields), null, 2)}\n`;
@@ -52,7 +52,9 @@ export const init = effect({
 
 // No field names the shipped file, so a refusal of it stands at the root assets.
 const shippedPlaceholder = () =>
-  assets.file(PLACEHOLDER, { at: assets, as: 'placeholder photo' }).bytes(FILE_LIMITS.photoBytes);
+  assets
+    .file(PLACEHOLDER, { at: assets, label: 'placeholder photo' })
+    .bytes(FILE_LIMITS.photoBytes);
 
 // Two pages and an English contact title, the same defaults as the example; cv update changes both.
 function emptyCv(fields: z.output<typeof NewCv>): Master {

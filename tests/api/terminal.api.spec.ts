@@ -51,8 +51,8 @@ test('gives every page as many lines as the tallest page can hold', async () => 
   assert.ok(empty.test(second.at(-4) ?? ''));
 });
 
-// The column breaks the address over two lines, so each of them is a link.
-test('links the address of oriko in the credits, and nothing without them', async () => {
+// The column breaks the URL over two lines, so each of them is a link.
+test('links the URL of oriko in the credits, and nothing without them', async () => {
   const cv = withCredits(fixture(), 2);
   const zip = await JSZip.loadAsync(await renderTerminal(cv, unwrap(pagePlan(cv))));
   const xml = (await zip.file('word/document.xml')?.async('string')) ?? '';

@@ -17,7 +17,7 @@ type Rated = Extract<Block, { kind: 'rated' }>;
 type Entries = Extract<Block, { kind: 'entries' }>;
 
 /**
- * Checks in layers: the shape first, then the profile, then the rules between blocks.
+ * Checks in layers: the schema first, then the profile, then the rules between blocks.
  *
  * @param master - the parsed master file
  * @param profile - the parsed profile of one job posting, or nothing
@@ -183,7 +183,8 @@ const jobIds = (blocks: Block[]) =>
  *
  * @param block - the block of the master file
  * @param patch - the unchecked fields to replace, or nothing
- * @param issues - collects what is wrong with the patch, a SCHEMA issue that names the shape block
+ * @param issues - collects what is wrong with the patch, an INVALID_INPUT issue that names the
+ *   schema block
  * @returns the patched block, or the block as it was when the patch is refused
  */
 function patched(block: Block, patch: unknown, issues: Found[]) {

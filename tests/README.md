@@ -6,7 +6,7 @@ The checks that prove oriko still does what it promises, run with `pnpm test`.
   tests live here, and so do the type tests, which check what the code of a command may say to
   adx and what TypeScript refuses.
 - **internals/** tests an inner part no command shows exactly: how many lines a text takes.
-- **e2e/** runs the installer in empty home folders, as a new user would.
+- **e2e/** runs the installer in empty home directories, as a new user would.
 - **fixtures/** and **utils/** hold the reference CV and the helpers the tests share.
 
 Some tests compare new builds with the showcase files in `examples/`, so a change to a style shows
@@ -25,7 +25,7 @@ every other test calls the tool in its own process, through the test kit of adx.
     byte for byte.
   - `behavior.api.spec.ts`: starts `bin/oriko.ts` for every call in `utils/behavior.ts`, in a
     home with the reference CV and in an empty one, and checks stdout, stderr, the exit code and
-    every file and folder each call writes against `fixtures/behavior.json`.
+    every file and directory each call writes against `fixtures/behavior.json`.
   - `conformance.api.spec.ts`: runs the checks of adx's test kit on the tool and on the program
     `bin/oriko.ts`, such as a value outside a list, an option given without a value, or a skill
     file without its frontmatter. The tool runs in the repository's root, where the example of
@@ -37,10 +37,10 @@ every other test calls the tool in its own process, through the test kit of adx.
   - `commands.api.tst.ts` and `sources.api.tst.ts`: the paths of a refusal, --page, replace, the
     steps of a hint and an after, and the public remote `web` that sends nothing.
 - `internals/`: checks that line estimate against measured widths.
-- `e2e/`: `install.e2e.sh` runs `install.sh` in empty home folders; `pnpm test` leaves it out.
+- `e2e/`: `install.e2e.sh` runs `install.sh` in empty home directories; `pnpm test` leaves it out.
 - `fixtures/`: `cv.json`, the reference CV most tests start from, and `behavior.json`, the
   recorded answers of the program.
-- `utils/`: helpers that run oriko in a temporary data folder, build test documents and read the
+- `utils/`: helpers that run oriko in a temporary data directory, build test documents and read the
   lines of a PDF; adx's test kit stands in for LibreOffice.
 
 ## Example
@@ -62,7 +62,7 @@ alone. A change of the answer's shape for every call is best a commit of its own
 > The golden sees no answer at a terminal, since the calls run without one, no PDF through
 > LibreOffice, no download from the network, and no crash with exit code 2. Other tests cover the
 > first three: `next.api.spec.ts`, `pdf.api.spec.ts` and the tests of `read` in
-> `run.api.spec.ts`, which answer a download from a fake of adx's test kit.
+> `run.api.spec.ts`, which answer a download from a mock of adx's test kit.
 
 After a change to a style, `run.api.spec.ts` fails until the showcase .docx files are built
 again, and `stale.api.spec.ts` until their PDFs are renewed as [Baselines](../docs/baselines.md)

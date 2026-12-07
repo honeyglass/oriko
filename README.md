@@ -168,7 +168,7 @@ What each mark of the preview means: [the terminal preview page](docs/terminal-p
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/folder-lock-dark.svg"><img src="brand/icons/folder-lock.svg" width="24" height="24" alt=""></picture> Your data
 
-Your CVs live outside the repository, in `~/.oriko`; `--home <folder>`, or the variable
+Your CVs live outside the repository, in `~/.oriko`; `--home <directory>`, or the variable
 `ORIKO_HOME`, points oriko at another one.
 
 ```text
@@ -190,6 +190,12 @@ install script and the agents oriko works with: [Compatibility](docs/compatibili
   checks every step, and the skill fixes the order.
 - 🛡️ **[Safe dependencies](SECURITY.md)**: packages only from an allow list, at least three days
   old, and none may run programs while it installs.
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/package-dark.svg"><img src="brand/icons/package.svg" width="24" height="24" alt=""></picture> Built with
+
+- **[adx](https://github.com/honeyglass/adx)**: a toolkit for command-line tools that AI agents
+  drive, and the base of every oriko command. It checks each call before anything is written, and
+  answers the agent in JSON with the next step or the fix, and you in plain text.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/book-open-dark.svg"><img src="brand/icons/book-open.svg" width="24" height="24" alt=""></picture> Docs
 

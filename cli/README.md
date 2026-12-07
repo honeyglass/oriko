@@ -4,9 +4,9 @@ The tool oriko: its commands, the steps between them, and where a caller starts.
 
 A call is a command with its options, such as `oriko build --profile acme --out cv.pdf`. The
 toolkit `@honeyglass/adx` reads the call, checks the command, its options and its input, guards
-the folders, and writes the answer in the one shape it gives every tool: one line of JSON for a
+the directories, and writes the answer in the one shape it gives every tool: one line of JSON for a
 program or an agent, text for a person. This folder declares what adx needs for that: the table of
-the commands, the shapes a caller writes, the steps that follow a success and the commands that
+the commands, the schemas a caller writes, the steps that follow a success and the commands that
 help with a refusal. `oriko schema`, `--help` and `--version` are adx's own, made from these
 declarations.
 
@@ -18,9 +18,9 @@ for the PDF.
 
 - `build.ts`: runs `preview` and `build` on adx, which need the page plan, a style and maybe the
   PDF; `build` writes its file inside the working directory.
-- `oriko.ts`: the tool on adx: its name, its skill, its folders, the open web as its one remote,
+- `oriko.ts`: the tool on adx: its name, its skill, its directories, the open web as its one remote,
   the table of its commands, and the first steps of `oriko` alone, which follow what the data
-  folder holds.
+  directory holds.
 - `plan.ts`: runs `plan` on adx: it checks the CV and its profile and places every block.
 - `issues.ts`: the errors of `build` on adx: an `--out` file that is no .docx or .pdf, and
   `--credits` without the terminal style.
@@ -37,10 +37,10 @@ oriko block --output json
 ```
 
 ```json
-{"ok":true,"result":{"commands":[{"command":"oriko block add","does":"adds a block, such as a job or a skill group"},{"command":"oriko block update","does":"changes fields of a block"},{"command":"oriko block remove","does":"removes a block"},{"command":"oriko block move","does":"moves a block, or pins it to a page"}]}}
+{"ok":true,"result":{"commands":[{"command":"oriko block add","description":"adds a block, such as a job or a skill group"},{"command":"oriko block update","description":"changes fields of a block"},{"command":"oriko block remove","description":"removes a block"},{"command":"oriko block move","description":"moves a block, or pins it to a page"}]}}
 ```
 
-A group without its action lists the actions; [the CLI page](../docs/cli.md) shows every kind of
+A group alone lists its commands; [the CLI page](../docs/cli.md) shows every kind of
 answer.
 
 ## Connections

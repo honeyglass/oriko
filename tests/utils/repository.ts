@@ -1,7 +1,7 @@
 /**
- * A repository in a temporary folder, for the tests of the tools that read one.
+ * A repository in a temporary directory, for the tests of the tools that read one.
  *
- * repository: the folder, made from a map of paths to file contents.
+ * repository: the directory, made from a map of paths to file contents.
  *
  * @example const root = repository({ 'core/errors.ts': 'export const x = 1;\n' });
  */

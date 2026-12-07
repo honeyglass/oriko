@@ -30,10 +30,10 @@ still written, so the next step can fix it.
 ## Example
 
 ```sh
-oriko block move --cv jane-doe --json '{"id":"awards","page":2}'
-oriko item add --cv jane-doe --json '{"block":"tools","value":"Docker"}'
-oriko contact remove --cv jane-doe --json '{"index":0}' --dry-run
-oriko cv update --cv jane-doe --json '{"person":{"role":"Staff Engineer"}}'
+oriko block move --cv jane-doe --input '{"id":"awards","page":2}'
+oriko item add --cv jane-doe --input '{"block":"tools","value":"Docker"}'
+oriko contact remove --cv jane-doe --input '{"index":0}' --dry-run
+oriko cv update --cv jane-doe --input '{"person":{"role":"Staff Engineer"}}'
 ```
 
 `oriko schema block move` shows the input of one command; [the CLI page](../docs/cli.md#commands)

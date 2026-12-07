@@ -1,15 +1,15 @@
 /**
- * The command `oriko profiles` on adx: every profile of the data folder, and whether it builds.
+ * The command `oriko profiles` on adx: every profile of the data directory, and whether it builds.
  *
  * profiles: the list, which the tool lists under the word profiles.
  *
  * A profile is applied to its CV and placed, and the list answers what keeps it from building
  * instead of refusing: a refusal of adx for the read of one stored file, such as a file that
  * holds no JSON or may not be read, becomes the codes of that profile. Any other error is a bug
- * and ends the call. The key is the name, and the outline holds every field, so no command shows
- * one.
+ * and ends the call. The key is the name, and the fields hold every other field, so no command
+ * shows one.
  *
- * @example const { exit, out } = await run(oriko, ['profiles']);
+ * @example const { exitCode, stdout } = await run(oriko, ['profiles']);
  */
 import { Refused, list, paged } from '@honeyglass/adx';
 import { $try } from '@honeyglass/utils/ts';
@@ -28,10 +28,10 @@ const Listed = z.object({
 
 // The step after it, plan, lies in cli/ and stands in cli/next.ts.
 export const profiles = list({
-  does: 'lists the profiles and whether each fits its pages',
+  description: 'lists the profiles and whether each fits its pages',
   item: Listed,
   key: 'name',
-  outline: ['cv', 'fits', 'pages', 'issues'],
+  fields: ['cv', 'fits', 'pages', 'issues'],
   run: async (_, { page, refuse }) => {
     const cvs = await cvNames();
     if (cvs.length === 0) return refuse(noStoredCv());
@@ -44,7 +44,7 @@ export const profiles = list({
 
 /**
  * @param name - the name of a stored profile
- * @param only - the one CV of the data folder, which a profile without a field cv belongs to
+ * @param only - the one CV of the data directory, which a profile without a field cv belongs to
  * @returns the profile with its CV, and the pages it fills or the codes that keep it from building
  */
 async function listedOf(name: string, only: string | undefined) {

@@ -147,7 +147,7 @@ export async function render(
  */
 export async function shippedIcons(): Promise<Icons> {
   const icon = (name: string) =>
-    assets.file(`${name}.png`, { at: assets, as: 'icon' }).bytes(FILE_LIMITS.photoBytes);
+    assets.file(`${name}.png`, { at: assets, label: 'icon' }).bytes(FILE_LIMITS.photoBytes);
   const [jobPin, pin, home, phone, mail, globe] = await Promise.all(
     ['job-pin', ...ICONS].map(icon),
   );

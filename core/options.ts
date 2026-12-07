@@ -14,7 +14,7 @@ export const cv = z
   .string()
   .optional()
   .describe(
-    'the name of one CV; may be left out when the data folder holds one CV or the profile names it',
+    'the name of one CV; may be left out when the data directory holds one CV or the profile names it',
   );
 export const profile = z
   .string()

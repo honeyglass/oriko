@@ -7,8 +7,9 @@
  * from disk, so an edit cannot write what a later read would refuse. An issue that lies in the
  * CV stands below `cv`, such as `cv.blocks.skills.items`; one the edit brings in stands at the
  * field that names the change, such as `block.id` for a duplicate id, so the caller need not
- * search for the wrong part. A part whose shape the kind of the block picks is checked with adx's
- * check, since adx checks the input before the kind is known, and its issues are adx's SCHEMA.
+ * search for the wrong part. A part whose schema the kind of the block picks is checked with adx's
+ * check, since adx checks the input before the kind is known, and its issues are adx's
+ * INVALID_INPUT.
  *
  * @example const edited = apply(master, 'block move', { id: 'awards', page: 2 });
  */

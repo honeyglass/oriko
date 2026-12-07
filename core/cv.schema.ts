@@ -1,5 +1,5 @@
 /**
- * The shape of everything that enters from outside: the master file, a profile and their parts.
+ * The schema of everything that enters from outside: the master file, a profile and their parts.
  *
  * Master, Profile: one CV with every block, and the changes of one job posting.
  * NewCv: what 'oriko init' needs to create a CV.
@@ -34,7 +34,7 @@ const page = z.int().min(1).max(CV_LIMITS.pages);
 const link = z
   .string()
   .max(CV_LIMITS.text)
-  .regex(/^https:\/\/\S+$/, 'Expected an https:// address')
+  .regex(/^https:\/\/\S+$/, 'Expected an https:// URL')
   .refine(isVisibleLine, 'Expected one line of visible text');
 
 // `page` is the earliest page a block may start on; the blocks after it follow.
@@ -96,18 +96,18 @@ export const ITEM_PATCH = {
   entries: EntryItem.partial(),
 };
 
-// An item's shape depends on the kind of its block, so the one shape lists the kinds' shapes.
+// An item's schema depends on the kind of its block, so the one schema lists the kinds' schemas.
 export const Item = z
   .union([ITEM.job, ITEM.rated, ITEM.entries])
   .describe('job and list blocks take text, rated blocks {name, level}, entries {title, note}');
 
-// A path inside the data folder, written relative to it, on one visible line like every text.
-// This is its shape only; adx, which opens the file, refuses a link anywhere on the path.
+// A path inside the data directory, written relative to it, on one visible line like every text.
+// This is its schema only; adx, which opens the file, refuses a link anywhere on the path.
 const photo = z
   .string()
   .max(200)
   .refine(isVisibleLine, 'Expected one line of visible text')
-  .refine(isInsidePath, 'Expected a path inside the data folder, relative to it');
+  .refine(isInsidePath, 'Expected a path inside the data directory, relative to it');
 
 function isInsidePath(path: string) {
   const [first] = normalize(path).split(sep);

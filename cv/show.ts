@@ -5,10 +5,10 @@
  *
  * One command with two answers, as before: the outline without `--block`, the one block with it,
  * so every field of its output is optional. The CV is read through the root `home` and checked
- * against its shape; a profile only names the CV. `--block` has a source, so adx refuses an id
+ * against its schema; a profile only names the CV. `--block` has a source, so adx refuses an id
  * the CV lacks before the command runs.
  *
- * @example const { exit, out } = await run(oriko, ['show', '--cv', 'jane', '--block', 'awards']);
+ * @example const { exitCode, stdout } = await run(oriko, ['show', '--cv', 'jane', '--block', 'awards']);
  */
 import { read } from '@honeyglass/adx';
 import type { Step } from '@honeyglass/adx';
@@ -19,7 +19,7 @@ import { Block, Id, Page, Text } from '../core/cv.schema.ts';
 import { unknownBlock } from '../core/issues.ts';
 import { shownCv } from '../core/load.ts';
 import { cv, profile } from '../core/options.ts';
-import { blockChoices, cvChoices, profileChoices } from '../core/sources.ts';
+import { blockValues, cvValues, profileValues } from '../core/sources.ts';
 
 // What a caller needs to pick a block: never its whole text.
 const Outline = z.object({
@@ -34,13 +34,13 @@ const Outline = z.object({
 });
 
 export const show = read({
-  does: 'outlines a CV, or shows one block in full',
+  description: 'outlines a CV, or shows one block in full',
   input: z.object({
     cv,
     profile,
     block: Id.optional().describe('the id of one block to show in full'),
   }),
-  values: { cv: cvChoices, profile: profileChoices, block: blockChoices },
+  values: { cv: cvValues, profile: profileValues, block: blockValues },
   output: z.object({
     cv: z.string().optional().describe('the name of the CV, without --block'),
     pages: Page.optional().describe('the pages the CV may fill, without --block'),
@@ -60,7 +60,7 @@ export const show = read({
   },
   // The step names this command itself, so the function says its type (adx guide, "Known limits").
   next: (out, { cv, profile }): Step[] =>
-    out.block === undefined ? [show.step({ cv, profile }).needs('block')] : [],
+    out.block === undefined ? [show.step({ cv, profile }).requires('block')] : [],
 });
 
 const outline = (block: Block) => ({

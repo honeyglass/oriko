@@ -1,20 +1,20 @@
 # core/
 
-What every feature shares: the shape of a CV, the rules it must follow, and how pages are planned.
+What every feature shares: the schema of a CV, the rules it must follow, and how pages are planned.
 
-A CV enters oriko as a JSON file. Before anything uses it, `core/` checks it in layers, the shape
+A CV enters oriko as a JSON file. Before anything uses it, `core/` checks it in layers, the schema
 first, and refuses it with every problem of the first layer that fails. It then plans the pages:
 which block stands on which page, each block whole, with heights estimated from the text. The
 classic and the terminal style (`--style`) both build on that plan, so the preview and the files
 always agree.
 
-It also holds what several features need alike: finding the data folder, the fields `--cv` and
+It also holds what several features need alike: finding the data directory, the fields `--cv` and
 `--profile`, and the codes several features raise. `core/` imports nothing
 from the other folders, so every feature can rely on it.
 
 ## Modules
 
-- `cv.schema.ts`: describes the shape of a CV, a profile and every kind of block, and refuses a
+- `cv.schema.ts`: describes the schema of a CV, a profile and every kind of block, and refuses a
   text with hidden characters.
 - `cv.limits.ts`: lists the four block kinds, the column each one sits in, the contact icons and
   the largest sizes a CV may have.
@@ -27,15 +27,15 @@ from the other folders, so every feature can rely on it.
 - `measure.ts`: estimates how tall a block is from its text alone.
 - `zip.ts`: makes a finished .docx the same bytes for the same input, and sets the photo line so
   Google Docs lays it out right.
-- `home.ts`: names the folders oriko uses for adx, with what each holds: the data folder, the
-  working directory, the folders of the files a person names, which oriko only reads, and
-  `assets/` of the package; and the CV, profile and posting files in the data folder, each with
+- `home.ts`: names the directories oriko uses for adx, with what each holds: the data directory, the
+  working directory, the directories of the files a person names, which oriko only reads, and
+  `assets/` of the package; and the CV, profile and posting files in the data directory, each with
   the field its refusals stand at.
 - `issues.ts`: declares the codes `core/` and several folders raise on adx, holds the input to
   the byte limit of a stored file, and places an issue of the check or of the page plan below
   the field that names its file.
 - `load.ts`: reads the CV and the profile a command on adx names, picks the CV and checks both,
-  with a refusal of either file at its field, or at the data folder in a list; it also reads the
+  with a refusal of either file at its field, or at the data directory in a list; it also reads the
   CV an edit changes, a new profile belongs to, or `show` outlines.
 - `options.ts`: describes the fields `--cv` and `--profile`, with the one text each has.
 - `place.ts`: plans the pages: it puts each block whole on a page, or names the blocks that do not

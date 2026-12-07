@@ -9,9 +9,9 @@
  * from the CV, so it is replaced without --replace, which every call would need and which would
  * then guard nothing, and others may read it.
  *
- * @example const { exit, out } = await run(oriko, ['build', '--out', 'cv.docx']);
+ * @example const { exitCode, stdout } = await run(oriko, ['build', '--out', 'cv.docx']);
  */
-import { effect, multiline, outFile, read, tell } from '@honeyglass/adx';
+import { effect, multiline, outFile, read, step } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
 import { z } from 'zod';
 import { render, shippedIcons } from '../classic/docx.ts';
@@ -25,7 +25,7 @@ import type { Checked } from '../core/load.ts';
 import { cv, profile } from '../core/options.ts';
 import { fileOf, place } from '../core/place.ts';
 import type { Plan } from '../core/place.ts';
-import { cvChoices, profileChoices } from '../core/sources.ts';
+import { cvValues, profileValues } from '../core/sources.ts';
 import { toPdf } from '../pdf/convert.ts';
 import { PDF_LIMITS } from '../pdf/limits.ts';
 import { withCredits } from '../terminal/credits.ts';
@@ -44,10 +44,10 @@ const credits = z
   );
 
 export const preview = read({
-  does: 'draws the pages in the terminal',
+  description: 'draws the pages in the terminal',
   input: z.object({ cv, profile, credits }),
   example: {},
-  values: { cv: cvChoices, profile: profileChoices },
+  values: { cv: cvValues, profile: profileValues },
   output: z.object({ preview: multiline().describe('the pages, 84 characters wide') }),
   run: async ({ cv, profile, credits }, { refuse }) => {
     const sheet = await planned(cv, profile, credits);
@@ -59,12 +59,12 @@ export const preview = read({
 });
 
 export const build = effect({
-  does: 'writes the Word file, or its PDF through LibreOffice',
+  description: 'writes the Word file, or its PDF through LibreOffice',
   input: z.object({
     cv,
     profile,
-    out: outFile(work, { as: 'output' }).describe(
-      `the .docx or .pdf to write, a path inside the working directory; a .pdf needs LibreOffice, which may take at most ${PDF_LIMITS.pdfSeconds} seconds`,
+    out: outFile(work, { label: 'output' }).describe(
+      `the .docx or .pdf to write, a path inside the working directory; a .pdf needs LibreOffice, which may take at most ${PDF_LIMITS.pdfTimeout / 1000} seconds`,
     ),
     style: z
       .enum(STYLES)
@@ -73,12 +73,12 @@ export const build = effect({
     credits,
   }),
   example: { out: 'cv.docx' },
-  values: { cv: cvChoices, profile: profileChoices },
+  values: { cv: cvValues, profile: profileValues },
   replace: 'always',
   check: ({ out, style, credits }) => [
-    ...(OUTPUTS.some(extension => out.rel.endsWith(extension))
+    ...(OUTPUTS.some(extension => out.path.endsWith(extension))
       ? []
-      : [issue.wrongExtension.at('out', `The output ${shown(out.rel)} is no .docx or .pdf file`)]),
+      : [issue.wrongExtension.at('out', `The output ${shown(out.path)} is no .docx or .pdf file`)]),
     ...(credits && style !== 'terminal'
       ? [
           issue.creditsNeedTerminal.at(
@@ -92,7 +92,7 @@ export const build = effect({
   plan: async ({ cv, profile, out, style, credits }, { files, refuse }) => {
     const sheet = await planned(cv, profile, credits);
     if (Array.isArray(sheet)) return refuse(...sheet);
-    const isPdf = out.rel.endsWith('.pdf');
+    const isPdf = out.path.endsWith('.pdf');
     const docx = await rendered(sheet, style, isPdf ? 'libreoffice' : 'google');
     if (Array.isArray(docx)) return refuse(...docx);
     const file = isPdf ? await toPdf(docx) : docx;
@@ -103,7 +103,7 @@ export const build = effect({
   next: out =>
     out.file.endsWith('.docx')
       ? [
-          tell(
+          step(
             'upload the .docx to Google Docs, then choose File, Download, PDF; or build a .pdf with LibreOffice',
           ),
         ]
@@ -156,7 +156,7 @@ async function rendered({ loaded, plan }: Sheet, style: (typeof STYLES)[number],
     loaded.profile,
   )({ code: 'PHOTO_UNREADABLE', path: [FILE, 'person', 'photo'] });
   const at = file === 'profile' ? file : loaded.cvAt;
-  const photo = home.file(loaded.master.person.photo, { at, as: 'photo' });
+  const photo = home.file(loaded.master.person.photo, { at, label: 'photo' });
   const bytes = await photo.bytes(FILE_LIMITS.photoBytes);
   return render(loaded.master, plan, { bytes, file }, await shippedIcons(), engine);
 }

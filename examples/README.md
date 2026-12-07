@@ -1,6 +1,6 @@
 # examples/
 
-A complete data folder with made-up people, to try oriko without a CV of your own.
+A complete data directory with made-up people, to try oriko without a CV of your own.
 
 `cvs/` and `profiles/` are laid out like your own `~/.oriko`, so every command runs against them
 with `--home "$PWD/examples"` from the root of the repository. `showcase/` holds one agent run per example: the job posting, the
@@ -13,7 +13,7 @@ The tests compare the builds of the examples with the showcase files. A tour of 
 
 - `cvs/`: three made-up CVs, each a JSON file with its photo beside it.
 - `profiles/`: one version per job posting; each names its CV in `"cv"`.
-- `showcase/`: one folder per profile, named like the profile. Each folder holds:
+- `showcase/`: one directory per profile, named like the profile. Each directory holds:
   - `posting.md`: the job posting, summarized, with a link to the source.
   - `report.md`: the agent's report on what it changed and why.
   - `preview.txt`: the terminal preview of every page.
@@ -46,7 +46,7 @@ for an installed oriko.
     `pnpm baselines:update`.
   - The [README](../README.md) and [Examples](../docs/examples.md) show the showcase files;
     [Sample data](../docs/sample-data.md) and [Baselines](../docs/baselines.md) describe the
-    folder.
+    directory.
   - The example of [assets/](../assets/README.md) quotes a contact line of `cvs/jane-doe.json`.
 
 ---

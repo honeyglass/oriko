@@ -11,28 +11,28 @@ them from building tools for agents.
 | Raw JSON input | takes its whole input as one JSON object | passes the data as it is, without many flags | article |
 | Schema at runtime | `oriko schema` shows every command and its input | looks the format up in the tool itself | article |
 | JSON when piped | text for people, JSON for programs | each reader gets what it can read | article |
-| Input hardening | the Word file and photos stay inside their folder | a mistake never writes elsewhere | article |
+| Input hardening | the Word file and photos stay inside their directory | a mistake never writes elsewhere | article |
 | Dry runs | `--dry-run` says what would happen | tries a command safely first | article |
 | Agent skill | the agent's manual ships with the code | knows when to stop and ask you | article |
-| Checks in layers | shape, then version, then pages; all errors at once | fixes real errors in one go | ➕ oriko |
+| Checks in layers | schema, then version, then pages; all errors at once | fixes real errors in one go | ➕ oriko |
 | Errors with a hint | each error says where and what to change | fixes the input on its own | ➕ oriko |
 | All or nothing | a refused command writes nothing | no file is left half changed | ➕ oriko |
 | Exit codes 0, 1, 2 | 0 ok, 1 refused: fix the input, ask the person or call again later, 2 something broke | knows the next step from one number | ➕ oriko |
 | Plan before the file | `plan` shows which block lands on which page | fixes an overflow before building | ➕ oriko |
 | Hints that run | a refusal names the command that lists the fitting values | runs it and picks a real value | ➕ oriko |
 | Options that list | an option without a value lists the values it accepts | finds names and ids in one call | ➕ oriko |
-| Next steps | a success names its next commands, when there are any, and what each still needs | always knows where to go on | ➕ oriko |
-| Nothing passes silently | an unknown command, option or word is refused, a group alone lists its actions | never acts on a typo | ➕ oriko |
+| Next steps | a success names its next commands, when there are any, and what each still requires | always knows where to go on | ➕ oriko |
+| Nothing passes silently | an unknown command, option or word is refused, a group alone lists its commands | never acts on a typo | ➕ oriko |
 
 ## Commands
 
 Every command answers one JSON object on one line when another program reads it, and text in a
 terminal, where `preview` shows its sheets and a refusal shows as readable lines. oriko ends with
 exit code 0 when all went well, 1 when the input needs a fix, the person or a later call (each
-issue with a hint), and 2 when something broke. `oriko schema` lists every command with its input, the shapes
-a caller writes, every issue code with its kind and hint, and the limits every call meets.
-`oriko schema <command>` answers the input one accepts: each field with its option, what it
-takes and whether the command needs it, and an example; the text of `--posting` names the
+issue with a hint), and 2 when something broke. `oriko schema` lists every command with its input, the schemas
+a caller writes, every issue code with its action and hint, and the limits every call meets.
+`oriko schema <command>` answers the input one accepts: each field with its option, its
+type and whether it is required, and an example; the text of `--posting` names the
 `--profile` that `read` needs beside it; `oriko <command> --help` shows the same as text, and `oriko --version` the version. A
 call that leaves out a required field is refused before the command runs, with the command that
 shows its schema.
@@ -49,7 +49,7 @@ shows its schema.
 | `read` | reads a posting (`--posting`, with `--profile`), notes (`--notes`) or an old CV (`--resume`) |
 | `profile set`, `profile show` | stores the version for one posting, checked against its CV, and shows it with its posting |
 
-`read` takes a file or an `https://` address and answers its text. By design the file may sit at
+`read` takes a file or an `https://` URL and answers its text. By design the file may sit at
 any path oriko can read, inside the working directory or not; a relative path starts at the
 working directory. The posting is stored as `profiles/<profile>.posting.md`, notes are added to
 `cvs/<cv>.notes.md` of the CV the profile or `--cv` names, and an old CV is stored nowhere. The
@@ -59,12 +59,12 @@ from the content: PDF, Word, HTML or UTF-8 text; any other is refused. A downloa
 public address over https on port 443, at every redirect, and each document stops at a size
 limit. Every character that does not show as itself becomes a space. A source that cannot be read
 is refused at the option that names it: a file with a code of oriko, `SOURCE_NOT_FOUND`,
-`SOURCE_NOT_A_FILE`, `SOURCE_TOO_LARGE` or `SOURCE_REFUSED`, and an address adx does not read
+`SOURCE_NOT_A_FILE`, `SOURCE_TOO_LARGE` or `SOURCE_REFUSED`, and a URL adx does not read
 with adx's `URL_NOT_ALLOWED`. A server that is busy or not reached is `SERVER_BUSY` or
-`NETWORK_FAILED`, of kind `retry`: adx tries a 429, a 503 and no answer again up to three times,
-a 408, a 502 and a 504 not. A 401 or a 403 is `ACCESS_REFUSED`, and any other answer of a
-server, a 404, one redirect too many or a page past the size limit, `REMOTE_REFUSED`, both of
-kind `ask`. A document oriko cannot turn into text has a code of oriko too, such as
+`NETWORK_FAILED`, with action `retry`: adx tries a 429, a 503 and no response again up to three
+times, a 408, a 502 and a 504 not. A 401 or a 403 is `ACCESS_REFUSED`, and any other response of a
+server, a 404, one redirect too many or a page past the size limit, `SERVER_REFUSED`, both with
+action `ask`. A document oriko cannot turn into text has a code of oriko too, such as
 `UNSUPPORTED_KIND` or `NO_TEXT`.
 
 > [!WARNING]
@@ -74,7 +74,7 @@ kind `ask`. A document oriko cannot turn into text has a code of oriko too, such
 a refused version is never stored. An existing version is replaced only with `--replace`; the
 same version again writes nothing and says `"unchanged": true`. The answer names the file, each
 part it adds, changes or removes in `changes`, with `--dry-run` too, and whether the CV fits its
-pages with it. A version piped to stdin needs `--json -`; a call that names no field of a version
+pages with it. A version piped to stdin needs `--input -`; a call that names no field of a version
 is refused with `NOTHING_TO_STORE`.
 
 When another program reads the output instead of a terminal, `preview` answers JSON with the
@@ -84,58 +84,57 @@ sheets in `result.preview`. Add `--output text` to get the plain sheets there to
 `build` answers the file it wrote in `result`: `file` relative to the working directory, `bytes`,
 `replaces`, `style` and `pages`. The file is built again from the CV each time, so `build`
 replaces it without `--replace`, writes nothing when it holds the same bytes (`unchanged: true`),
-and creates a missing folder of `--out`. `--out` is a path inside the working directory, relative
+and creates a missing directory of `--out`. `--out` is a path inside the working directory, relative
 or absolute; an absolute one is answered relative to the working directory. A write follows no
 link, so it never changes the file a link leads to: a link at `--out` is replaced by the file, and
-a link to a folder on the way of `--out` is refused with `NOT_A_FOLDER`.
+a link to a directory on the way of `--out` is refused with `NOT_A_DIRECTORY`.
 A link at a stored profile, photo or posting counts as a stored file: it is refused with
 `ALREADY_EXISTS`, and `--replace` replaces the link itself. Notes are never added through a link,
 nor to a CV that is a link.
 
-`photo set --file` reads a picture in the working directory or below the home folder; `--files`
-or `ORIKO_FILES` moves the second folder. A relative path starts at the working directory. A
-picture that is a link, or that lies behind a link to a folder, is refused with `NOT_A_FILE` or
-`NOT_A_FOLDER`: name the file itself.
+`photo set --file` reads a picture in the working directory or below the home directory; `--files`
+or `ORIKO_FILES` moves the second directory. A relative path starts at the working directory. A
+picture that is a link, or that lies behind a link to a directory, is refused with `NOT_A_FILE` or
+`NOT_A_DIRECTORY`: name the file itself.
 
 `init` writes the new CV as `cvs/<cv>.json` and never replaces one: a name that is taken is
 refused with `CV_EXISTS`. Every new CV names the one placeholder photo `placeholder.png` of the
-data folder, which `init` writes once, when it is missing, so the first `photo set` of the CV
+data directory, which `init` writes once, when it is missing, so the first `photo set` of the CV
 needs no `--replace`. A `placeholder.png` that stands there must be a regular file: a link or a
-folder there is refused with `NOT_A_FILE`, and `init` writes nothing.
+directory there is refused with `NOT_A_FILE`, and `init` writes nothing.
 
 > [!WARNING]
 > A CV made by an older oriko holds its own placeholder at `cvs/<cv>.png`, so its first
 > `photo set` needs `--replace`.
 
 `oriko` alone answers where to start: its commands, and the first steps, which follow what the
-data folder holds; `oriko cvs` and `oriko profiles` list the CVs and the profiles. They list every
-entry of `cvs/` and `profiles/` whose name fits, a link, a folder or a special file too, and
-oriko reads none of those: a command that needs one refuses it with `NOT_A_FILE`. A file or a link
-where the folder `cvs` or `profiles` belongs is refused with `NOT_A_FOLDER`, by every command. A
-group without
-its action lists the actions, such as `oriko block` for `block add`, `block update`, `block remove`
-and `block move`. A command takes only its own options; anything else is refused, with every
-mistake of the call in one answer.
+data directory holds; `oriko cvs` and `oriko profiles` list the CVs and the profiles. They list
+every entry of `cvs/` and `profiles/` whose name fits, a link, a directory or a special file too,
+and oriko reads none of those: a command that needs one refuses it with `NOT_A_FILE`. A file or a
+link where the directory `cvs` or `profiles` belongs is refused with `NOT_A_DIRECTORY`, by every
+command. A group alone lists its commands, such as `oriko block` for `block add`, `block update`,
+`block remove` and `block move`. A command takes only its own options; anything else is refused,
+with every mistake of the call in one answer.
 
 > [!WARNING]
 > `oriko` alone takes `--output`, `--home` and `--files`: `oriko --home ~/cv-data` answers the
-> first steps of that data folder, each with `--home`, and a refusal that leads back to `oriko`
+> first steps of that data directory, each with `--home`, and a refusal that leads back to `oriko`
 > alone, such as for an unknown command, keeps the `--home` of the call. `--version` answers the
-> same in every data folder: beside `--home` it is refused with `UNKNOWN_OPTION`, which names
+> same in every data directory: beside `--home` it is refused with `UNKNOWN_OPTION`, which names
 > `oriko --version`, and `--help` needs a command. A group alone and `oriko schema` take
-> `--output` and no other option: they answer the same in every data folder, so
+> `--output` and no other option: they answer the same in every data directory, so
 > `oriko block --home ~/cv-data` and `oriko schema --home ~/cv-data` are refused with
 > `UNKNOWN_OPTION`, which says to leave the option out, and so is `--help` there.
 
-A success names what can follow in `next`, when anything can, with what each step still needs. At
+A success names what can follow in `next`, when anything can, with what each step still requires. At
 a terminal, and with `--output text`, the steps print in a `Next:` block below the answer.
 A command an answer names writes any character but a letter, a decimal digit, punctuation, a
 symbol or the space as its bytes in `$'...'`, such as a line break, a bidi mark or a combining
-accent in a value or in the data folder, so the line shows what runs; bash, zsh and ksh read that
+accent in a value or in the data directory, so the line shows what runs; bash, zsh and ksh read that
 form, a plain `sh` may not.
 
 An edit, such as
-`oriko block update --cv jane-doe --json '{"id":"awards","set":{"title":"Prizes"}}'`, answers the
+`oriko block update --cv jane-doe --input '{"id":"awards","set":{"title":"Prizes"}}'`, answers the
 CV file it changed, what changed in it, and whether the CV still fits its pages. An edit that
 leaves the CV as it is writes nothing and says `"unchanged": true`. JSON always holds the steps:
 
@@ -153,29 +152,29 @@ leaves the CV as it is writes nothing and says `"unchanged": true`. JSON always 
   },
   "next": [
     {
-      "does": "draws the pages in the terminal",
+      "description": "draws the pages in the terminal",
       "command": "oriko preview --cv jane-doe"
     },
     {
-      "does": "writes the Word file, or its PDF through LibreOffice",
+      "description": "writes the Word file, or its PDF through LibreOffice",
       "command": "oriko build --cv jane-doe",
-      "needs": ["out"]
+      "requires": ["out"]
     }
   ]
 }
 ```
 
 After `--dry-run` the answer is the same with `"applied": false`, and the one step is the call
-itself without `--dry-run`, with its data folder and every value quoted for the shell:
+itself without `--dry-run`, with its data directory and every value quoted for the shell:
 
 ```json
 {
-  "does": "changes fields of a block",
-  "command": "oriko block update --cv jane-doe --id awards --json '{\"set\":{\"title\":\"Prizes\"}}'"
+  "description": "changes fields of a block",
+  "command": "oriko block update --cv jane-doe --id awards --input '{\"set\":{\"title\":\"Prizes\"}}'"
 }
 ```
 
-A command reads stdin only with `--json -`.
+A command reads stdin only with `--input -`.
 
 oriko only names a step and never follows one. A step without `command`, such as the upload to
 Google Docs after `build`, is for the person.
@@ -198,7 +197,7 @@ A refusal the agent reads and acts on, here of `oriko preview --cv jane-doe` for
 ```json
 {
   "ok": false,
-  "kind": "fix",
+  "action": "fix",
   "state": "Nothing was changed.",
   "issues": [
     {
@@ -219,9 +218,9 @@ A refusal the agent reads and acts on, here of `oriko preview --cv jane-doe` for
 }
 ```
 
-`"ok": false` means oriko refused. `"kind": "fix"` says the agent can fix the input itself;
-`"kind": "ask"` says only the person can solve it, such as a full disk, so the agent stops;
-`"kind": "retry"` says a later call may succeed, such as after a failed connection. Each
+`"ok": false` means oriko refused. `"action": "fix"` says the agent can fix the input itself;
+`"action": "ask"` says only the person can solve it, such as a full disk, so the agent stops;
+`"action": "retry"` says a later call may succeed, such as after a failed connection. Each
 issue has a `code` the agent can check, a `path` to the wrong value, a `message` for people and a
 `hint` on what to change.
 
@@ -232,7 +231,7 @@ the hint says to run it. The agent runs the command and picks a value from its a
 {
   "code": "UNKNOWN_CV",
   "path": "profile.cv",
-  "message": "The profile names the CV jane-dough, which the data folder does not hold",
+  "message": "The profile names the CV jane-dough, which the data directory does not hold",
   "hint": "Run the command and set the field cv of the profile to one of the CV names it lists",
   "command": "oriko cvs"
 }

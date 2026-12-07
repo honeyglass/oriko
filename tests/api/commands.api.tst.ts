@@ -25,7 +25,7 @@ import { INPUT } from '../../edit/edit.schema.ts';
 describe('the path of a refusal', () => {
   test('starts with a field of the call: the unknown block of plan stands below profile', () => {
     read({
-      does: 'x',
+      description: 'x',
       input: z.object({ cv, profile }),
       run: (_, { refuse }) => {
         expect(refuse).type.toBeCallableWith(unknownBlock.at(['profile', 'blocks', 'nobody']));
@@ -38,7 +38,7 @@ describe('the path of a refusal', () => {
 
   test('of profile set is blocks.nobody, since it takes the parts of a profile as fields', () => {
     effect({
-      does: 'x',
+      description: 'x',
       input: z.object({ profile: Id, ...Profile.shape }),
       replace: false,
       plan: (_, { refuse }) => {
@@ -53,26 +53,26 @@ describe('--page', () => {
   test('is free on an effect, as block move needs it, and taken on a list', () => {
     // toBeCallableWith gives a callback no context, so each callback names the input it takes
     expect(effect).type.toBeCallableWith({
-      does: 'x',
+      description: 'x',
       input: INPUT['block move'],
       replace: false,
       plan: ({ page }: z.output<(typeof INPUT)['block move']>) => ({ page }),
     });
     expect(list).type.toBeCallableWith({
-      does: 'x',
+      description: 'x',
       input: z.object({ cv }),
       item: z.object({ id: Id }),
       key: 'id',
-      outline: [],
+      fields: [],
       run: (_: unknown, { page }: { page: Page }) => paged([], page),
     });
     // a list has --page from adx
     expect(list).type.not.toBeCallableWith({
-      does: 'x',
+      description: 'x',
       input: INPUT['block move'],
       item: z.object({ id: Id }),
       key: 'id',
-      outline: [],
+      fields: [],
       run: (_: unknown, { page }: { page: Page }) => paged([], page),
     });
   });
@@ -81,11 +81,11 @@ describe('--page', () => {
 describe('replace', () => {
   test("stands once at the command, as build says 'always'; a write has no option for it", () => {
     effect({
-      does: 'x',
+      description: 'x',
       input: z.object({ cv }),
       replace: 'always',
       plan: (_, { files }) => {
-        const docx = work.file('cv.docx', { at: work, as: 'CV' });
+        const docx = work.file('cv.docx', { at: work, label: 'CV' });
         expect(files.write).type.toBeCallableWith(docx, 'x');
         // files.write takes no replaces option
         expect(files.write).type.not.toBeCallableWith(docx, 'x', { replaces: 'always' });
@@ -112,16 +112,16 @@ describe('a step of a hint', () => {
     expect(block.move.step().lists).type.not.toBeCallableWith('id');
   });
 
-  test('lists no field it gives a value or still needs', () => {
+  test('lists no field it gives a value or still requires', () => {
     expect(show.step({ block: 'awards' }).lists).type.toBeCallableWith('cv');
     // a step that gives block a value cannot also list it
     expect(show.step({ block: 'awards' }).lists).type.not.toBeCallableWith('block');
-    expect(show.step().needs('block').lists).type.toBeCallableWith('cv');
-    // a field the step still needs is not one it lists
-    expect(show.step().needs('block').lists).type.not.toBeCallableWith('block');
-    expect(show.step().lists('block').needs).type.toBeCallableWith('cv');
-    // a field the step lists is not one it still needs
-    expect(show.step().lists('block').needs).type.not.toBeCallableWith('block');
+    expect(show.step().requires('block').lists).type.toBeCallableWith('cv');
+    // a field the step still requires is not one it lists
+    expect(show.step().requires('block').lists).type.not.toBeCallableWith('block');
+    expect(show.step().lists('block').requires).type.toBeCallableWith('cv');
+    // a field the step lists is not one it still requires
+    expect(show.step().lists('block').requires).type.not.toBeCallableWith('block');
   });
 });
 

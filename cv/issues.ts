@@ -1,9 +1,9 @@
 /**
- * The code the CV commands raise on adx, declared once with its kind and hint.
+ * The code the CV commands raise on adx, declared once with its action and hint.
  *
- * cvExists: an init with the name of a CV the data folder already holds.
+ * cvExists: an init with the name of a CV the data directory already holds.
  *
- * @example return refuse(issue.cvExists.at('cv', `The data folder already holds a CV ${shown(cv)}`));
+ * @example return refuse(issue.cvExists.at('cv', `The data directory already holds a CV ${shown(cv)}`));
  */
 import { code } from '@honeyglass/adx';
 

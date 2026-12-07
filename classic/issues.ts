@@ -1,5 +1,6 @@
 /**
- * The codes the classic look and its photo raise on adx, each declared once with its kind and hint.
+ * The codes the classic look and its photo raise on adx, each declared once with its action and
+ * hint.
  *
  * photoUnreadable: a picture or a stored photo that is neither a PNG nor a JPEG picture.
  *

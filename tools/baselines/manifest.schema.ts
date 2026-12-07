@@ -1,5 +1,6 @@
 /**
- * The shape of google.json: each .docx of an example and the sha256 it had when Google set its PDF.
+ * The schema of google.json: each .docx of an example and the sha256 it had when Google set its
+ * PDF.
  *
  * Manifest: the file name of a .docx mapped to that hash, in lower-case hex.
  *

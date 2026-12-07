@@ -1,5 +1,5 @@
 /**
- * The code the profile commands raise on adx, declared once with its kind and hint.
+ * The code the profile commands raise on adx, declared once with its action and hint.
  *
  * nothingToStore: a profile set that names no field of a profile, only its name.
  *
@@ -12,5 +12,5 @@ import { code } from '@honeyglass/adx';
 export const nothingToStore = code(
   'NOTHING_TO_STORE',
   'fix',
-  'Run the command for the input shape, then pass it with --json, or through stdin with --json -',
+  'Run the command for the input schema, then pass it with --input, or through stdin with --input -',
 );

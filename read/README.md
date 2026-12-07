@@ -29,7 +29,7 @@ outside can be anything.
   adx, and turns it into text, or names every problem of every source at once; it declares the
   open web for adx.
 - `files.ts`: reads a file up to a size limit, and names what keeps it from being read: no file
-  there, a folder, too large, or a path the system refuses.
+  there, a directory, too large, or a path the system refuses.
 
 ## Example
 

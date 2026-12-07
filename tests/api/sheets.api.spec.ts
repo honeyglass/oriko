@@ -97,7 +97,7 @@ test('names only the page in the top edge of every sheet', () => {
 });
 
 // The credits pin to the last page; only a word longer than the column breaks at its slash.
-test('shows the credits on the right of the last page, the address broken after a slash', () => {
+test('shows the credits on the right of the last page, the URL broken after a slash', () => {
   const cv = withCredits(fixture(), 2);
   const sheet = preview(cv, unwrap(pagePlan(cv))).split('\n');
   const heading = sheet.findIndex(line => /│ MADE WITH ─+ │$/.test(line));

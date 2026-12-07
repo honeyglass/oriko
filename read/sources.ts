@@ -5,10 +5,10 @@
  * documentsOf: every source of a call, read and turned into text, or every issue of every source.
  * Document: one source with its kind and text.
  *
- * adx reads an address, so an address a call names never reaches a server that is not public:
+ * adx reads a URL, so a URL a call names never reaches a server that is not public:
  * through the public remote, over https on port 443 at a public address, checked again at every
  * redirect, and with its own codes at the field of the source. One field takes a path or an
- * address, which adx has no field for yet (adx TODO #27), so a file is still read by ./files.ts,
+ * URL, which adx has no field for yet (adx TODO #27), so a file is still read by ./files.ts,
  * at any path and with codes of oriko.
  *
  * @example const read = await documentsOf({ posting: 'job.pdf', notes: [], resume: undefined });
@@ -27,10 +27,10 @@ import type { Kind } from './text.ts';
 export type Document = Source & { kind: Kind; text: string; replaced: number };
 
 export const web = remote('web', {
-  as: 'the web',
+  label: 'the web',
   public: true,
   redirects: READ_LIMITS.redirects,
-  seconds: READ_LIMITS.downloadSeconds,
+  timeout: READ_LIMITS.downloadTimeout,
   bytes: FILE_LIMITS.readBytes,
 });
 
@@ -39,7 +39,7 @@ export const web = remote('web', {
  *
  * @param sources - the posting, the notes and the old CV a call names
  * @returns every document, in the order of the options; else every issue of every source
- * @throws adx's SYSTEM_REFUSED, kind ask, for a refusal of the system on a file that no other
+ * @throws adx's SYSTEM_REFUSED, action ask, for a refusal of the system on a file that no other
  *   path fixes
  */
 export async function documentsOf(sources: {
@@ -67,24 +67,24 @@ async function documentOf(input: Source): Promise<Document | Issues<Role>> {
   return Array.isArray(read) ? read : { ...input, ...read };
 }
 
-// A source with a scheme is an address, anything else a path. Which address may be read is
+// A source with a scheme is a URL, anything else a path. Which URL may be read is
 // adx's to check, not this line's.
 const bytesOf = (input: Source) =>
   /^[a-z][a-z0-9+.-]*:\/\//i.test(input.source)
     ? downloaded(input)
     : readBounded(input, FILE_LIMITS.readBytes);
 
-// adx refuses an address by throwing, so the refusal is taken here and the call reads on.
+// adx refuses a URL by throwing, so the refusal is taken here and the call reads on.
 async function downloaded({ role, source }: Source): Promise<Uint8Array | Issues<Role>> {
   const got = await $try(() => web.get(source, 'bytes', { at: role }));
   return got.error === null ? got.data : issuesOf(got.error, role);
 }
 
 /**
- * adx raises the refusal of an address at the field `at` names, so nothing is placed here.
+ * adx raises the refusal of a URL at the field `at` names, so nothing is placed here.
  *
  * @param error - what the download threw
- * @param role - the field that names the address
+ * @param role - the field that names the URL
  * @returns the issues of adx's refusal, which stand at that field
  * @throws the error itself when it is no refusal of this source: a bug, or an issue that stands
  *   elsewhere

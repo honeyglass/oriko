@@ -1,5 +1,5 @@
 /**
- * The codes the edit commands raise on adx, each declared once with its kind and hint.
+ * The codes the edit commands raise on adx, each declared once with its action and hint.
  *
  * nothingToDo, bothAnchors, otherColumn: a block move that names no place, or a wrong anchor.
  * outOfRange: an index past the end of a list.

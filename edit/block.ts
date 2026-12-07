@@ -3,20 +3,20 @@
  *
  * add, update, remove, move: the commands, which the tool lists under the words block ….
  *
- * @example const { exit, out } = await run(oriko, ['block', 'remove', '--json', '{"id":"awards"}']);
+ * @example const { exitCode, stdout } = await run(oriko, ['block', 'remove', '--input', '{"id":"awards"}']);
  */
 import { effect } from '@honeyglass/adx';
 import { oversized } from '../core/issues.ts';
-import { cvChoices } from '../core/sources.ts';
+import { cvValues } from '../core/sources.ts';
 import { apply } from './apply.ts';
 import { INPUT } from './edit.schema.ts';
 import { saved } from './save.ts';
 
 export const add = effect({
-  does: 'adds a block, such as a job or a skill group',
+  description: 'adds a block, such as a job or a skill group',
   input: INPUT['block add'],
   example: { block: { id: 'tools', kind: 'list', section: 'Tools', items: ['Vim'] } },
-  values: { cv: cvChoices },
+  values: { cv: cvValues },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
@@ -26,10 +26,10 @@ export const add = effect({
 });
 
 export const update = effect({
-  does: 'changes fields of a block',
+  description: 'changes fields of a block',
   input: INPUT['block update'],
   example: { id: 'libraries', set: { title: 'Frameworks' } },
-  values: { cv: cvChoices },
+  values: { cv: cvValues },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
@@ -39,10 +39,10 @@ export const update = effect({
 });
 
 export const remove = effect({
-  does: 'removes a block',
+  description: 'removes a block',
   input: INPUT['block remove'],
   example: { id: 'awards' },
-  values: { cv: cvChoices },
+  values: { cv: cvValues },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
@@ -52,10 +52,10 @@ export const remove = effect({
 });
 
 export const move = effect({
-  does: 'moves a block, or pins it to a page',
+  description: 'moves a block, or pins it to a page',
   input: INPUT['block move'],
   example: { id: 'awards', before: 'interests' },
-  values: { cv: cvChoices },
+  values: { cv: cvValues },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
