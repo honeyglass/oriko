@@ -3,20 +3,20 @@
  *
  * add, update, remove, move: the commands, which the tool lists under the words contact ….
  *
- * @example const { exit, out } = await run(oriko, ['contact', 'remove', '--json', '{"index":0}']);
+ * @example const { exitCode, stdout } = await run(oriko, ['contact', 'remove', '--input', '{"index":0}']);
  */
 import { effect } from '@honeyglass/adx';
 import { oversized } from '../core/issues.ts';
-import { cvChoices } from '../core/sources.ts';
+import { cvValues } from '../core/sources.ts';
 import { apply } from './apply.ts';
 import { INPUT } from './edit.schema.ts';
 import { saved } from './save.ts';
 
 export const add = effect({
-  does: 'adds a contact line',
+  description: 'adds a contact line',
   input: INPUT['contact add'],
   example: { value: { icon: 'mail', lines: ['jane@example.org'] } },
-  values: { cv: cvChoices },
+  values: { cv: cvValues },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
@@ -26,10 +26,10 @@ export const add = effect({
 });
 
 export const update = effect({
-  does: 'changes a contact line',
+  description: 'changes a contact line',
   input: INPUT['contact update'],
   example: { index: 0, value: { lines: ['jane@example.org'] } },
-  values: { cv: cvChoices },
+  values: { cv: cvValues },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
@@ -39,10 +39,10 @@ export const update = effect({
 });
 
 export const remove = effect({
-  does: 'removes a contact line',
+  description: 'removes a contact line',
   input: INPUT['contact remove'],
   example: { index: 0 },
-  values: { cv: cvChoices },
+  values: { cv: cvValues },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
@@ -52,10 +52,10 @@ export const remove = effect({
 });
 
 export const move = effect({
-  does: 'moves a contact line',
+  description: 'moves a contact line',
   input: INPUT['contact move'],
   example: { index: 1, to: 0 },
-  values: { cv: cvChoices },
+  values: { cv: cvValues },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {

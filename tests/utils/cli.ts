@@ -1,24 +1,24 @@
 /**
- * The cli in a test: a data folder with the reference CV, and a call that answers parsed JSON.
+ * The cli in a test: a data directory with the reference CV, and a call that answers parsed JSON.
  *
- * workspace, seed: a data folder with the reference CV 'jane' and two profiles, and a working
- * directory; seed fills a data folder the caller made.
+ * workspace, seed: a data directory with the reference CV 'jane' and two profiles, and a working
+ * directory; seed fills a data directory the caller made.
  * call: runs oriko as a program reads it, and answers the exit code and the parsed answer.
  * terminal, piped: run oriko as a person at a terminal sees it, or as a program reads it, as text.
  * NEW_CV: the input of a second CV, 'erika'.
  *
- * A call runs through run() of adx's test kit, with ORIKO_HOME at the test's data folder, since
- * a group alone and schema take no --home; adx then names that folder in every command. A test
- * stands in for LibreOffice with a fake of the program `soffice`, and for the web with a fake of
+ * A call runs through run() of adx's test kit, with ORIKO_HOME at the test's data directory, since
+ * a group alone and schema take no --home; adx then names that directory in every command. A test
+ * stands in for LibreOffice with a mock of the program `soffice`, and for the web with a mock of
  * the remote `web`, which the kit answers from; without one no request goes out and no program
  * starts, unless the test names the program in `programs`.
  *
- * @example const { exit, answer } = await call(workspace(), ['plan']);
+ * @example const { exitCode, answer } = await call(workspace(), ['plan']);
  */
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Fake, Program } from '@honeyglass/adx';
+import type { Mock, Program } from '@honeyglass/adx';
 import { run } from '@honeyglass/adx/test';
 import { z } from 'zod';
 import { oriko } from '../../cli/oriko.ts';
@@ -40,16 +40,16 @@ const Answer = z.looseObject({
   next: z
     .array(
       z.strictObject({
-        does: z.string(),
+        description: z.string(),
         command: z.string().optional(),
-        needs: z.array(z.string()).optional(),
+        requires: z.array(z.string()).optional(),
       }),
     )
     .optional(),
 });
 
-/** The data folder and the working directory of a test, its fakes, and the programs that run. */
-export type Space = { home: string; cwd: string; fakes?: Fake[]; programs?: Program[] };
+/** The data directory and the working directory of a test, its mocks, and the programs that run. */
+export type Space = { home: string; cwd: string; mocks?: Mock[]; programs?: Program[] };
 
 export const workspace = (): Space => {
   const home = mkdtempSync(join(tmpdir(), 'oriko-home-'));
@@ -58,7 +58,7 @@ export const workspace = (): Space => {
   return { home, cwd };
 };
 
-/** Fills the data folder `home` with the reference CV 'jane', its photo and two profiles. */
+/** Fills the data directory `home` with the reference CV 'jane', its photo and two profiles. */
 export const seed = (home: string) => {
   mkdirSync(join(home, 'cvs'), { recursive: true });
   const master = readFileSync(FIXTURE_URL, 'utf8').replace('"photo.png"', '"cvs/jane.png"');
@@ -76,25 +76,26 @@ export const seed = (home: string) => {
 };
 
 export const call = async (space: Space, argv: string[], stdin: string | null = null) => {
-  const { exit, out } = await ran(space, argv, stdin, false);
-  const answer = Answer.parse(JSON.parse(out));
-  return { exit, answer, codes: answer.issues?.map(issue => issue.code) ?? [] };
+  const { exitCode, stdout } = await ran(space, argv, stdin, false);
+  const answer = Answer.parse(JSON.parse(stdout));
+  return { exitCode, answer, codes: answer.issues?.map(issue => issue.code) ?? [] };
 };
 
 export const terminal = async (space: Space, argv: string[]) =>
-  (await ran(space, argv, null, true)).out;
+  (await ran(space, argv, null, true)).stdout;
 
 export const piped = async (space: Space, argv: string[]) =>
-  (await ran(space, argv, null, false)).out;
+  (await ran(space, argv, null, false)).stdout;
 
-// The variable places the data folder for every call, oriko alone too; a --home of the call wins.
+// The variable places the data directory for every call, oriko alone too; a --home of the call
+// wins.
 const ran = (space: Space, argv: string[], stdin: string | null, tty: boolean) =>
   run(oriko, argv, {
     env: { ORIKO_HOME: space.home },
     cwd: space.cwd,
     stdin,
     tty,
-    fakes: space.fakes ?? [],
+    mocks: space.mocks ?? [],
     programs: space.programs ?? [],
   });
 

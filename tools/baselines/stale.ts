@@ -5,7 +5,7 @@
  * MANIFEST, hashOf, manifestOf: the file that holds the hashes, and how to read a hash and the file.
  *
  * The PDFs come from Google Docs and are the baselines the PDF test compares LibreOffice with.
- * google.json in each example folder maps a .docx to the sha256 it had when Google set its PDF,
+ * google.json in each example directory maps a .docx to the sha256 it had when Google set its PDF,
  * so a changed look shows up byte for byte, without asking Google.
  *
  * @example const stale = await staleBaselines(SHOWCASE);
@@ -21,7 +21,7 @@ export const MANIFEST = 'google.json';
 export type Stale = { example: string; docx: string; reason: 'missing' | 'changed' };
 
 /**
- * @param showcase - the folder with one folder per example
+ * @param showcase - the directory with one directory per example
  * @returns each .docx whose PDF needs Google again, sorted by example and file name
  * @throws RefusalError when a google.json is not one sha256 per .docx
  */
@@ -49,7 +49,7 @@ export async function hashOf(path: string) {
 }
 
 /**
- * @param folder - one example folder
+ * @param folder - one example directory
  * @returns its google.json, or an empty one when the file is missing
  * @throws RefusalError when the file is no sha256 per .docx
  */

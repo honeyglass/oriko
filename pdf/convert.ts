@@ -1,11 +1,11 @@
 /**
  * The PDF of a .docx, set by LibreOffice, so a CV leaves oriko without a detour through Google Docs.
  *
- * soffice: LibreOffice as a program adx runs; the tool lists it, and a test fakes it.
+ * soffice: LibreOffice as a program adx runs; the tool lists it, and a test mocks it.
  * toPdf: the PDF of a .docx, or adx's refusal at `out` when LibreOffice is missing or fails.
  * sofficePaths: where LibreOffice keeps its program; install.sh imports it.
  *
- * adx runs LibreOffice in a fresh folder, with no variable of the person, and stops it after its
+ * adx runs LibreOffice in a fresh directory, with no variable of the person, and stops it after its
  * time. It gets the fonts in assets/fonts, the versions Google Docs uses, so the PDF matches the
  * one Google Docs makes; render() writes the .docx for LibreOffice's way of setting it.
  *
@@ -18,23 +18,25 @@ import { PDF_LIMITS } from './limits.ts';
 
 /** A run past its time fails as any other run: one code says LibreOffice wrote no PDF. */
 export const soffice = program('soffice', {
-  as: 'LibreOffice',
+  label: 'LibreOffice',
   paths: sofficePaths(),
-  seconds: PDF_LIMITS.pdfSeconds,
+  timeout: PDF_LIMITS.pdfTimeout,
   bytes: PDF_LIMITS.pdfBytes,
-  missing: issue.notInstalled,
-  failed: issue.conversionFailed,
-  timeout: issue.conversionFailed,
+  codes: {
+    missing: issue.notInstalled,
+    failed: issue.conversionFailed,
+    timeout: issue.conversionFailed,
+  },
 });
 
 /**
- * A profile of its own, in the folder of the run, so a LibreOffice the person has open neither
- * blocks the run nor sees it. LibreOffice takes it only as an absolute address.
+ * A profile of its own, in the directory of the run, so a LibreOffice the person has open neither
+ * blocks the run nor sees it. LibreOffice takes it only as an absolute URL.
  *
  * @param docx - the Word file
  * @returns the PDF
- * @throws NOT_INSTALLED, CONVERSION_FAILED, or SYSTEM_REFUSED for a temp folder adx cannot
- * name, each of kind ask at `out`, the field of the PDF
+ * @throws NOT_INSTALLED, CONVERSION_FAILED, or SYSTEM_REFUSED for a temp directory adx cannot
+ * name, each with action ask at `out`, the field of the PDF
  */
 export const toPdf = (docx: Uint8Array) =>
   soffice.run({
@@ -46,24 +48,25 @@ export const toPdf = (docx: Uint8Array) =>
       'pdf',
       'cv.docx',
     ],
-    put: {
+    inputs: {
       'cv.docx': docx,
       'fonts.conf': new TextEncoder().encode(fontConfig(SYSTEM_FONTS)),
       fonts: assets.dir('fonts'),
     },
-    take: 'cv.pdf',
+    output: 'cv.pdf',
     env: { FONTCONFIG_PATH: [runDir()], FONTCONFIG_FILE: [runDir('fonts.conf')] },
   });
 
-// A fixed folder of the system, which fontconfig reads where it stands.
+// A fixed directory of the system, which fontconfig reads where it stands.
 const SYSTEM_FONTS = process.platform === 'darwin' ? '/System/Library/Fonts' : '/usr/share/fonts';
 
 // Without a window, LibreOffice finds fonts through fontconfig, on macOS through a copy of its
-// own, and adds its own font folder there itself. The file names oriko's fonts first, then the
-// system's, and leaves out the folders a person installs fonts into: another version of Open Sans
-// or Fira Code sets other line breaks. A folder with prefix="cwd" lies in the folder of the run.
-// Google Docs sets the bullet mark, written in Segoe UI Symbol, in Quattrocento Sans. Calibri is
-// not free: Oriko Heading is Carlito, which has its widths, with the baseline Google Docs gives it.
+// own, and adds its own font directory there itself. The file names oriko's fonts first, then the
+// system's, and leaves out the directories a person installs fonts into: another version of Open
+// Sans or Fira Code sets other line breaks. A directory with prefix="cwd" lies in the directory of
+// the run. Google Docs sets the bullet mark, written in Segoe UI Symbol, in Quattrocento Sans.
+// Calibri is not free: Oriko Heading is Carlito, which has its widths, with the baseline Google
+// Docs gives it.
 // LibreOffice swaps Calibri for Carlito on its own, so Carlito is hidden and leads there too.
 const fontConfig = (system: string) =>
   [

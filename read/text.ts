@@ -27,7 +27,7 @@ type Raw = { kind: Kind; text: string };
 
 /**
  * @param bytes - the whole document
- * @param source - the field that named it, and the path or address it holds
+ * @param source - the field that named it, and the path or URL it holds
  * @returns its kind and clean text; UNSUPPORTED_KIND, DOCUMENT_UNREADABLE, NO_TEXT or
  *   SOURCE_TOO_LARGE at that field
  */

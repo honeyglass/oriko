@@ -17,7 +17,7 @@ const Schema = z.object({
     codes: z.array(z.object({ code: z.string() })),
   }),
 });
-const listed = Schema.parse(JSON.parse((await run(oriko, ['schema'])).out)).result;
+const listed = Schema.parse(JSON.parse((await run(oriko, ['schema'])).stdout)).result;
 
 // The skill and its references, as the agent reads them.
 function skillText() {
@@ -109,11 +109,11 @@ test('reads commands and codes only from code spans, and keeps unknown ones as w
   const text = [
     "oriko keeps one master; the user's 'oriko plan' and `oriko photo set --file <file> --cv NAME`.",
     "`oriko plna --cv` and 'oriko block' and '$ORIKO_REPO/bin/oriko.ts' and `~/.oriko`.",
-    "Codes: 'PAGE_OVERFLOW', `NO_CV`, 'SCHEMA', 'NO_SUCH_CODE' and PAGE_OVERFLOW in prose.",
+    "Codes: 'PAGE_OVERFLOW', `NO_CV`, 'INVALID_INPUT', 'NO_SUCH_CODE' and PAGE_OVERFLOW in prose.",
     '```bash\noriko cvs\n```',
   ].join('\n');
   assert.deepEqual(commands(text).sort(), ['block', 'cvs', 'photo set', 'plan', 'plna']);
-  assert.deepEqual(codes(text).sort(), ['NO_CV', 'NO_SUCH_CODE', 'PAGE_OVERFLOW', 'SCHEMA']);
+  assert.deepEqual(codes(text).sort(), ['INVALID_INPUT', 'NO_CV', 'NO_SUCH_CODE', 'PAGE_OVERFLOW']);
   const known = issueCodes();
   assert.equal(known.has('NO_SUCH_CODE'), false);
   assert.equal(known.has('NOT_INSTALLED'), true);

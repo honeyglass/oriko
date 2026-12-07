@@ -12,7 +12,7 @@ test('reports every schema issue of one input, each with its path', () => {
   cv.pages = 9;
   cv.color = 'red';
   const result = check(cv);
-  assert.deepEqual(codes(result), ['SCHEMA', 'SCHEMA']);
+  assert.deepEqual(codes(result), ['INVALID_INPUT', 'INVALID_INPUT']);
   assert.deepEqual(paths(result).sort(), ['', 'pages']);
 });
 
@@ -39,13 +39,13 @@ test('refuses a link that is not https', () => {
   const cv = fixture();
   const last = cv.contact.items.at(-1);
   if (last !== undefined) last.link = 'javascript:alert(1)';
-  assert.deepEqual(codes(check(cv)), ['SCHEMA']);
+  assert.deepEqual(codes(check(cv)), ['INVALID_INPUT']);
 });
 
 test('refuses text that hides a line break', () => {
   const cv = fixture();
   cv.person.role = 'Engineer\nAdmin';
-  assert.deepEqual(codes(check(cv)), ['SCHEMA']);
+  assert.deepEqual(codes(check(cv)), ['INVALID_INPUT']);
 });
 
 test('refuses two blocks with one id', () => {

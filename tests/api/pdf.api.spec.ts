@@ -25,7 +25,7 @@ for (const name of PROFILES)
     test(`sets the example ${file} through LibreOffice as Google Docs does`, { skip }, async () => {
       const space = { ...workspace(), home: EXAMPLES, programs: [soffice] };
       const argv = ['build', '--profile', name, '--style', style, '--out', `${file}.pdf`];
-      assert.equal((await call(space, argv)).exit, 0);
+      assert.equal((await call(space, argv)).exitCode, 0);
       const google = await textLines(
         readFileSync(join(EXAMPLES, 'showcase', name, `${file}.pdf`)),
         columnEdge,

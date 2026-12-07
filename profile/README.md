@@ -25,13 +25,13 @@ refused once it names a block or an item the master no longer holds.
 ## Example
 
 ```sh
-oriko profile set --profile acme --json '{"cv":"jane-doe","blocks":{"awards":{"hidden":true}}}'
-echo '{"cv":"jane-doe","order":["awards"]}' | oriko profile set --profile acme --replace --json -
+oriko profile set --profile acme --input '{"cv":"jane-doe","blocks":{"awards":{"hidden":true}}}'
+echo '{"cv":"jane-doe","order":["awards"]}' | oriko profile set --profile acme --replace --input -
 oriko profile show --profile acme
 oriko profiles
 ```
 
-`oriko schema profile set` shows the input it takes. A profile piped to stdin needs `--json -`.
+`oriko schema profile set` shows the input it takes. A profile piped to stdin needs `--input -`.
 
 ## Connections
 

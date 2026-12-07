@@ -53,8 +53,8 @@ async function uploaded(program: string, docx: string) {
 
 const params = (fileId: string, mimeType?: string) => JSON.stringify({ fileId, mimeType });
 
-// One Drive files call. gws writes an --output file only inside the folder it runs in, so an
-// export runs in its own temporary folder.
+// One Drive files call. gws writes an --output file only inside the directory it runs in, so an
+// export runs in its own temporary directory.
 async function files(program: string, args: string[], cwd?: string) {
   const options = { maxBuffer: 10_000_000, cwd };
   const answer = await $try(run(program, ['drive', 'files', ...args], options));

@@ -13,7 +13,7 @@ import { bearer, remote } from '@honeyglass/adx';
 import type { Remote, Request } from '@honeyglass/adx';
 import { web } from '../../read/sources.ts';
 
-const tracker = remote('tracker', { as: 'the tracker', url: 'https://tracker.example.com' });
+const tracker = remote('tracker', { label: 'the tracker', url: 'https://tracker.example.com' });
 declare const flag: boolean;
 
 describe('the public remote web', () => {
@@ -24,57 +24,57 @@ describe('the public remote web', () => {
     expect(web.delete).type.toBe<unknown>();
   });
 
-  test('reads an address only with the field that named it', () => {
+  test('reads a URL only with the field that named it', () => {
     expect(web.get).type.toBeCallableWith('https://jobs.example.com/1', 'bytes', { at: 'source' });
     expect(web.get).type.not.toBeCallableWith('https://jobs.example.com/1', 'bytes');
   });
 });
 
 describe('remote', () => {
-  test('refuses a token, an address of its own or redirects on the wrong form', () => {
-    expect(remote).type.toBeCallableWith('web', { as: 'the web', public: true, redirects: 2 });
+  test('refuses a token, a URL of its own or redirects on the wrong form', () => {
+    expect(remote).type.toBeCallableWith('web', { label: 'the web', public: true, redirects: 2 });
     expect(remote).type.toBeCallableWith('tracker', {
-      as: 'the tracker',
+      label: 'the tracker',
       url: 'https://tracker.example.com',
       auth: bearer('TRACKER_TOKEN'),
     });
     // a public remote takes no token
     expect(remote).type.not.toBeCallableWith('web', {
-      as: 'the web',
+      label: 'the web',
       public: true,
       auth: bearer('WEB_TOKEN'),
     });
-    // a public remote takes no address of its own
+    // a public remote takes no URL of its own
     expect(remote).type.not.toBeCallableWith('web', {
-      as: 'the web',
+      label: 'the web',
       public: true,
       url: 'https://jobs.example.com',
     });
     // only a public remote follows redirects
     expect(remote).type.not.toBeCallableWith('tracker', {
-      as: 'the tracker',
+      label: 'the tracker',
       url: 'https://tracker.example.com',
       redirects: 2,
     });
   });
 
-  test('needs as, the words a message names it by', () => {
+  test('requires label, the words a message names it by', () => {
     expect(remote).type.not.toBeCallableWith('tracker', { url: 'https://tracker.example.com' });
   });
 
   test('refuses the keys of the other form from an object that is no literal too', () => {
     // TypeScript checks no excess key of such an object, so the two forms check it themselves.
-    const open = { as: 'the web', public: true as const };
-    const served = { as: 'the tracker', url: 'https://tracker.example.com' };
+    const open = { label: 'the web', public: true as const };
+    const served = { label: 'the tracker', url: 'https://tracker.example.com' };
     expect(remote).type.toBeCallableWith('web', open);
     expect(remote).type.toBeCallableWith('tracker', served);
-    const both = { as: 'the web', url: 'https://jobs.example.com', public: true as const };
-    // an address and public together are neither form, so nothing is sent through it
+    const both = { label: 'the web', url: 'https://jobs.example.com', public: true as const };
+    // a URL and public together are neither form, so nothing is sent through it
     expect(remote).type.not.toBeCallableWith('jobs', both);
-    const tokened = { as: 'the web', public: true as const, auth: bearer('WEB_TOKEN') };
+    const tokened = { label: 'the web', public: true as const, auth: bearer('WEB_TOKEN') };
     // a public remote takes no token, from a variable too
     expect(remote).type.not.toBeCallableWith('web', tokened);
-    const redirected = { as: 'the tracker', url: 'https://tracker.example.com', redirects: 3 };
+    const redirected = { label: 'the tracker', url: 'https://tracker.example.com', redirects: 3 };
     // only a public remote follows redirects, from a variable too
     expect(remote).type.not.toBeCallableWith('tracker', redirected);
   });
@@ -131,7 +131,7 @@ describe('where the two forms meet, in a union or as a function handed on', () =
     expect(tracker.get).type.toBeCallableWith(['jobs'], z.unknown());
     expect(web.get).type.toBeCallableWith('https://jobs.example.com/1', 'text', { at: 'source' });
     expect((flag ? web : tracker).get).type.not.toBeCallableWith(['jobs'], z.unknown());
-    // nor an address
+    // nor a URL
     expect((flag ? web : tracker).get).type.not.toBeCallableWith(
       'https://jobs.example.com/1',
       'text',

@@ -8,21 +8,22 @@ import { NEW_CV, call, piped, terminal, workspace } from '../utils/cli.ts';
 import { photo } from '../utils/fixture.ts';
 import type { Space } from '../utils/cli.ts';
 
-type Step = { does: string; command?: string; needs?: string[] };
+type Step = { description: string; command?: string; requires?: string[] };
 
 const steps = async (space: Space, argv: string[]) => {
   const { next } = (await call(space, argv)).answer;
   return Array.isArray(next) ? next : [];
 };
-const shapes = (next: Step[]) => next.map(step => [step.command ?? null, step.needs ?? []]);
+const shapes = (next: Step[]) => next.map(step => [step.command ?? null, step.requires ?? []]);
 
-test('a success names its next steps, each a command with what it still needs', async () => {
+test('a success names its next steps, each a command with what it still requires', async () => {
   const space = workspace();
   const picture = join(space.cwd, 'me.png');
   const job = join(space.cwd, 'job.txt');
   const empty = join(space.cwd, 'empty');
   const solo = join(space.cwd, 'solo');
-  // oriko alone finds the data folder by ORIKO_HOME, and by --home, which wins over the variable.
+  // oriko alone finds the data directory by ORIKO_HOME, and by --home, which wins over the
+  // variable.
   const starts: [string, [string | null, string[]][]][] = [
     [
       space.home,
@@ -55,7 +56,7 @@ test('a success names its next steps, each a command with what it still needs', 
       ],
     ],
     [['profiles'], [[`oriko plan --home ${space.home}`, ['profile']]]],
-    // Without a profile, the shape of one comes first.
+    // Without a profile, the schema of one comes first.
     [['profiles', '--home', solo], [['oriko schema profile', []]]],
     [
       ['profile', 'show', '--profile', 'acme'],
@@ -115,7 +116,7 @@ test('a success names its next steps, each a command with what it still needs', 
       [[`oriko build --profile acme --out acme.docx --home ${space.home}`, []]],
     ],
     [
-      ['init', '--cv', 'erika', '--json', NEW_CV],
+      ['init', '--cv', 'erika', '--input', NEW_CV],
       [
         [`oriko contact add --cv erika --home ${space.home}`, ['value']],
         [`oriko block add --cv erika --home ${space.home}`, ['block']],
@@ -129,7 +130,7 @@ test('a success names its next steps, each a command with what it still needs', 
         [`oriko profiles --home ${space.home}`, []],
       ],
     ],
-    // A posting names the shape of a profile, then the step that stores one.
+    // A posting names the schema of a profile, then the step that stores one.
     [
       ['read', '--profile', 'acme', '--posting', job],
       [
@@ -153,7 +154,7 @@ test('a success names its next steps, each a command with what it still needs', 
       ['photo', 'set', '--cv', 'jane', '--file', picture, '--replace', '--dry-run'],
       [[`oriko photo set --file ${picture} --cv jane --home ${space.home} --replace`, []]],
     ],
-    // A step names the picture from /, so it holds in any folder.
+    // A step names the picture from /, so it holds in any directory.
     [
       ['photo', 'set', '--profile', 'acme', '--file', 'me.png', '--dry-run'],
       [[`oriko photo set --file ${picture} --profile acme --home ${space.home}`, []]],
@@ -163,9 +164,9 @@ test('a success names its next steps, each a command with what it still needs', 
       [[`oriko build --profile acme --home ${space.home}`, ['out']]],
     ],
     // An edit names preview and build while the CV fits its pages, and after a dry run the same
-    // call, its input through --json as the fields that need it.
+    // call, its input through --input as the fields that need it.
     [
-      ['item', 'add', '--cv', 'jane', '--json', '{"block":"interests","value":"Chess"}'],
+      ['item', 'add', '--cv', 'jane', '--input', '{"block":"interests","value":"Chess"}'],
       [
         [`oriko preview --cv jane --home ${space.home}`, []],
         [`oriko build --cv jane --home ${space.home}`, ['out']],
@@ -177,18 +178,18 @@ test('a success names its next steps, each a command with what it still needs', 
         'add',
         '--cv',
         'jane',
-        '--json',
+        '--input',
         '{"value":{"icon":"mail","lines":["jane@example.org"]}}',
         '--dry-run',
       ],
       [
         [
-          `oriko contact add --cv jane --json '{"value":{"icon":"mail","lines":["jane@example.org"]}}' --home ${space.home}`,
+          `oriko contact add --cv jane --input '{"value":{"icon":"mail","lines":["jane@example.org"]}}' --home ${space.home}`,
           [],
         ],
       ],
     ],
-    [['cv', 'update', '--cv', 'jane', '--json', '{"pages":1}'], []],
+    [['cv', 'update', '--cv', 'jane', '--input', '{"pages":1}'], []],
   ];
   writeFileSync(job, 'Senior Go Engineer');
   writeFileSync(join(space.home, 'profiles', 'posted.posting.md'), 'Senior Go Engineer\n');
@@ -209,12 +210,12 @@ test('an answer with nothing to follow names no step', async () => {
     assert.equal((await call(space, argv)).answer.next, undefined, argv.join(' '));
 });
 
-// A step either runs as it stands, or is refused for what it still needs; it is never unknown.
+// A step either runs as it stands, or is refused for what it still requires; it is never unknown.
 // A step keeps every selector of the call, or a profile without a CV loses the one it needs.
 test('every next command is a call oriko knows', async () => {
   const space = workspace();
   const answers = [[], ['cvs'], ['profiles'], ['show'], ['preview', '--profile', 'acme']];
-  await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
+  await call(space, ['init', '--cv', 'erika', '--input', NEW_CV]);
   writeFileSync(join(space.home, 'profiles', 'open.json'), '{}');
   answers.push(['preview', '--profile', 'open', '--cv', 'erika']);
   answers.push(['build', '--cv', 'jane', '--out', 'jane.docx', '--style', 'terminal', '--dry-run']);
@@ -223,7 +224,7 @@ test('every next command is a call oriko knows', async () => {
     'move',
     '--cv',
     'jane',
-    '--json',
+    '--input',
     '{"id":"awards","page":2}',
     '--dry-run',
   ]);
@@ -231,7 +232,7 @@ test('every next command is a call oriko knows', async () => {
   for (const argv of answers) commands.push(...(await steps(space, argv)));
   for (const step of commands) {
     if (step.command === undefined) continue;
-    const { exit, codes } = await call(space, step.command.split(' ').slice(1));
+    const { exitCode, codes } = await call(space, step.command.split(' ').slice(1));
     const isUnknown = codes.some(code =>
       [
         'UNKNOWN_COMMAND',
@@ -240,14 +241,14 @@ test('every next command is a call oriko knows', async () => {
         'UNEXPECTED_ARGUMENT',
       ].includes(code),
     );
-    assert.deepEqual([exit < 2, isUnknown], [true, false], step.command);
-    if (step.needs === undefined) assert.equal(exit, 0, step.command);
+    assert.deepEqual([exitCode < 2, isUnknown], [true, false], step.command);
+    if (step.requires === undefined) assert.equal(exitCode, 0, step.command);
   }
 });
 
-// A value from the call or the data folder goes into a command as the shell and oriko read it
+// A value from the call or the data directory goes into a command as the shell and oriko read it
 // back, never as shell code: quoted, and joined by '=' where it starts with a dash.
-test('the steps keep the data folder of the call', async () => {
+test('the steps keep the data directory of the call', async () => {
   const space = workspace();
   const next = await steps(space, ['preview', '--profile', 'acme', '--home', space.home]);
   assert.equal(next[0]?.command, `oriko build --profile acme --home ${space.home}`);
@@ -260,7 +261,7 @@ test('the steps keep the data folder of the call', async () => {
     (await steps(space, ['cvs', '--home', spaced]))[0]?.command,
     `oriko show ${cv} ${home}`,
   );
-  // A line break in the folder stands as its byte, so the step stays one line that runs.
+  // A line break in the directory stands as its byte, so the step stays one line that runs.
   const broken = join(space.cwd, 'line\nbreak');
   cpSync(space.home, broken, { recursive: true });
   const [show] = await steps(space, ['cvs', '--home', broken]);
@@ -270,7 +271,7 @@ test('the steps keep the data folder of the call', async () => {
   const [issue] = (await call(space, block)).answer.issues ?? [];
   assert.equal(issue?.command, `oriko show ${cv} ${home} --block`);
   const input = NEW_CV.replace('Muster', "O'Neil").replace('"Erika"', '"-Erika"');
-  const init = ['init', '--cv', 'erika', '--json', input, '--dry-run', '--home', spaced];
+  const init = ['init', '--cv', 'erika', '--input', input, '--dry-run', '--home', spaced];
   assert.equal(
     (await steps(space, init))[0]?.command,
     `oriko init --cv erika --language de --first-name=-Erika --last-name 'O'\\''Neil' --role Entwicklerin ${home}`,
@@ -310,7 +311,7 @@ test('a value in a command comes back from the shell as itself, on one line', as
     const [issue] = (await call(space, argv)).answer.issues ?? [];
     const shown = JSON.stringify(value);
     if (kind === 'refused') {
-      assert.deepEqual([issue?.code, issue?.path], ['SCHEMA', 'posting'], shown);
+      assert.deepEqual([issue?.code, issue?.path], ['INVALID_INPUT', 'posting'], shown);
       continue;
     }
     const command = issue?.command ?? '';
@@ -330,11 +331,11 @@ test('a value in a command comes back from the shell as itself, on one line', as
 
 test('the step after a dry run of an input from stdin names its fields', async () => {
   const space = workspace();
-  const argv = ['init', '--cv', 'erika', '--dry-run', '--json', '-'];
+  const argv = ['init', '--cv', 'erika', '--dry-run', '--input', '-'];
   const { next } = (await call(space, argv, NEW_CV)).answer;
   assert.deepEqual(next, [
     {
-      does: 'creates a CV',
+      description: 'creates a CV',
       command: `oriko init --cv erika --language de --first-name Erika --last-name Muster --role Entwicklerin --home ${space.home}`,
     },
   ]);
@@ -345,7 +346,7 @@ test('a terminal shows the steps below the answer, and so does piped text', asyn
   const shown = await terminal(space, []);
   assert.match(
     shown,
-    /\n\nNext:\n {2}oriko profiles --home \S+ +lists .*\n {2}oriko read --home \S+ +reads .*; needs posting, profile\n$/,
+    /\n\nNext:\n {2}oriko profiles --home \S+ +lists .*\n {2}oriko read --home \S+ +reads .*; requires posting, profile\n$/,
   );
   assert.equal(await piped(space, ['--output', 'text']), shown);
 });

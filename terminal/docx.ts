@@ -60,14 +60,14 @@ const line = (children: ParagraphChild[], spacing: number, isPageStart: boolean)
 const run = (text: string) => new TextRun({ text, font: FONT, size: SIZE });
 
 /**
- * The address of oriko in the credits becomes a link a reader of the PDF can click.
+ * The URL of oriko in the credits becomes a link a reader of the PDF can click.
  *
- * The right column breaks the address over lines, so a row links when its right cell holds
+ * The right column breaks the URL over lines, so a row links when its right cell holds
  * exactly one of those lines; the left column may hold the same text without a link.
  *
  * @param text - one row of a sheet
- * @param links - the lines of the address
- * @returns the runs of the row, the address line as a link
+ * @param links - the lines of the URL
+ * @returns the runs of the row, the URL line as a link
  */
 function linked(text: string, links: string[]) {
   const cell = text.split('│').at(-2)?.trim() ?? '';

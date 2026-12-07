@@ -52,9 +52,9 @@ export const next = [
     ],
     fitted,
   ),
-  // Without a profile, the shape of one comes first.
+  // Without a profile, the schema of one comes first.
   after(profiles, out =>
-    out.items.length === 0 ? [schema.step('profile')] : [plan.step().needs('profile')],
+    out.items.length === 0 ? [schema.step('profile')] : [plan.step().requires('profile')],
   ),
   after(profileSet, (out, { profile }) =>
     out.fits ? [preview.step({ profile }), build.step({ profile })] : [],
@@ -62,7 +62,7 @@ export const next = [
   // A posting without a profile leads to storing one, which names its fields.
   after(profileShow, out =>
     out.profile === null
-      ? [profileSet.step({ profile: out.name }).needs('cv', 'blocks')]
+      ? [profileSet.step({ profile: out.name }).requires('cv', 'blocks')]
       : [plan.step({ profile: out.name })],
   ),
   after(read, readSteps),
@@ -77,7 +77,10 @@ function readSteps(out: {
   const posting =
     out.posting === undefined || out.profile === undefined
       ? []
-      : [schema.step('profile'), profileSet.step({ profile: out.profile }).needs('cv', 'blocks')];
+      : [
+          schema.step('profile'),
+          profileSet.step({ profile: out.profile }).requires('cv', 'blocks'),
+        ];
   const notes = out.cv === undefined ? [] : [show.step({ cv: out.cv })];
   const steps = [...posting, ...notes];
   return steps.length > 0 ? steps : [init.step(), schema.step('init')];

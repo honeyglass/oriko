@@ -11,7 +11,7 @@ Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 - **LibreOffice**, optional: the PDF tests run only when it is installed, and are skipped without it.
 
 [flake.nix](flake.nix) brings Node 26 and pnpm: run `nix develop`, or with direnv run
-`direnv allow` once, and every `cd` into the folder loads them. Then install and try oriko on the
+`direnv allow` once, and every `cd` into the directory loads them. Then install and try oriko on the
 sample data, which never touches a CV of yours:
 
 ```sh
@@ -38,7 +38,7 @@ node --test tests/api/check.api.spec.ts    # one test file
 pnpm run typecheck
 pnpm run format:check
 pnpm readmes                  # writes the file lists of the folder READMEs; --check only compares
-sh tests/e2e/install.e2e.sh   # the install script in empty home folders, on the last commit
+sh tests/e2e/install.e2e.sh   # the install script in empty home directories, on the last commit
 pnpm baselines:update         # new Google PDFs and page images for changed showcase files (macOS)
 pnpm behavior:update          # records the program's answers again, after a change on purpose
 ```

@@ -19,7 +19,7 @@ no longer matches the code. How it works: [readmes/](readmes/README.md).
   page images for each changed .docx.
 - `baselines/stale.ts`: finds each showcase .docx that its `google.json` lacks or lists with
   another sha256.
-- `baselines/manifest.schema.ts`: the shape of `google.json`, one sha256 per .docx file name.
+- `baselines/manifest.schema.ts`: the schema of `google.json`, one sha256 per .docx file name.
 - `baselines/gws.ts`: downloads gws, the Google Workspace CLI, once and runs it only when its
   sha256 matches; it is also the script behind `pnpm baselines:gws`.
 - `baselines/google.ts`: uploads a .docx to Google Docs, exports it as PDF and moves the Doc to

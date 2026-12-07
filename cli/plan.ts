@@ -3,21 +3,21 @@
  *
  * plan: the command, which the tool lists under the word plan.
  *
- * @example const { exit, out } = await run(oriko, ['plan', '--profile', 'acme']);
+ * @example const { exitCode, stdout } = await run(oriko, ['plan', '--profile', 'acme']);
  */
 import { read } from '@honeyglass/adx';
 import { z } from 'zod';
 import { atFields, checked } from '../core/load.ts';
 import { cv, profile } from '../core/options.ts';
 import { Plan, place } from '../core/place.ts';
-import { cvChoices, profileChoices } from '../core/sources.ts';
+import { cvValues, profileValues } from '../core/sources.ts';
 import { build, preview } from './build.ts';
 
 export const plan = read({
-  does: 'places every block on the pages',
+  description: 'places every block on the pages',
   input: z.object({ cv, profile }),
   example: {},
-  values: { cv: cvChoices, profile: profileChoices },
+  values: { cv: cvValues, profile: profileValues },
   output: Plan,
   run: async ({ cv, profile }, { refuse }) => {
     const loaded = await checked(cv, profile, atFields);

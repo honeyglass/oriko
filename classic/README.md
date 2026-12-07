@@ -7,10 +7,10 @@ It turns the page plan from `core/` into a .docx. For a PDF it sets a few distan
 so the PDF from LibreOffice matches the one from Google Docs. Blocks with a timeline, such as jobs
 and education, stand on the left; all others, such as skills and languages, on the right. The
 photo sits round at the top, and the icons of the contact lines and jobs come from `assets/`,
-which adx reads as a folder the package ships.
+which adx reads as a directory the package ships.
 
 The photo lives here too, since only this style shows it: `oriko photo set --file <picture>` takes
-any PNG or JPEG in the working directory or below your home folder (`--files` moves that one) and
+any PNG or JPEG in the working directory or below your home directory (`--files` moves that one) and
 stores it as the square picture the CV uses. It runs on the toolkit `@honeyglass/adx`, which
 writes nothing when a check refuses the call. Otherwise adx writes the photo and the CV or profile
 that names it whole beside their places and moves them in one after the other; the two moves are

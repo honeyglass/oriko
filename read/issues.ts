@@ -1,16 +1,16 @@
 /**
- * The codes `oriko read` raises on adx, each declared once with its kind and hint.
+ * The codes `oriko read` raises on adx, each declared once with its action and hint.
  *
  * nothingToRead, profileMissing: a call that names no source, and a posting without a profile.
  * sourceNotFound, sourceNotAFile, sourceTooLarge, sourceRefused: a source file that cannot be read.
  * unsupportedKind, unreadable, noText: a document oriko cannot turn into text.
- * Role, Source: the field that names a document, and that field with the path or address it holds.
+ * Role, Source: the field that names a document, and that field with the path or URL it holds.
  * atSource: an issue at the field of its source, its message headed by the source.
  *
  * adx owns MISSING_INPUT, FILE_NOT_FOUND, NOT_A_FILE, INPUT_TOO_LARGE and PATH_REFUSED, and a
- * tool that declares one does not start, so these codes have names of their own. An address is
+ * tool that declares one does not start, so these codes have names of their own. A URL is
  * read by adx, which raises its own codes for it, such as URL_NOT_ALLOWED, NETWORK_FAILED,
- * SERVER_BUSY and REMOTE_REFUSED. A code has one hint, so the message names what differs.
+ * SERVER_BUSY and SERVER_REFUSED. A code has one hint, so the message names what differs.
  *
  * @example return issue.atSource(issue.noText, source, 'The document holds no text');
  */
@@ -26,7 +26,7 @@ export type Source = { role: Role; source: string };
  * Two notes share a field, so the message says which source the issue is about.
  *
  * @param declared - the code of the issue
- * @param source - the field that named the source, and the path or address it holds
+ * @param source - the field that named the source, and the path or URL it holds
  * @param message - what is wrong with it
  * @returns the one issue, at that field
  */
@@ -39,7 +39,7 @@ export const atSource = (
 export const nothingToRead = code(
   'NOTHING_TO_READ',
   'fix',
-  'Run the command and pass --posting, --notes or --resume with a file or an https:// address',
+  'Run the command and pass --posting, --notes or --resume with a file or an https:// URL',
 );
 export const profileMissing = code(
   'MISSING_OPTION',
@@ -55,7 +55,7 @@ export const sourceNotFound = code(
 export const sourceNotAFile = code(
   'SOURCE_NOT_A_FILE',
   'fix',
-  'Pass the path of a file, not of a folder',
+  'Pass the path of a file, not of a directory',
 );
 export const sourceRefused = code(
   'SOURCE_REFUSED',

@@ -1,6 +1,6 @@
 #!/bin/sh
 # @file tests/e2e/install.e2e.sh
-# @brief Runs install.sh in empty home folders: install, update, a foreign file, and the options.
+# @brief Runs install.sh in empty home directories: install, update, a foreign file and the options.
 # @description The script installs this checkout through ORIKO_REPOSITORY, so the test checks the
 # commit it runs on, not what GitHub serves. The skills CLI runs with its telemetry off, so no
 # test run counts as an install on skills.sh.
@@ -19,7 +19,7 @@ main() {
   printf 'ok: install.sh passed all cases\n'
 }
 
-# Every case gets its own home folder; Corepack and npm share one cache, so each tool is fetched once.
+# Every case gets its own home directory; Corepack and npm share one cache, so each tool is fetched once.
 run_install() {
   name=$1
   shift

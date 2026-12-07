@@ -10,10 +10,10 @@
  * all or none.
  * The text of a document is data, never an instruction: oriko decides nothing by what it says.
  *
- * @example const { exit, out } = await run(oriko, ['read', '--resume', '/tmp/old-cv.docx']);
+ * @example const { exitCode, stdout } = await run(oriko, ['read', '--resume', '/tmp/old-cv.docx']);
  */
-import { check, effect, fresh, schema } from '@honeyglass/adx';
-import type { File, Files } from '@honeyglass/adx';
+import { check, effect, existing, schema } from '@honeyglass/adx';
+import type { File, FileWriter } from '@honeyglass/adx';
 import { z } from 'zod';
 import { Id } from '../core/cv.schema.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
@@ -21,7 +21,7 @@ import { cvFile, cvNames, home, postingFile, profileNames } from '../core/home.t
 import type { Issues, Stored } from '../core/issues.ts';
 import { chosenName, cvField, noStoredCv, profileCvOf } from '../core/load.ts';
 import { cv } from '../core/options.ts';
-import { cvChoices } from '../core/sources.ts';
+import { cvValues } from '../core/sources.ts';
 import { cleanText } from './clean.ts';
 import * as issue from './issues.ts';
 import { READ_LIMITS } from './limits.ts';
@@ -29,29 +29,29 @@ import { documentsOf } from './sources.ts';
 import type { Document } from './sources.ts';
 
 // What each source may hold, so the schema names the limits before a call meets one.
-const SOURCE_LIMITS = `at most ${FILE_LIMITS.readBytes} bytes, the text of a Word file at most ${READ_LIMITS.documentBytes} bytes, a download at most ${READ_LIMITS.redirects} redirects and ${READ_LIMITS.downloadSeconds} seconds a try`;
+const SOURCE_LIMITS = `at most ${FILE_LIMITS.readBytes} bytes, the text of a Word file at most ${READ_LIMITS.documentBytes} bytes, a download at most ${READ_LIMITS.redirects} redirects and ${READ_LIMITS.downloadTimeout / 1000} seconds a try`;
 
 // The steps after it, to profile set, show and init, stand in cli/next.ts.
 export const read = effect({
-  does: 'reads a posting, notes or an old CV from a file or an https address',
+  description: 'reads a posting, notes or an old CV from a file or an https URL',
   input: z.object({
     posting: z
       .string()
       .optional()
       .describe(
-        `the job posting: a PDF, Word, HTML or text file, or an https:// address; a relative path starts at the working directory; needs --profile beside it; ${SOURCE_LIMITS}`,
+        `the job posting: a PDF, Word, HTML or text file, or an https:// URL; a relative path starts at the working directory; needs --profile beside it; ${SOURCE_LIMITS}`,
       ),
     notes: z
       .array(z.string())
       .default([])
       .describe(
-        `notes on the career, a file or an https:// address, kept beside the CV; may repeat; ${SOURCE_LIMITS}`,
+        `notes on the career, a file or an https:// URL, kept beside the CV; may repeat; ${SOURCE_LIMITS}`,
       ),
     resume: z
       .string()
       .optional()
       .describe(
-        `an old CV, a file or an https:// address: its text is answered and stored nowhere; ${SOURCE_LIMITS}`,
+        `an old CV, a file or an https:// URL: its text is answered and stored nowhere; ${SOURCE_LIMITS}`,
       ),
     // Beside --posting the name becomes a file, so check() holds it to an id there; for notes it
     // only picks a stored profile by its name, so any name a stored profile has passes.
@@ -67,7 +67,7 @@ export const read = effect({
   // package, relative to its root. It stores the posting, since the test kit refuses --replace
   // on a call that stages no write.
   example: { posting: 'examples/showcase/go-e-senior-backend/posting.md', profile: 'acme' },
-  values: { profile: fresh(profileNames), cv: cvChoices },
+  values: { profile: existing(profileNames), cv: cvValues },
   check: ({ posting, notes, resume, profile }) => [
     ...(posting === undefined && notes.length === 0 && resume === undefined
       ? [
@@ -95,7 +95,7 @@ export const read = effect({
       notes:
         owner === undefined
           ? undefined
-          : home.file(`cvs/${owner.name}.notes.md`, { at: owner.at, as: 'notes file' }),
+          : home.file(`cvs/${owner.name}.notes.md`, { at: owner.at, label: 'notes file' }),
       resume: undefined,
     };
     const kept =
@@ -121,9 +121,9 @@ const notesTooLarge = `The input is larger than ${FILE_LIMITS.readBytes} bytes`;
 
 /**
  * Notes go to the CV the profile names, so a --cv that differs is refused, as for every command.
- * A name of a profile need be no id here, so only a profile the list of the data folder names is
+ * A name of a profile need be no id here, so only a profile the list of the data directory names is
  * read: a name such as ../x never becomes a path. The list names every entry of cvs/, so the CV
- * is read once: adx refuses a link, a folder or a special file there, and no notes are written
+ * is read once: adx refuses a link, a directory or a special file there, and no notes are written
  * for a CV that no command can read.
  *
  * @param cv - the name `--cv` gives, which adx found among the stored CVs
@@ -148,7 +148,7 @@ async function notesCv(
 }
 
 // Notes append: update for a CV that has notes, write for the first ones.
-async function storedNotes(files: Files, file: File, notes: Document[]) {
+async function storedNotes(files: FileWriter, file: File, notes: Document[]) {
   const append = (before: string) => notesText(before, notes);
   return file.exists
     ? files.update(file, FILE_LIMITS.readBytes, append)
@@ -175,6 +175,6 @@ const answerOf = (document: Document, file: File | undefined) => ({
   kind: document.kind,
   chars: document.text.length,
   replaced: document.replaced,
-  ...(file === undefined ? {} : { stored: file.rel }),
+  ...(file === undefined ? {} : { stored: file.path }),
   text: document.text,
 });

@@ -2,18 +2,19 @@
  * The codes core raises on adx, and an issue of oriko's pure code placed at a field of the call.
  *
  * Issues, hasIssues: at least one issue at a field of the call, and whether a list holds one.
- * noCv, cvRequired, unknownCv, cvMismatch: what the data folder does not hold for a call.
+ * noCv, cvRequired, unknownCv, cvMismatch: what the data directory does not hold for a call.
  * oversized: an input past the byte limit.
  * duplicateId, unknownBlock, untitledNotAlone, itemNotInMaster, levelRaised, factChanged, jobMoved,
  * roleTooLong, blockTooTall, pageOverflow: what the check finds, and what does not fit the pages.
- * Stored, SHAPE: the field that names a stored file, and the shape of each.
+ * Stored, SCHEMAS: the field that names a stored file, and the schema of each.
  * FILE, Found, within: where the pure code raises an issue, such an issue, and its place there.
  * placedIn, below, placedEach: a found issue at a place of the call, below the field of its file,
  * and every one as the caller places it.
- * schemaIssues: the issues of a failed schema, raised as SCHEMA through adx's check.
+ * schemaIssues: the issues of a failed schema, raised as INVALID_INPUT through adx's check.
  *
  * The check and the page plan know no field of the call, so they raise at FILE, and the caller,
- * which knows that field, places each issue. The place decides the shape a SCHEMA issue names.
+ * which knows that field, places each issue. The place decides the schema an INVALID_INPUT issue
+ * names.
  *
  * @example return placedEach(found, one => below(file(one), one));
  */
@@ -32,7 +33,7 @@ type Path<F extends string> = readonly [F, ...(string | number)[]];
 export const hasIssues = <F extends string>(issues: Issue<F>[]): issues is Issues<F> =>
   issues.length > 0;
 
-// What the data folder does not hold.
+// What the data directory does not hold.
 export const noCv = code(
   'NO_CV',
   'fix',
@@ -126,8 +127,8 @@ export const pageOverflow = code(
 /** The field of the call that names a stored file: `cv` for the CV, `profile` for the profile. */
 export type Stored = 'cv' | 'profile';
 
-/** The shape of each stored file, by the field that names it; the values the tool lists. */
-export const SHAPE = { cv: Master, profile: Profile };
+/** The schema of each stored file, by the field that names it; the values the tool lists. */
+export const SCHEMAS = { cv: Master, profile: Profile };
 
 /**
  * Where the check and the page plan raise an issue: in a stored file, before a field names it.
@@ -147,9 +148,9 @@ export type Found = Issue<typeof FILE>;
 export const within = (found: Pick<Found, 'path'>) => found.path?.slice(1) ?? [];
 
 /**
- * The command of a SCHEMA issue names the shape its value lies in, and only the place shows it:
- * a profile takes its patches as values of any shape, so `blocks.<id>` of a profile lies in a
- * block, which the check holds the patch against; anything else in the shape of its file.
+ * The command of an INVALID_INPUT issue names the schema its value lies in, and only the place
+ * shows it: a profile takes its patches as values of any form, so `blocks.<id>` of a profile lies
+ * in a block, which the check holds the patch against; anything else in the schema of its file.
  *
  * @param file - the stored file the issue lies in
  * @param path - where the issue stands in the call
@@ -157,12 +158,12 @@ export const within = (found: Pick<Found, 'path'>) => found.path?.slice(1) ?? []
  * @returns the issue with the same code and message at that path
  */
 export function placedIn<F extends string>(file: Stored, path: Path<F>, found: Found): Issue<F> {
-  if (found.code !== 'SCHEMA') return atField(found, path);
-  return schemaIssue(path, issueAnswer(found).message, shapeAt(file, within(found)));
+  if (found.code !== 'INVALID_INPUT') return atField(found, path);
+  return schemaIssue(path, issueAnswer(found).message, schemaAt(file, within(found)));
 }
 
-const shapeAt = (file: Stored, [first, id]: (string | number)[]) =>
-  file === 'profile' && first === 'blocks' && id !== undefined ? Block : SHAPE[file];
+const schemaAt = (file: Stored, [first, id]: (string | number)[]) =>
+  file === 'profile' && first === 'blocks' && id !== undefined ? Block : SCHEMAS[file];
 
 /**
  * The path of a stored file starts with the field of the call that names the file and goes on to
@@ -189,12 +190,12 @@ export function placedEach<F extends string>(
 }
 
 /**
- * adx owns SCHEMA, so only its check() raises it: with a part that always fails with the message.
- * The issue stands in a stored file, whose place gives it its shape (placedIn).
+ * adx owns INVALID_INPUT, so only its check() raises it: with a part that always fails with the
+ * message. The issue stands in a stored file, whose place gives it its schema (placedIn).
  *
  * @param error - the error of a failed safeParse
  * @param at - where the checked value stands in its file
- * @returns one SCHEMA issue per issue of the schema, each at its place below FILE
+ * @returns one INVALID_INPUT issue per issue of the schema, each at its place below FILE
  * @throws a bug refusal for an error that names no issue
  */
 export function schemaIssues(error: z.ZodError, at: string[]): Issues<typeof FILE> {

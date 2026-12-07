@@ -3,7 +3,7 @@
  *
  * preview: the pages of a plan as text, each page a framed sheet with its two columns.
  * sheets: the same sheets as lists of lines, padded with empty rows to a given height.
- * repositoryLines: the lines the right column breaks the address of oriko into, in the credits.
+ * repositoryLines: the lines the right column breaks the URL of oriko into, in the credits.
  *
  * It shows what stands on which page, in which order, and how full each column is. It does not
  * show fonts or exact distances, and Oriko stands where the photo is; those exist only
@@ -93,7 +93,7 @@ function bar(column: Column) {
   return `${'■'.repeat(cells)}${'□'.repeat(BAR - cells)} ${Math.round(share * 100)} % full`;
 }
 
-/** The address of oriko in lines, as the credits in the right column show it. */
+/** The URL of oriko in lines, as the credits in the right column show it. */
 export const repositoryLines = () => wrap(REPOSITORY, RIGHT);
 
 // Breaks at spaces; a word longer than the line is cut, so no line grows past the column.
@@ -112,7 +112,7 @@ function wrap(text: string, width: number) {
   return [...lines, line];
 }
 
-// The cut falls after a slash where one is in reach, so an address breaks between its parts.
+// The cut falls after a slash where one is in reach, so a URL breaks between its parts.
 function cut(word: string, width: number) {
   if (word.length <= width) return [word];
   return word.match(new RegExp(`.{1,${width - 1}}/|.{1,${width}}`, 'gu')) ?? [''];

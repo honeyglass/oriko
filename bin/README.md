@@ -11,7 +11,7 @@ Everything else happens in the other folders.
 ## Modules
 
 - `oriko.ts`: runs the tool of `cli/oriko.ts` on the arguments of the call; adx reads the
-  terminal, stdin and the data folder `~/.oriko` for it.
+  terminal, stdin and the data directory `~/.oriko` for it.
 
 ## Example
 

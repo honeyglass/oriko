@@ -1,9 +1,9 @@
 /**
- * The tool oriko on adx: what it is, its folders, its commands and where a caller starts.
+ * The tool oriko on adx: what it is, its directories, its commands and where a caller starts.
  *
  * oriko: the tool, whose main() runs one call.
  *
- * adx reads the call, checks it, guards the folders, the one remote, the open web, and the one
+ * adx reads the call, checks it, guards the directories, the one remote, the open web, and the one
  * program, LibreOffice, and answers; `oriko schema` is adx's own command, made from these
  * declarations. The skill is named here and lives in `.claude/skills/oriko/`; the tool never
  * reads it.
@@ -32,16 +32,17 @@ import { plan } from './plan.ts';
 export const oriko = tool({
   name: 'oriko',
   version: '0.1.0',
-  does: 'builds a two-column CV as .docx or PDF from a master file and a profile per job posting',
+  description:
+    'builds a two-column CV as .docx or PDF from a master file and a profile per job posting',
   skill: 'oriko',
   roots: [home, work, here, files, assets],
   remotes: [web],
   programs: [soffice],
-  // What a caller writes and no command takes whole, so a SCHEMA issue inside one names its
-  // shape, such as `oriko schema item`; adx knows a shape by its value, the one the input or
+  // What a caller writes and no command takes whole, so an INVALID_INPUT issue inside one names its
+  // schema, such as `oriko schema item`; adx knows a schema by its value, the one the input or
   // check() names. block, item and contact share their word with a group: `oriko schema block`
-  // is the shape, `oriko schema block add` the command.
-  shapes: { master: Master, profile: Profile, block: Block, item: Item, contact: ContactItem },
+  // is the schema, `oriko schema block add` the command.
+  schemas: { master: Master, profile: Profile, block: Block, item: Item, contact: ContactItem },
   commands: {
     cvs,
     init,
@@ -61,13 +62,13 @@ export const oriko = tool({
 });
 
 /**
- * Where to start depends on what the data folder holds: no CV, CVs only, or CVs and profiles.
+ * Where to start depends on what the data directory holds: no CV, CVs only, or CVs and profiles.
  * The answer itself holds none of it, since `oriko cvs` and `oriko profiles` list it.
  *
  * @returns the first steps of `oriko` alone
  */
 async function start() {
-  if ((await cvNames()).length === 0) return [read.step().needs('resume'), init.step()];
-  const posting = read.step().needs('posting', 'profile');
+  if ((await cvNames()).length === 0) return [read.step().requires('resume'), init.step()];
+  const posting = read.step().requires('posting', 'profile');
   return (await profileNames()).length === 0 ? [cvs.step(), posting] : [profiles.step(), posting];
 }

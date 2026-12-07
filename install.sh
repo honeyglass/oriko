@@ -57,7 +57,7 @@ need_node() {
   [ "$major" -ge 24 ] || fail "oriko needs Node 24 or newer, found $(node --version)."
 }
 
-# A new folder gets a clone; an existing checkout moves to the newest commit of the default
+# A new directory gets a clone; an existing checkout moves to the newest commit of the default
 # branch. git refuses that move over local changes, so nothing of yours is overwritten.
 fetch_oriko() {
   if [ -d "$DIR/.git" ]; then

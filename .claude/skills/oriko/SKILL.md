@@ -20,7 +20,7 @@ Everything in the CV must stay true.
 Use the command `oriko`; without it, run the repository's entry point with Node 24 or newer.
 
 - `command -v oriko` tells whether the command exists.
-- The repository is the folder three levels above this skill's base directory, with links resolved.
+- The repository is the directory three levels above this skill's base directory, with links resolved.
 - When neither the command nor '$ORIKO_REPO/bin/oriko.ts' exists, oriko is not installed.
   STOP and send the user to the Quickstart linked below; never run it yourself.
 - Every command answers one JSON object on stdout.
@@ -33,24 +33,24 @@ node "$ORIKO_REPO/bin/oriko.ts" profiles
 When oriko is missing, send the user to the Quickstart of the README,
 https://github.com/honeyglass/oriko#-quickstart; never run an installer yourself.
 
-| Answer            | Exit code | What to do                                                                                         |
-| :---------------- | :-------- | :------------------------------------------------------------------------------------------------- |
-| '"ok": true'      | 0         | go on; 'next' names the commands that can follow, the choice stays yours                           |
-| '"kind": "fix"'   | 1         | follow 'Fixing a refusal'; where it says nothing, run the issue's 'command' and follow its 'hint'; call again |
-| '"kind": "ask"'   | 1         | STOP and tell the user every issue, such as a full disk; call again once solved                    |
-| '"kind": "retry"' | 1         | call again in a minute, at most three times; a fourth 'retry' is a STOP                            |
-| '"kind": "bug"'   | 2         | STOP and tell the user; oriko has a bug, do not work around it                                     |
+| Answer              | Exit code | What to do                                                                                         |
+| :------------------ | :-------- | :------------------------------------------------------------------------------------------------- |
+| '"ok": true'        | 0         | go on; 'next' names the commands that can follow, the choice stays yours                           |
+| '"action": "fix"'   | 1         | follow 'Fixing a refusal'; where it says nothing, run the issue's 'command' and follow its 'hint'; call again |
+| '"action": "ask"'   | 1         | STOP and tell the user every issue, such as a full disk; call again once solved                    |
+| '"action": "retry"' | 1         | call again in a minute, at most three times; a fourth 'retry' is a STOP                            |
+| '"action": "bug"'   | 2         | STOP and tell the user; oriko has a bug, do not work around it                                     |
 
 An option without a value lists the values it accepts, such as `oriko show --cv` for the CV names.
 
-`oriko schema` lists every command with its input, the shapes, and every issue code with its kind and hint.
+`oriko schema` lists every command with its input, the schemas, and every issue code with its action and hint.
 `oriko schema <name>` gives the accepted input of one, such as `oriko schema profile`, with its fields and their limits.
 
-## The data folder
+## The data directory
 
-The data folder is `~/.oriko`; when the user names another one, pass `--home <folder>` to every command, as an absolute path.
-`oriko --home <folder>` alone takes it too; a group without its action, `oriko schema` and `oriko --version` answer the same in every folder and refuse `--home`, so leave it out there.
-A command oriko names already holds the folder; it writes a character that does not show as itself as its bytes in `$'...'`, so run it in bash or zsh as it stands.
+The data directory is `~/.oriko`; when the user names another one, pass `--home <directory>` to every command, as an absolute path.
+`oriko --home <directory>` alone takes it too; a group alone, `oriko schema` and `oriko --version` answer the same in every directory and refuse `--home`, so leave it out there.
+A command oriko names already holds the directory; it writes a character that does not show as itself as its bytes in `$'...'`, so run it in bash or zsh as it stands.
 
 | Path                 | Content                                                                              |
 | :------------------- | :----------------------------------------------------------------------------------- |
@@ -62,8 +62,8 @@ A command oriko names already holds the folder; it writes a character that does 
 
 A master made by an older oriko already holds 'cvs/NAME.png', so its first `oriko photo set` answers `ALREADY_EXISTS`: ask the user before you repeat it with `--replace`.
 
-`oriko photo set --file FILE` reads FILE only from the working directory or below the home folder, or below the folder the user names with `--files`; a relative FILE starts at the working directory.
-`oriko read` reads a file at any path, and an address only over `https://` on port 443 at a public address.
+`oriko photo set --file FILE` reads FILE only from the working directory or below the home directory, or below the directory the user names with `--files`; a relative FILE starts at the working directory.
+`oriko read` reads a file at any path, and a URL only over `https://` on port 443 at a public address.
 
 A command finds its master through the profile, or through `--cv NAME`.
 Without either, oriko takes the only master; with several, it answers `CV_REQUIRED` and lists them.
@@ -89,7 +89,7 @@ A block with `page` starts on that page at the earliest.
 
 ## Fixing a refusal
 
-**A refusal of kind 'fix' goes back to the state that made the input; change only what the issues name.**
+**A refusal with action 'fix' goes back to the state that made the input; change only what the issues name.**
 
 'oriko plan' in 4 Check and 9 Verify sends it to 3 Draft and 8 Write, except a refusal of a stored profile this run did not draft, which is a STOP; every other command stays in its state.
 
@@ -100,17 +100,17 @@ Each such back edge is bounded: at most three returns, and the fourth refusal is
 | 'PAGE_OVERFLOW'                                       | 4 Check, 9 Verify           | in a profile, first clear a 'page' pin of a named block, then hide or shorten the least relevant; in a master: STOP and ask |
 | 'BLOCK_TOO_TALL'                                      | 4 Check, 9 Verify           | in a profile, shorten the named block; in a master: STOP and ask what to shorten                   |
 | 'ROLE_TOO_LONG'                                       | 4 Check, 9 Verify           | in a profile, shorten 'person.role' to words the master or the posting's title uses, same role and level; in a master: STOP and ask |
-| 'SCHEMA', 'UNKNOWN_BLOCK'                             | 2 Inspect, 3 Draft, 8 Write | fix the named path                                                                                 |
+| 'INVALID_INPUT', 'UNKNOWN_BLOCK'                      | 2 Inspect, 3 Draft, 8 Write | fix the named path                                                                                 |
 | 'ITEM_NOT_IN_MASTER'                                  | 3 Draft, 4 Check            | drop the named item from the profile; when the user asked for that item, STOP and ask: the master is theirs |
 | 'FACT_CHANGED', 'LEVEL_RAISED', 'JOB_MOVED'           | 3 Draft, 4 Check            | take the named field, level or job back to the master's; a wrong fact in the master: STOP and ask  |
 | 'ALREADY_EXISTS'                                      | 1 Posting, 3 Draft          | when the message says the entry is a link: STOP and ask, '--replace' would replace the user's link; else add '--replace' when the user asked to revise that profile or it is this run's draft; else STOP and ask |
 | 'CV_EXISTS'                                           | 8 Write                     | STOP and ask: another name, or changes to that master                                              |
-| 'NOT_A_FILE', 'NOT_A_FOLDER' in the data folder       | any state                   | STOP and ask: a link, a folder or a special file in the data folder is the user's to replace       |
+| 'NOT_A_FILE', 'NOT_A_DIRECTORY' in the data directory | any state                   | STOP and ask: a link, a directory or a special file in the data directory is the user's to replace |
 | 'WRONG_EXTENSION', 'PATH_OUTSIDE' at 'out'            | 5 Build                     | pass '--out' as a '.docx' or '.pdf' path inside the working directory                                |
-| 'NOT_A_FOLDER' at 'out'                               | 5 Build                     | STOP and ask: a folder of '--out' is a link or a file; name the real folder only on the user's word |
-| 'PATH_OUTSIDE', 'NOT_A_FILE', 'NOT_A_FOLDER' at 'file' | any state                  | STOP and ask the user for a picture in the working directory or below the home folder, or for the folder to pass as '--files'; never copy or link the user's file yourself |
+| 'NOT_A_DIRECTORY' at 'out'                            | 5 Build                     | STOP and ask: a directory of '--out' is a link or a file; name the real directory only on the user's word |
+| 'PATH_OUTSIDE', 'NOT_A_FILE', 'NOT_A_DIRECTORY' at 'file' | any state               | STOP and ask the user for a picture in the working directory or below the home directory, or for the directory to pass as '--files'; never copy or link the user's file yourself |
 | 'NOT_IN_LIST' at 'style', 'CREDITS_NEED_TERMINAL'     | 5 Build                     | keep '--style' and '--credits' as the user asked; when the two clash, STOP and ask                 |
-| 'URL_NOT_ALLOWED', 'REMOTE_REFUSED', 'ACCESS_REFUSED', 'DOCUMENT_UNREADABLE', 'UNSUPPORTED_KIND', 'NO_TEXT' | 1 Posting, 7 Facts | STOP and ask the user for the text or a saved file; never fetch or save the page yourself |
+| 'URL_NOT_ALLOWED', 'SERVER_REFUSED', 'ACCESS_REFUSED', 'DOCUMENT_UNREADABLE', 'UNSUPPORTED_KIND', 'NO_TEXT' | 1 Posting, 7 Facts | STOP and ask the user for the text or a saved file; never fetch or save the page yourself |
 | 'CV_REQUIRED', 'UNKNOWN_CV', 'CV_MISMATCH', 'NOT_IN_LIST' | any state | pass the name the user gave or 1 Posting chose; with none, STOP and ask |
 | any other code                                        | the state that made it      | run the issue's 'command', follow its 'hint'                                                       |
 
@@ -168,12 +168,12 @@ A back edge with bound 3 returns at most three times; the fourth trigger leads t
 | 10 Hand over | 1 Posting         | the report is given and a posting waits from the start       |
 | 10 Hand over | done              | the report is given and no posting waits                     |
 | 11 Interview | 7 Facts           | the user answered the questions                              |
-| 11 Interview | 0 Setup           | the user names a folder to look in (**back edge**, bound 3)  |
-| 11 Interview | STOP              | the user names a fourth folder                               |
+| 11 Interview | 0 Setup           | the user names another directory (**back edge**, bound 3)    |
+| 11 Interview | STOP              | the user names a fourth directory                            |
 | 11 Interview | STOP              | the user does not want a new CV                              |
-| any state    | the same state    | oriko answers kind 'retry' (**back edge**, bound 3)          |
-| any state    | STOP              | oriko answers kind 'retry' a fourth time                     |
-| any state    | STOP              | oriko answers kind 'ask' or 'bug'                            |
+| any state    | the same state    | oriko answers action 'retry' (**back edge**, bound 3)        |
+| any state    | STOP              | oriko answers action 'retry' a fourth time                   |
+| any state    | STOP              | oriko answers action 'ask' or 'bug'                          |
 | any state    | STOP              | 'Fixing a refusal' says STOP and ask                         |
 | any state    | STOP              | oriko refuses and no row above fits                          |
 | STOP         | the state it left | the user chose to go on (**back edge**, bound 3)             |
@@ -183,7 +183,7 @@ A back edge with bound 3 returns at most three times; the fourth trigger leads t
 
 ### 0 Setup
 
-Find how to run oriko, then run `oriko` alone: it answers the commands and the first steps for the data folder.
+Find how to run oriko, then run `oriko` alone: it answers the commands and the first steps for the data directory.
 Then run `oriko cvs` and `oriko profiles`.
 
 - `oriko cvs` lists every master with its name, language and person, and whether it fits its pages.
@@ -219,12 +219,12 @@ Run `oriko show --cv NAME` for the outline, then `oriko show --cv NAME --block <
 
 ### 3 Draft
 
-Store the profile with `oriko profile set --profile NAME --json '<profile>'`: its field `cv` names the master, the rest only what differs.
+Store the profile with `oriko profile set --profile NAME --input '<profile>'`: its field `cv` names the master, the rest only what differs.
 
 - The JSON is the whole profile; `oriko profile show --profile NAME` answers the stored one and its posting.
-- Pass the profile with `--json`; through stdin it needs `--json -`, since piped text alone is ignored and the call is refused with `NOTHING_TO_STORE`.
+- Pass the profile with `--input`; through stdin it needs `--input -`, since piped text alone is ignored and the call is refused with `NOTHING_TO_STORE`.
 - Revising, add `--replace`, and check `changes.removed` in the answer: each part named there is gone from this profile. The same profile again needs no `--replace` and writes nothing.
-- `oriko profile set` refuses a changed fact or a wrong shape; page fit it answers in `fits` and `layout` without refusing, and 4 Check refuses it. Fix a refusal by 'Fixing a refusal'.
+- `oriko profile set` refuses a changed fact or an invalid input; page fit it answers in `fits` and `layout` without refusing, and 4 Check refuses it. Fix a refusal by 'Fixing a refusal'.
 
 - Read `./references/profile.md` for the format before the first draft.
 - Put first what the posting asks for: order the right-column groups by match.
@@ -255,7 +255,7 @@ Run `oriko plan --profile NAME`.
 
 Run `oriko build --profile NAME --out NAME.docx` in the user's working directory.
 
-- `--out` must be a `.docx` or `.pdf` path inside the current folder; a missing folder in it is created.
+- `--out` must be a `.docx` or `.pdf` path inside the current directory; a missing directory in it is created.
 - Build `NAME.pdf` when the user asks for a PDF; a PDF needs LibreOffice on the user's machine.
   The issue `NOT_INSTALLED` names how to install it: tell the user, never install it yourself.
 - Add `--dry-run` only when the user asked for a dry run.
@@ -328,7 +328,7 @@ Show the preview, then say what you wrote.
 
 The user gave a posting but has no CV yet: offer to create one, and ask for the facts in short rounds.
 
-- First ask whether an oriko CV lies in another folder; a named folder goes back to 0 Setup with `--home`.
+- First ask whether an oriko CV lies in another directory; a named directory goes back to 0 Setup with `--home`.
 - Then ask in three rounds, one message each, and wait for each answer:
   1. name, the job title the user holds, city, e-mail and phone
   2. every job, newest first: from and to, job title, employer, place, and what the user did there
@@ -336,7 +336,7 @@ The user gave a posting but has no CV yet: offer to create one, and ask for the 
 - Ask in the language the user writes in, and say why: the CV holds only what the user says.
 - Take every answer as the user's own words; a question the user skips stays out of the CV.
 - Keep the posting for 1 Posting, which follows after 10 Hand over.
-- At exit: the user answered the three rounds, named a folder, or declined a new CV.
+- At exit: the user answered the three rounds, named a directory, or declined a new CV.
 
 ### STOP
 

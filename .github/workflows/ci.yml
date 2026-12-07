@@ -72,7 +72,7 @@ jobs:
       - run: pnpm run --if-present typecheck
       - run: pnpm run --if-present test
 
-  # The quickstart's install script, on the commit of this run, in empty home folders on both
+  # The quickstart's install script, on the commit of this run, in empty home directories on both
   # systems the script supports. The supply check runs first, as the script installs the
   # dependencies, and sets up Node 24 and Corepack for it.
   install:
@@ -109,7 +109,7 @@ jobs:
   # The skills CLI behind skills.sh finds the skill of this commit, after lint and tests passed.
   # --list installs nothing, and the two variables keep the run out of the install counts that
   # skills.sh ranks by. The CLI is pinned to a version at least three days old. The skill is
-  # copied to a folder without oriko in its path, so only the skill's own name can match.
+  # copied to a directory without oriko in its path, so only the skill's own name can match.
   skill:
     needs: [checks]
     runs-on: ubuntu-latest

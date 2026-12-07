@@ -21,7 +21,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 import { Refused } from '@honeyglass/adx';
-import { exit, fake, reply, run } from '@honeyglass/adx/test';
+import { exit, mock, reply, run } from '@honeyglass/adx/test';
 import type { Reply } from '@honeyglass/adx/test';
 import { z } from 'zod';
 import { oriko } from '../../cli/oriko.ts';
@@ -44,8 +44,8 @@ const Planned = z.object({ pages: z.array(z.unknown()) });
 
 test('plan answers the pages of the only CV, and of a profile by its name', async () => {
   const space = workspace();
-  const { exit, answer } = await call(space, ['plan']);
-  assert.deepEqual([exit, answer.ok, Planned.parse(answer.result).pages.length], [0, true, 2]);
+  const { exitCode, answer } = await call(space, ['plan']);
+  assert.deepEqual([exitCode, answer.ok, Planned.parse(answer.result).pages.length], [0, true, 2]);
   const profiled = await call(space, ['plan', '--profile', 'acme']);
   assert.equal(JSON.stringify(profiled.answer.result).includes('freelance'), false);
 });
@@ -64,20 +64,27 @@ test('cvs lists every CV with its language and whether it fits', async () => {
     join(cvs, 'twice.json'),
     JSON.stringify({ ...master, blocks: [...master.blocks, master.blocks[0]] }),
   );
-  // adx lists every entry and follows no link, so a folder and a link are listed and unread.
-  mkdirSync(join(cvs, 'folder.json'));
+  // adx lists every entry and follows no link, so a directory and a link are listed and unread.
+  mkdirSync(join(cvs, 'directory.json'));
   symlinkSync('jane.json', join(cvs, 'link.json'));
   const { answer } = await call(space, ['cvs']);
   assert.deepEqual(answer.result, {
     items: [
       { name: 'badjson', fits: false, issues: ['STORED_INVALID'] },
-      { name: 'folder', fits: false, issues: ['NOT_A_FILE'] },
+      { name: 'directory', fits: false, issues: ['NOT_A_FILE'] },
       { name: 'jane', language: 'en', person: 'Jane Doe', fits: true, pages: 2 },
       { name: 'link', fits: false, issues: ['NOT_A_FILE'] },
       {
         name: 'odd',
         fits: false,
-        issues: ['SCHEMA', 'SCHEMA', 'SCHEMA', 'SCHEMA', 'SCHEMA', 'SCHEMA'],
+        issues: [
+          'INVALID_INPUT',
+          'INVALID_INPUT',
+          'INVALID_INPUT',
+          'INVALID_INPUT',
+          'INVALID_INPUT',
+          'INVALID_INPUT',
+        ],
       },
       { name: 'sealed', fits: false, issues: ['SYSTEM_REFUSED'] },
       { name: 'short', fits: false, issues: ['PAGE_OVERFLOW', 'PAGE_OVERFLOW'] },
@@ -94,8 +101,8 @@ test('profiles lists every profile with its CV and whether it can be built', asy
   writeFileSync(join(space.home, 'profiles', 'badjson.json'), '{');
   writeFileSync(join(space.home, 'profiles', 'odd.json'), JSON.stringify({ colour: 'red' }));
   writeFileSync(join(space.home, 'profiles', 'sealed.json'), '{}', { mode: 0o000 });
-  // adx lists every entry and follows no link, so a folder and a link are listed and unread.
-  mkdirSync(join(space.home, 'profiles', 'folder.json'));
+  // adx lists every entry and follows no link, so a directory and a link are listed and unread.
+  mkdirSync(join(space.home, 'profiles', 'directory.json'));
   symlinkSync('acme.json', join(space.home, 'profiles', 'link.json'));
   const { answer } = await call(space, ['profiles']);
   assert.deepEqual(answer.result, {
@@ -103,15 +110,15 @@ test('profiles lists every profile with its CV and whether it can be built', asy
       { name: 'acme', cv: 'jane', fits: true, pages: 2 },
       { name: 'badjson', cv: 'jane', fits: false, issues: ['STORED_INVALID'] },
       { name: 'broken', cv: 'jane', fits: false, issues: ['UNKNOWN_BLOCK'] },
-      { name: 'folder', cv: 'jane', fits: false, issues: ['NOT_A_FILE'] },
+      { name: 'directory', cv: 'jane', fits: false, issues: ['NOT_A_FILE'] },
       { name: 'link', cv: 'jane', fits: false, issues: ['NOT_A_FILE'] },
-      { name: 'odd', cv: 'jane', fits: false, issues: ['SCHEMA'] },
+      { name: 'odd', cv: 'jane', fits: false, issues: ['INVALID_INPUT'] },
       { name: 'sealed', cv: 'jane', fits: false, issues: ['SYSTEM_REFUSED'] },
     ],
     total: 7,
   });
   // With a second CV, a profile without its field cv belongs to none of them.
-  await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
+  await call(space, ['init', '--cv', 'erika', '--input', NEW_CV]);
   const listed = z.object({ items: z.array(z.looseObject({ name: z.string() })) });
   const { items } = listed.parse((await call(space, ['profiles'])).answer.result);
   assert.deepEqual(
@@ -123,13 +130,13 @@ test('profiles lists every profile with its CV and whether it can be built', asy
 test('init creates a new CV that builds, and the edit commands fill it', async () => {
   const space = workspace();
   assert.equal(
-    (await call(space, ['init', '--cv', 'erika', '--json', NEW_CV, '--dry-run'])).exit,
+    (await call(space, ['init', '--cv', 'erika', '--input', NEW_CV, '--dry-run'])).exitCode,
     0,
   );
   assert.equal(existsSync(join(space.home, 'cvs', 'erika.json')), false);
-  const created = await call(space, ['init', '--cv', 'erika', '--json', '-'], NEW_CV);
+  const created = await call(space, ['init', '--cv', 'erika', '--input', '-'], NEW_CV);
   assert.deepEqual(
-    [created.exit, created.answer.result],
+    [created.exitCode, created.answer.result],
     [
       0,
       {
@@ -146,16 +153,19 @@ test('init creates a new CV that builds, and the edit commands fill it', async (
     readFileSync(fileURLToPath(new URL('../../assets/placeholder.png', import.meta.url))),
   );
   // The placeholder is written once; a second CV names the same file.
-  const second = await call(space, ['init', '--cv', 'eva', '--json', NEW_CV]);
+  const second = await call(space, ['init', '--cv', 'eva', '--input', NEW_CV]);
   assert.deepEqual(second.answer.result, {
     cv: { file: 'cvs/eva.json', bytes: 243, replaces: false },
     photo: 'placeholder.png',
   });
   // The first photo of a new CV is a new file, so it needs no --replace.
   const photoSet = ['photo', 'set', '--file', tall(space.cwd), '--cv', 'erika'];
-  assert.equal((await call(space, photoSet)).exit, 0);
+  assert.equal((await call(space, photoSet)).exitCode, 0);
   const contact = JSON.stringify({ value: { icon: 'mail', lines: ['erika@example.com'] } });
-  assert.equal((await call(space, ['contact', 'add', '--cv', 'erika', '--json', contact])).exit, 0);
+  assert.equal(
+    (await call(space, ['contact', 'add', '--cv', 'erika', '--input', contact])).exitCode,
+    0,
+  );
   const job = {
     id: 'acme',
     kind: 'job',
@@ -168,8 +178,16 @@ test('init creates a new CV that builds, and the edit commands fill it', async (
     bullets: [],
   };
   assert.equal(
-    (await call(space, ['block', 'add', '--cv', 'erika', '--json', JSON.stringify({ block: job })]))
-      .exit,
+    (
+      await call(space, [
+        'block',
+        'add',
+        '--cv',
+        'erika',
+        '--input',
+        JSON.stringify({ block: job }),
+      ])
+    ).exitCode,
     0,
   );
   const { answer } = await call(space, ['cvs']);
@@ -180,15 +198,15 @@ test('init creates a new CV that builds, and the edit commands fill it', async (
       .items.map(cv => cv.name),
     ['erika', 'eva', 'jane'],
   );
-  assert.equal((await call(space, ['build', '--cv', 'erika', '--out', 'erika.docx'])).exit, 0);
+  assert.equal((await call(space, ['build', '--cv', 'erika', '--out', 'erika.docx'])).exitCode, 0);
 });
 
 test('a CV is chosen by --cv, by the profile, or as the only one', async () => {
   const space = workspace();
-  await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
+  await call(space, ['init', '--cv', 'erika', '--input', NEW_CV]);
   assert.deepEqual((await call(space, ['plan'])).codes, ['CV_REQUIRED']);
-  assert.equal((await call(space, ['plan', '--cv', 'erika'])).exit, 0);
-  assert.equal((await call(space, ['plan', '--profile', 'acme'])).exit, 0);
+  assert.equal((await call(space, ['plan', '--cv', 'erika'])).exitCode, 0);
+  assert.equal((await call(space, ['plan', '--profile', 'acme'])).exitCode, 0);
   assert.deepEqual((await call(space, ['plan', '--profile', 'acme', '--cv', 'erika'])).codes, [
     'CV_MISMATCH',
   ]);
@@ -234,31 +252,34 @@ test('a CV file stands at --cv when the call names it, else at the profile that 
     [[...build, '--profile', 'np', '--cv', 'nophoto'], 'FILE_NOT_FOUND', 'cv'],
   ];
   for (const [argv, code, path] of cases) {
-    const { exit, answer } = await call(space, argv);
+    const { exitCode, answer } = await call(space, argv);
     const [issue] = answer.issues ?? [];
-    assert.deepEqual([exit, issue?.code, issue?.path], [1, code, path], argv.join(' '));
+    assert.deepEqual([exitCode, issue?.code, issue?.path], [1, code, path], argv.join(' '));
   }
 });
 
-// A missing default folder holds no CV; ORIKO_HOME moves the folder as --home does.
-test('plan finds the data folder by --home, by ORIKO_HOME, or holds no CV in a missing one', async () => {
+// A missing default directory holds no CV; ORIKO_HOME moves the directory as --home does.
+test('plan finds the data directory by --home, by ORIKO_HOME, or holds no CV in a missing one', async () => {
   const space = workspace();
-  // NO_CV stands at the data folder, which no field of the call names, and adx ends its message
-  // with the folder.
-  const missing = JSON.parse((await run(oriko, ['plan'])).out);
-  const folder = missing.issues?.[0]?.message.replace(/^The data folder holds no CV, in /, '');
-  assert.equal(folder.endsWith('/.oriko'), true, folder);
+  // NO_CV stands at the data directory, which no field of the call names, and adx ends its message
+  // with the directory.
+  const missing = JSON.parse((await run(oriko, ['plan'])).stdout);
+  const directory = missing.issues?.[0]?.message.replace(
+    /^The data directory holds no CV, in /,
+    '',
+  );
+  assert.equal(directory.endsWith('/.oriko'), true, directory);
   assert.deepEqual(missing.issues, [
     {
       code: 'NO_CV',
       path: 'home',
-      message: `The data folder holds no CV, in ${folder}`,
+      message: `The data directory holds no CV, in ${directory}`,
       hint: 'Check --home, or create a CV with the command and the fields it needs',
       command: 'oriko init',
     },
   ]);
   const moved = await run(oriko, ['plan'], { env: { ORIKO_HOME: space.home } });
-  assert.equal(moved.exit, 0);
+  assert.equal(moved.exitCode, 0);
 });
 
 // An issue inside a stored file stands below the field that names the file: cv or profile.
@@ -301,12 +322,22 @@ test('plan refuses what the check and the page plan find, below the file that ho
   for (const [name, profile] of Object.entries(profiles))
     writeFileSync(join(space.home, 'profiles', `${name}.json`), JSON.stringify(profile));
   const cases: [string[], string, string, string | undefined][] = [
-    [['--cv', 'bare'], 'SCHEMA', 'cv.pages', 'oriko schema master'],
-    [['--profile', 'lines'], 'SCHEMA', 'profile.blocks.northwind.bullets.0', 'oriko schema block'],
-    // Patches that are no record fail the shape of the profile itself.
-    [['--profile', 'flat'], 'SCHEMA', 'profile.blocks', 'oriko schema profile'],
-    // A patch item the profile does not hold whole lies in the CV, whose shape is the master's.
-    [['--profile', 'note'], 'SCHEMA', 'cv.blocks.awards.items.0.title', 'oriko schema master'],
+    [['--cv', 'bare'], 'INVALID_INPUT', 'cv.pages', 'oriko schema master'],
+    [
+      ['--profile', 'lines'],
+      'INVALID_INPUT',
+      'profile.blocks.northwind.bullets.0',
+      'oriko schema block',
+    ],
+    // Patches that are no record fail the schema of the profile itself.
+    [['--profile', 'flat'], 'INVALID_INPUT', 'profile.blocks', 'oriko schema profile'],
+    // A patch item the profile does not hold whole lies in the CV, whose schema is the master's.
+    [
+      ['--profile', 'note'],
+      'INVALID_INPUT',
+      'cv.blocks.awards.items.0.title',
+      'oriko schema master',
+    ],
     [['--cv', 'twice'], 'DUPLICATE_ID', 'cv.blocks.northwind', undefined],
     [['--profile', 'broken'], 'UNKNOWN_BLOCK', 'profile.blocks.nobody', undefined],
     // A key of the profile is one part of the path, a dot in it too.
@@ -329,29 +360,29 @@ test('plan refuses what the check and the page plan find, below the file that ho
     [['--cv', 'short'], 'PAGE_OVERFLOW', 'cv.pages', undefined],
   ];
   for (const [options, code, path, command] of cases) {
-    const { exit, answer } = await call(space, ['plan', ...options, ...cvOf(options)]);
+    const { exitCode, answer } = await call(space, ['plan', ...options, ...cvOf(options)]);
     const [issue] = answer.issues ?? [];
     const named = command === undefined ? [] : [issue?.command];
     const expected = command === undefined ? [] : [command];
     assert.deepEqual(
-      [exit, issue?.code, issue?.path, ...named],
+      [exitCode, issue?.code, issue?.path, ...named],
       [1, code, path, ...expected],
       options.join(' '),
     );
   }
 });
 
-// The profiles of the case above name no CV, and the data folder holds several.
+// The profiles of the case above name no CV, and the data directory holds several.
 const cvOf = (options: string[]) => (options.includes('--profile') ? ['--cv', 'jane'] : []);
 
-// adx lists every entry of the data folder, follows no link, and reads each file with a limit.
+// adx lists every entry of the data directory, follows no link, and reads each file with a limit.
 test('plan takes only the stored CVs and profiles, and refuses one it cannot read', async () => {
   const space = workspace();
   const outside = join(space.cwd, 'outside.json');
   writeFileSync(outside, readFileSync(join(space.home, 'cvs', 'jane.json')));
   symlinkSync(outside, join(space.home, 'cvs', 'linked.json'));
   symlinkSync(outside, join(space.home, 'profiles', 'linked.json'));
-  mkdirSync(join(space.home, 'cvs', 'folder.json'));
+  mkdirSync(join(space.home, 'cvs', 'directory.json'));
   writeFileSync(join(space.home, 'cvs', 'torn.json'), '{"language":');
   writeFileSync(join(space.home, 'profiles', 'big.json'), ' '.repeat(1_000_001));
   const cases: [string[], string, string][] = [
@@ -359,13 +390,13 @@ test('plan takes only the stored CVs and profiles, and refuses one it cannot rea
     [['--cv', '../cvs/jane'], 'NOT_IN_LIST', 'fix'],
     [['--cv', 'linked'], 'NOT_A_FILE', 'fix'],
     [['--profile', 'linked', '--cv', 'jane'], 'NOT_A_FILE', 'fix'],
-    [['--cv', 'folder'], 'NOT_A_FILE', 'fix'],
+    [['--cv', 'directory'], 'NOT_A_FILE', 'fix'],
     [['--cv', 'torn'], 'STORED_INVALID', 'ask'],
     [['--profile', 'big', '--cv', 'jane'], 'STORED_INVALID', 'ask'],
   ];
-  for (const [options, code, kind] of cases) {
-    const { exit, answer, codes } = await call(space, ['plan', ...options]);
-    assert.deepEqual([exit, answer.kind, codes], [1, kind, [code]], options.join(' '));
+  for (const [options, code, action] of cases) {
+    const { exitCode, answer, codes } = await call(space, ['plan', ...options]);
+    assert.deepEqual([exitCode, answer.action, codes], [1, action, [code]], options.join(' '));
   }
   // Without any profile, the command of the refusal lists none.
   rmSync(join(space.home, 'profiles'), { recursive: true });
@@ -380,8 +411,8 @@ const Previewed = z.object({ preview: z.string() });
 const Built = z.looseObject({ file: z.string(), bytes: z.number(), style: z.string() });
 
 test('preview answers the pages as text', async () => {
-  const { exit, answer } = await call(workspace(), ['preview', '--profile', 'acme']);
-  assert.equal(exit, 0);
+  const { exitCode, answer } = await call(workspace(), ['preview', '--profile', 'acme']);
+  assert.equal(exitCode, 0);
   assert.equal(Previewed.parse(answer.result).preview.includes('Page 2 of 2'), true);
 });
 
@@ -390,25 +421,25 @@ test('preview and the terminal build add the credits with --credits', async () =
   const { answer } = await call(space, ['preview', '--credits']);
   assert.equal(Previewed.parse(answer.result).preview.includes('MADE WITH'), true);
   const built = await call(space, ['build', '--out', 't.docx', '--style', 'terminal', '--credits']);
-  assert.equal(built.exit, 0);
+  assert.equal(built.exitCode, 0);
 });
 
-// The file is derived, so a build replaces it without --replace; a missing folder is created.
+// The file is derived, so a build replaces it without --replace; a missing directory is created.
 test('build writes the .docx, and with --dry-run it writes nothing', async () => {
   const space = workspace();
-  assert.equal((await call(space, ['build', '--out', 'out.docx', '--dry-run'])).exit, 0);
+  assert.equal((await call(space, ['build', '--out', 'out.docx', '--dry-run'])).exitCode, 0);
   assert.equal(existsSync(join(space.cwd, 'out.docx')), false);
-  assert.equal((await call(space, ['build', '--out', 'out.docx'])).exit, 0);
+  assert.equal((await call(space, ['build', '--out', 'out.docx'])).exitCode, 0);
   assert.equal(readFileSync(join(space.cwd, 'out.docx')).subarray(0, 2).toString(), 'PK');
   const terminal = await call(space, ['build', '--out', 'out.docx', '--style', 'terminal']);
   const { replaces, style } = Built.parse(terminal.answer.result);
-  assert.deepEqual([terminal.exit, replaces, style], [0, true, 'terminal']);
+  assert.deepEqual([terminal.exitCode, replaces, style], [0, true, 'terminal']);
   assert.equal(statSync(join(space.cwd, 'out.docx')).mode & 0o777, 0o644);
-  assert.equal((await call(space, ['build', '--out', 'sub/x.docx'])).exit, 0);
+  assert.equal((await call(space, ['build', '--out', 'sub/x.docx'])).exitCode, 0);
   assert.equal(existsSync(join(space.cwd, 'sub', 'x.docx')), true);
   // An absolute path inside the working directory is taken and answered relative to it.
   const absolute = await call(space, ['build', '--out', join(space.cwd, 'abs.docx')]);
-  assert.deepEqual([absolute.exit, Built.parse(absolute.answer.result).file], [0, 'abs.docx']);
+  assert.deepEqual([absolute.exitCode, Built.parse(absolute.answer.result).file], [0, 'abs.docx']);
 });
 
 // adx follows no link at the target of a write, and build replaces its file without --replace,
@@ -424,7 +455,7 @@ test('build replaces a link at --out, and the file behind it stays', async () =>
   for (const name of ['link.docx', 'out.docx', 'dangling.docx']) {
     const replaced = await call(space, ['build', '--style', 'terminal', '--out', name]);
     assert.deepEqual(
-      [replaced.exit, lstatSync(join(space.cwd, name)).isSymbolicLink()],
+      [replaced.exitCode, lstatSync(join(space.cwd, name)).isSymbolicLink()],
       [0, false],
       name,
     );
@@ -440,29 +471,29 @@ test('build replaces a link at --out, and the file behind it stays', async () =>
   );
 });
 
-// The fake of soffice stands in for LibreOffice, so no test needs it installed.
+// The mock of soffice stands in for LibreOffice, so no test needs it installed.
 test('build writes a .pdf through LibreOffice, and asks the person when it fails', async () => {
   const space = workspace();
-  const failures: [Parameters<typeof fake>[1], string][] = [
+  const failures: [Parameters<typeof mock>[1], string][] = [
     ['missing', 'NOT_INSTALLED'],
     [exit(1, 'Error: source file could not be loaded'), 'CONVERSION_FAILED'],
     ['timeout', 'CONVERSION_FAILED'],
   ];
   for (const [stood, code] of failures) {
-    const failed = await call({ ...space, fakes: [fake(soffice, stood)] }, PDF_ARGV);
+    const failed = await call({ ...space, mocks: [mock(soffice, stood)] }, PDF_ARGV);
     assert.deepEqual(
-      [failed.exit, failed.answer.kind, failed.codes, failed.answer.issues?.[0]?.path],
+      [failed.exitCode, failed.answer.action, failed.codes, failed.answer.issues?.[0]?.path],
       [1, 'ask', [code], 'out'],
       code,
     );
   }
   assert.equal(existsSync(join(space.cwd, 'cv.pdf')), false);
-  const writes = { ...space, fakes: [fake(soffice, { 'cv.pdf': Buffer.from('%PDF-1.7 fake') })] };
+  const writes = { ...space, mocks: [mock(soffice, { 'cv.pdf': Buffer.from('%PDF-1.7 fake') })] };
   const dry = await call(writes, [...PDF_ARGV, '--style', 'terminal', '--dry-run']);
   assert.equal(Built.parse(dry.answer.result).bytes, 13);
   const built = await call(writes, [...PDF_ARGV, '--style', 'terminal']);
   assert.deepEqual(
-    [built.exit, Built.parse(built.answer.result).bytes, built.answer.next],
+    [built.exitCode, Built.parse(built.answer.result).bytes, built.answer.next],
     [0, 13, undefined],
   );
   assert.equal(readFileSync(join(space.cwd, 'cv.pdf'), 'utf8'), '%PDF-1.7 fake');
@@ -476,7 +507,7 @@ test('build writes a .pdf through LibreOffice, and asks the person when it fails
 
 const PDF_ARGV = ['build', '--out', 'cv.pdf'];
 
-// The photo is read through the data folder with its byte limit, and only the classic look reads it.
+// The photo is read through the data directory with its byte limit, and only the classic look reads it.
 test('build refuses a photo it cannot read or that is no picture', async () => {
   const space = workspace();
   writeFileSync(join(space.home, 'cvs', 'bad.png'), 'not a picture');
@@ -498,7 +529,7 @@ test('build refuses a photo it cannot read or that is no picture', async () => {
     assert.deepEqual([issue?.code, issue?.path], [code, path], profile);
   }
   const terminal = ['build', '--profile', 'gone', '--out', 'p.docx', '--style', 'terminal'];
-  assert.equal((await call(space, terminal)).exit, 0);
+  assert.equal((await call(space, terminal)).exitCode, 0);
   writeFileSync(join(space.home, 'cvs', 'jane.png'), 'not a picture');
   const [own] = (await call(space, ['build', '--out', 'p.docx'])).answer.issues ?? [];
   assert.deepEqual([own?.code, own?.path], ['PHOTO_UNREADABLE', 'cv.person.photo']);
@@ -509,14 +540,14 @@ test('photo set stores the picture as a square PNG for a CV, or for one profile'
   const space = workspace();
   const source = tall(space.cwd);
   const taken = await call(space, ['photo', 'set', '--file', source]);
-  assert.deepEqual([taken.exit, taken.codes], [1, ['ALREADY_EXISTS']]);
+  assert.deepEqual([taken.exitCode, taken.codes], [1, ['ALREADY_EXISTS']]);
   const replace = ['photo', 'set', '--file', source, '--replace'];
-  assert.equal((await call(space, [...replace, '--dry-run'])).exit, 0);
+  assert.equal((await call(space, [...replace, '--dry-run'])).exitCode, 0);
   assert.deepEqual(readFileSync(join(space.home, 'cvs', 'jane.png')), photo());
   const replaced = await call(space, replace);
   const Replaced = z.object({ photo: z.object({ replaces: z.boolean() }) });
   assert.deepEqual(
-    [replaced.exit, Replaced.parse(replaced.answer.result).photo.replaces],
+    [replaced.exitCode, Replaced.parse(replaced.answer.result).photo.replaces],
     [0, true],
   );
   assert.equal(PNG.sync.read(readFileSync(join(space.home, 'cvs', 'jane.png'))).height, 10);
@@ -535,7 +566,10 @@ test('photo set stores the picture as a square PNG for a CV, or for one profile'
     readFileSync(join(space.home, 'profiles', 'acme.json'), 'utf8').includes('profiles/acme.png'),
     true,
   );
-  assert.equal((await call(space, ['build', '--profile', 'acme', '--out', 'acme.docx'])).exit, 0);
+  assert.equal(
+    (await call(space, ['build', '--profile', 'acme', '--out', 'acme.docx'])).exitCode,
+    0,
+  );
   // A relative path starts at the working directory of the call. A link there is no file, since
   // adx follows a link only on the way into a root.
   const acme = ['photo', 'set', '--profile', 'acme', '--replace', '--file'];
@@ -543,23 +577,23 @@ test('photo set stores the picture as a square PNG for a CV, or for one profile'
     fileURLToPath(new URL('../../assets/placeholder.png', import.meta.url)),
     join(space.cwd, 'wide.png'),
   );
-  assert.equal((await call(space, [...acme, 'wide.png'])).exit, 0);
+  assert.equal((await call(space, [...acme, 'wide.png'])).exitCode, 0);
   assert.equal(PNG.sync.read(readFileSync(join(space.home, 'profiles', 'acme.png'))).width, 300);
   symlinkSync(source, join(space.cwd, 'linked.png'));
   const linked = await call(space, [...acme, join(space.cwd, 'linked.png')]);
-  assert.deepEqual([linked.exit, linked.codes], [1, ['NOT_A_FILE']]);
+  assert.deepEqual([linked.exitCode, linked.codes], [1, ['NOT_A_FILE']]);
 });
 
-// The picture lies in the working directory or below the folder of the root files: the home
-// folder, or the folder of --files. A step names it from /, so it holds in any folder.
-test('photo set reads a picture below the home folder or --files, and nothing outside both', async () => {
+// The picture lies in the working directory or below the directory of the root files: the home
+// directory, or the directory of --files. A step names it from /, so it holds in any directory.
+test('photo set reads a picture below the home directory or --files, and nothing outside both', async () => {
   const space = workspace();
   const person = mkdtempSync(join(tmpdir(), 'oriko-person-'));
   mkdirSync(join(person, 'Pictures'));
   const below = join(person, 'Pictures', 'me.png');
   writeFileSync(below, photo());
   const acme = ['photo', 'set', '--profile', 'acme', '--dry-run', '--file'];
-  // run() of the test kit keeps the home folder of the call its own, so the program runs here.
+  // run() of the test kit keeps the home directory of the call its own, so the program runs here.
   const program = fileURLToPath(new URL('../../bin/oriko.ts', import.meta.url));
   const argv = [program, ...acme, below, '--home', space.home];
   const env = { HOME: person, PATH: process.env['PATH'] ?? '' };
@@ -572,18 +606,18 @@ test('photo set reads a picture below the home folder or --files, and nothing ou
   );
   const moved = await call(space, [...acme, below, '--files', person]);
   assert.deepEqual(
-    [moved.exit, moved.answer.next?.[0]?.command],
+    [moved.exitCode, moved.answer.next?.[0]?.command],
     [0, `oriko photo set --file ${below} --profile acme --home ${space.home} --files ${person}`],
   );
   const outside = await call(space, [...acme, below]);
   const [refused] = outside.answer.issues ?? [];
-  assert.deepEqual([outside.exit, refused?.code, refused?.path], [1, 'PATH_OUTSIDE', 'file']);
+  assert.deepEqual([outside.exitCode, refused?.code, refused?.path], [1, 'PATH_OUTSIDE', 'file']);
   mkdirSync(join(space.cwd, 'real'));
   writeFileSync(join(space.cwd, 'real', 'x.png'), photo());
   symlinkSync(join(space.cwd, 'real'), join(space.cwd, 'dirlink'));
   const linked = await call(space, [...acme, 'dirlink/x.png']);
   const [through] = linked.answer.issues ?? [];
-  assert.deepEqual([linked.exit, through?.code, through?.path], [1, 'NOT_A_FOLDER', 'file']);
+  assert.deepEqual([linked.exitCode, through?.code, through?.path], [1, 'NOT_A_DIRECTORY', 'file']);
 });
 
 // adx follows no link at the target of a write: a link at the photo is ALREADY_EXISTS, and
@@ -597,12 +631,12 @@ test('photo set replaces a link at the photo only with --replace, and no file be
   rmSync(join(space.home, 'cvs', 'jane.png'));
   symlinkSync(join(space.home, 'store', 'jane.png'), join(space.home, 'cvs', 'jane.png'));
   const linked = await call(space, ['photo', 'set', '--file', source]);
-  assert.deepEqual([linked.exit, linked.codes], [1, ['ALREADY_EXISTS']]);
+  assert.deepEqual([linked.exitCode, linked.codes], [1, ['ALREADY_EXISTS']]);
   assert.equal(lstatSync(join(space.home, 'cvs', 'jane.png')).isSymbolicLink(), true);
   const inside = await call(space, ['photo', 'set', '--file', source, '--replace']);
   assert.deepEqual(
     [
-      inside.exit,
+      inside.exitCode,
       lstatSync(join(space.home, 'cvs', 'jane.png')).isSymbolicLink(),
       readFileSync(join(space.home, 'store', 'jane.png')),
     ],
@@ -612,9 +646,9 @@ test('photo set replaces a link at the photo only with --replace, and no file be
   writeFileSync(victim, 'untouched');
   symlinkSync(victim, join(space.home, 'profiles', 'acme.png'));
   const out = await call(space, ['photo', 'set', '--file', source, '--profile', 'acme']);
-  assert.deepEqual([out.exit, out.codes], [1, ['ALREADY_EXISTS']]);
+  assert.deepEqual([out.exitCode, out.codes], [1, ['ALREADY_EXISTS']]);
   const replaced = ['photo', 'set', '--file', source, '--profile', 'acme', '--replace'];
-  assert.equal((await call(space, replaced)).exit, 0);
+  assert.equal((await call(space, replaced)).exitCode, 0);
   assert.deepEqual(
     [
       lstatSync(join(space.home, 'profiles', 'acme.png')).isSymbolicLink(),
@@ -628,7 +662,7 @@ test('photo set replaces a link at the photo only with --replace, and no file be
   const acme = readFileSync(join(space.home, 'profiles', 'acme.json'), 'utf8');
   const into = await call(space, ['photo', 'set', '--file', source, '--cv', 'jane', '--replace']);
   assert.deepEqual(
-    [into.exit, lstatSync(join(space.home, 'cvs', 'jane.png')).isSymbolicLink()],
+    [into.exitCode, lstatSync(join(space.home, 'cvs', 'jane.png')).isSymbolicLink()],
     [0, false],
   );
   assert.equal(readFileSync(join(space.home, 'profiles', 'acme.json'), 'utf8'), acme);
@@ -637,7 +671,7 @@ test('photo set replaces a link at the photo only with --replace, and no file be
   symlinkSync('nowhere.png', join(space.home, 'cvs', 'jane.png'));
   const dangling = await call(space, ['photo', 'set', '--file', source, '--replace']);
   assert.deepEqual(
-    [dangling.exit, lstatSync(join(space.home, 'cvs', 'jane.png')).isSymbolicLink()],
+    [dangling.exitCode, lstatSync(join(space.home, 'cvs', 'jane.png')).isSymbolicLink()],
     [0, false],
   );
   assert.equal(existsSync(join(space.home, 'cvs', 'nowhere.png')), false);
@@ -668,21 +702,21 @@ test('an edit command changes the CV file, and with --dry-run it does not', asyn
   const master = join(space.home, 'cvs', 'jane.json');
   const before = readFileSync(master, 'utf8');
   const input = JSON.stringify({ id: 'awards' });
-  const dry = await call(space, ['block', 'remove', '--json', input, '--dry-run']);
-  assert.deepEqual([dry.exit, dry.answer.applied], [0, false]);
+  const dry = await call(space, ['block', 'remove', '--input', input, '--dry-run']);
+  assert.deepEqual([dry.exitCode, dry.answer.applied], [0, false]);
   assert.equal(readFileSync(master, 'utf8'), before);
-  const real = await call(space, ['block', 'remove', '--json', '-'], input);
-  assert.deepEqual([real.exit, real.answer.applied], [0, true]);
+  const real = await call(space, ['block', 'remove', '--input', '-'], input);
+  assert.deepEqual([real.exitCode, real.answer.applied], [0, true]);
   assert.deepEqual(Edited.parse(real.answer.result), Edited.parse(dry.answer.result));
   assert.equal(readFileSync(master, 'utf8').includes('"awards"'), false);
   assert.equal(
-    (await call(space, ['cv', 'update', '--json', JSON.stringify({ language: 'de' })])).exit,
+    (await call(space, ['cv', 'update', '--input', JSON.stringify({ language: 'de' })])).exitCode,
     0,
   );
   const edited = readFileSync(master, 'utf8');
   assert.equal(edited.includes('"language": "de"'), true);
   assert.equal(edited, `${JSON.stringify(JSON.parse(edited), null, 2)}\n`);
-  const again = await call(space, ['cv', 'update', '--json', JSON.stringify({ language: 'de' })]);
+  const again = await call(space, ['cv', 'update', '--input', JSON.stringify({ language: 'de' })]);
   const { file, replaces, unchanged } = Edited.parse(again.answer.result);
   assert.deepEqual([file, replaces, unchanged], ['cvs/jane.json', false, true]);
   assert.equal(readFileSync(master, 'utf8'), edited);
@@ -691,9 +725,9 @@ test('an edit command changes the CV file, and with --dry-run it does not', asyn
 // An edit may make the CV too long: it still stands, and the answer says what no longer fits.
 test('an edit that overfills the pages is written, and names no step to build', async () => {
   const space = workspace();
-  const { exit, answer } = await call(space, ['cv', 'update', '--json', '{"pages":1}']);
+  const { exitCode, answer } = await call(space, ['cv', 'update', '--input', '{"pages":1}']);
   const { fits, layout } = Edited.parse(answer.result);
-  assert.deepEqual([exit, fits, answer.next], [0, false, undefined]);
+  assert.deepEqual([exitCode, fits, answer.next], [0, false, undefined]);
   assert.deepEqual(
     z.array(z.looseObject({ code: z.string(), path: z.string() })).parse(layout)[0],
     {
@@ -836,14 +870,14 @@ test('each edit stores its change, and answers what it changed', async () => {
   ];
   for (const [command, input, changes, read, expected] of cases) {
     const space = workspace();
-    const argv = [...command.split(' '), '--json', JSON.stringify(input)];
-    const { exit, answer } = await call(space, argv);
+    const argv = [...command.split(' '), '--input', JSON.stringify(input)];
+    const { exitCode, answer } = await call(space, argv);
     const { result } = z.object({ result: z.object({ changes: Changes }) }).parse(answer);
     const stored = Master.parse(
       JSON.parse(readFileSync(join(space.home, 'cvs', 'jane.json'), 'utf8')),
     );
     assert.deepEqual(
-      [exit, answer.applied, result.changes, read(stored)],
+      [exitCode, answer.applied, result.changes, read(stored)],
       [0, true, changes, expected],
       command,
     );
@@ -855,7 +889,7 @@ test('an edit refuses what it cannot do, at the field of the call that names it'
   const space = workspace();
   const edit = (command: string, input: object) => [
     ...command.split(' '),
-    '--json',
+    '--input',
     JSON.stringify(input),
   ];
   const job = { id: 'northwind', kind: 'list', section: 'Skills', title: 'X', items: ['a'] };
@@ -885,7 +919,7 @@ test('an edit refuses what it cannot do, at the field of the call that names it'
     ],
     [
       edit('block update', { id: 'libraries', set: { title: 5 } }),
-      [['SCHEMA', 'set.title', 'Invalid input: expected string, received number']],
+      [['INVALID_INPUT', 'set.title', 'Invalid input: expected string, received number']],
     ],
     [
       edit('block update', { id: 'interests', set: { section: 'Awards' } }),
@@ -985,7 +1019,7 @@ test('an edit refuses what it cannot do, at the field of the call that names it'
     ],
     [
       edit('item update', { block: 'languages', index: 0, value: { level: 9 } }),
-      [['SCHEMA', 'value.level', 'Too big: expected number to be <=5']],
+      [['INVALID_INPUT', 'value.level', 'Too big: expected number to be <=5']],
     ],
     [
       edit('item move', { block: 'awards', index: 0, to: 2 }),
@@ -1009,11 +1043,11 @@ test('an edit refuses what it cannot do, at the field of the call that names it'
     ],
     [
       edit('cv update', { person: { photo: 'cvs/other.png' } }),
-      [['SCHEMA', 'person.photo', 'the input has no field photo']],
+      [['INVALID_INPUT', 'person.photo', 'the input has no field photo']],
     ],
     [
       edit('cv update', { language: 'english' }),
-      [['SCHEMA', 'language', 'Expected a two-letter language code, such as en or de']],
+      [['INVALID_INPUT', 'language', 'Expected a two-letter language code, such as en or de']],
     ],
     [
       edit('contact add', { value: { icon: 'mail', lines: ['x'] }, index: 9 }),
@@ -1029,7 +1063,7 @@ test('an edit refuses what it cannot do, at the field of the call that names it'
       edit('contact update', { index: 0, value: { icon: 'fax' } }),
       [
         [
-          'SCHEMA',
+          'INVALID_INPUT',
           'value.icon',
           'Invalid option: expected one of "pin"|"home"|"phone"|"mail"|"globe"',
         ],
@@ -1067,12 +1101,12 @@ test('an edit refuses what it cannot do, at the field of the call that names it'
     ],
   ];
   for (const [argv, expected] of cases) {
-    const { exit, answer } = await call(space, argv);
+    const { exitCode, answer } = await call(space, argv);
     const issues = z
       .array(z.looseObject({ code: z.string(), path: z.string().optional(), message: z.string() }))
       .parse(answer.issues);
     assert.deepEqual(
-      [exit, issues.map(issue => [issue.code, issue.path, issue.message])],
+      [exitCode, issues.map(issue => [issue.code, issue.path, issue.message])],
       [1, expected],
       argv.join(' '),
     );
@@ -1080,10 +1114,10 @@ test('an edit refuses what it cannot do, at the field of the call that names it'
 });
 
 // What lies in the CV stands below `cv`: a list the edit fills past its limit, a CV that fails
-// its own shape, and an issue the CV held before the edit, which an edit may also fix.
+// its own schema, and an issue the CV held before the edit, which an edit may also fix.
 test('an edit refuses an issue that lies in the CV below cv', async () => {
   const space = workspace();
-  const shapeOf = async (argv: string[]) => {
+  const issueOf = async (argv: string[]) => {
     const [issue] = (await call(space, argv)).answer.issues ?? [];
     return [issue?.code, issue?.path, issue?.command];
   };
@@ -1100,31 +1134,31 @@ test('an edit refuses an issue that lies in the CV below cv', async () => {
     ),
   };
   writeFileSync(path, JSON.stringify(full));
-  assert.deepEqual(await shapeOf(['contact', 'add', '--json', JSON.stringify({ value: line })]), [
-    'SCHEMA',
+  assert.deepEqual(await issueOf(['contact', 'add', '--input', JSON.stringify({ value: line })]), [
+    'INVALID_INPUT',
     'cv.contact.items',
     'oriko schema master',
   ]);
   assert.deepEqual(
-    await shapeOf(['item', 'add', '--json', '{"block":"libraries","value":"One more"}']),
-    ['SCHEMA', 'cv.blocks.libraries.items', 'oriko schema block'],
+    await issueOf(['item', 'add', '--input', '{"block":"libraries","value":"One more"}']),
+    ['INVALID_INPUT', 'cv.blocks.libraries.items', 'oriko schema block'],
   );
   writeFileSync(path, JSON.stringify({ ...master, pages: 0 }));
-  assert.deepEqual(await shapeOf(['block', 'remove', '--json', '{"id":"awards"}']), [
-    'SCHEMA',
+  assert.deepEqual(await issueOf(['block', 'remove', '--input', '{"id":"awards"}']), [
+    'INVALID_INPUT',
     'cv.pages',
     'oriko schema master',
   ]);
   const twice = [...master.blocks, { ...master.blocks.at(-1), section: 'Elsewhere' }];
   writeFileSync(path, JSON.stringify({ ...master, blocks: twice }));
   // The list of CVs does not help with an issue below `cv`, so adx names no command for it.
-  assert.deepEqual(await shapeOf(['cv', 'update', '--json', '{"pages":3}']), [
+  assert.deepEqual(await issueOf(['cv', 'update', '--input', '{"pages":3}']), [
     'DUPLICATE_ID',
     'cv.blocks.awards',
     undefined,
   ]);
   // Removing the id removes both blocks, so the edit fixes the CV and passes.
-  assert.equal((await call(space, ['block', 'remove', '--json', '{"id":"awards"}'])).exit, 0);
+  assert.equal((await call(space, ['block', 'remove', '--input', '{"id":"awards"}'])).exitCode, 0);
 });
 
 test('show lists the blocks, and one block in full by its id', async () => {
@@ -1136,19 +1170,19 @@ test('show lists the blocks, and one block in full by its id', async () => {
   assert.equal(JSON.stringify(one.answer.result).includes('Team Award'), true);
   // --block has a source, so adx refuses an id the CV lacks before show runs.
   assert.deepEqual((await call(space, ['show', '--block', 'nobody'])).codes, ['NOT_IN_LIST']);
-  // A CV that fails its shape is refused below cv, with the command of the shape.
+  // A CV that fails its schema is refused below cv, with the command of the schema.
   const master = JSON.parse(readFileSync(join(space.home, 'cvs', 'jane.json'), 'utf8'));
   writeFileSync(join(space.home, 'cvs', 'jane.json'), JSON.stringify({ ...master, pages: 0 }));
   const [broken] = (await call(space, ['show'])).answer.issues ?? [];
   assert.deepEqual(
     [broken?.code, broken?.path, broken?.command],
-    ['SCHEMA', 'cv.pages', 'oriko schema master'],
+    ['INVALID_INPUT', 'cv.pages', 'oriko schema master'],
   );
 });
 
 test('schema answers the accepted input of a command', async () => {
-  const { exit, answer } = await call(workspace(), ['schema', 'block', 'move']);
-  assert.equal(exit, 0);
+  const { exitCode, answer } = await call(workspace(), ['schema', 'block', 'move']);
+  assert.equal(exitCode, 0);
   assert.equal(JSON.stringify(answer.result).includes('"after"'), true);
 });
 
@@ -1168,7 +1202,7 @@ test('every packaged example CV and profile fits and builds', async () => {
   );
   for (const { name } of List.parse(cvs)) {
     assert.equal(
-      (await call(space, ['build', '--cv', name, '--out', `${name}.docx`])).exit,
+      (await call(space, ['build', '--cv', name, '--out', `${name}.docx`])).exitCode,
       0,
       name,
     );
@@ -1185,7 +1219,7 @@ test('every packaged example CV and profile fits and builds', async () => {
         '--out',
         file,
       ]);
-      assert.equal(built.exit, 0, file);
+      assert.equal(built.exitCode, 0, file);
       // The showcase PDFs come from Google Docs, which set these very files; the PDF through
       // LibreOffice is measured against them.
       const showcase = new URL(`../../examples/showcase/${name}/${file}`, import.meta.url);
@@ -1211,34 +1245,34 @@ test('refuses bad input with exit code 1 and the code of the reason', async () =
       JSON.stringify({ cv: 'jane', person: { photo } }),
     );
   const cases: [string[], string][] = [
-    [['plan', '--profile', 'nul'], 'SCHEMA'],
-    [['plan', '--profile', 'split'], 'SCHEMA'],
-    [['plan', '--profile', 'absolute'], 'SCHEMA'],
+    [['plan', '--profile', 'nul'], 'INVALID_INPUT'],
+    [['plan', '--profile', 'split'], 'INVALID_INPUT'],
+    [['plan', '--profile', 'absolute'], 'INVALID_INPUT'],
     [['build', '--out', '../out.docx'], 'PATH_OUTSIDE'],
     [['build', '--out', join(space.home, 'out.docx')], 'PATH_OUTSIDE'],
     [['build', '--out', 'out.txt'], 'WRONG_EXTENSION'],
-    [['build'], 'SCHEMA'],
+    [['build'], 'INVALID_INPUT'],
     [['build', '--out', 'out.docx', '--style', 'neon'], 'NOT_IN_LIST'],
     [['build', '--out', 'out.docx', '--credits'], 'CREDITS_NEED_TERMINAL'],
-    [['init', '--cv', 'erika', '--json', '{broken'], 'INVALID_JSON'],
-    [['init', '--cv', 'erika'], 'SCHEMA'],
-    [['block', 'remove', '--json', '{broken'], 'INVALID_JSON'],
-    [['block', 'remove'], 'SCHEMA'],
-    [['block', 'remove', '--cv', 'nobody', '--json', '{"id":"awards"}'], 'NOT_IN_LIST'],
+    [['init', '--cv', 'erika', '--input', '{broken'], 'INVALID_JSON'],
+    [['init', '--cv', 'erika'], 'INVALID_INPUT'],
+    [['block', 'remove', '--input', '{broken'], 'INVALID_JSON'],
+    [['block', 'remove'], 'INVALID_INPUT'],
+    [['block', 'remove', '--cv', 'nobody', '--input', '{"id":"awards"}'], 'NOT_IN_LIST'],
     [
-      ['block', 'remove', '--json', '{"id":"awards"}', '--home', join(space.cwd, 'empty-home')],
+      ['block', 'remove', '--input', '{"id":"awards"}', '--home', join(space.cwd, 'empty-home')],
       'NO_CV',
     ],
     [
-      ['block', 'remove', '--json', '{"id":"awards"}', '--home', join(space.cwd, 'broken-home')],
-      'SCHEMA',
+      ['block', 'remove', '--input', '{"id":"awards"}', '--home', join(space.cwd, 'broken-home')],
+      'INVALID_INPUT',
     ],
     [
-      ['item', 'add', '--json', '{"block":"interests","value":"Chess"}', '--home', 'relative'],
+      ['item', 'add', '--input', '{"block":"interests","value":"Chess"}', '--home', 'relative'],
       'ROOT_NOT_FOUND',
     ],
     [
-      ['block', 'remove', '--json', '{"id":"awards"}', '--home', join(space.cwd, 'badjson-home')],
+      ['block', 'remove', '--input', '{"id":"awards"}', '--home', join(space.cwd, 'badjson-home')],
       'STORED_INVALID',
     ],
     [['paint'], 'UNKNOWN_COMMAND'],
@@ -1276,22 +1310,22 @@ test('refuses bad input with exit code 1 and the code of the reason', async () =
         '--home',
         join(space.cwd, 'broken-home'),
       ],
-      'SCHEMA',
+      'INVALID_INPUT',
     ],
     [['profile', 'show', '--profile', 'badjson'], 'STORED_INVALID'],
-    [['plan', '--home', join(space.cwd, 'broken-home')], 'SCHEMA'],
+    [['plan', '--home', join(space.cwd, 'broken-home')], 'INVALID_INPUT'],
     [['plan', '--profile', 'nobody'], 'NOT_IN_LIST'],
     [['preview', '--profile', 'nobody'], 'NOT_IN_LIST'],
     [['photo', 'set', '--file', notes, '--profile', '../cv'], 'NOT_IN_LIST'],
-    [['init', '--json', NEW_CV], 'SCHEMA'],
-    [['init', '--cv', '../evil', '--json', NEW_CV], 'SCHEMA'],
-    [['init', '--cv', 'jane', '--json', NEW_CV], 'CV_EXISTS'],
-    [['init', '--cv', 'erika', '--json', '{"language":"german"}'], 'SCHEMA'],
-    [['photo', 'set'], 'SCHEMA'],
+    [['init', '--input', NEW_CV], 'INVALID_INPUT'],
+    [['init', '--cv', '../evil', '--input', NEW_CV], 'INVALID_INPUT'],
+    [['init', '--cv', 'jane', '--input', NEW_CV], 'CV_EXISTS'],
+    [['init', '--cv', 'erika', '--input', '{"language":"german"}'], 'INVALID_INPUT'],
+    [['photo', 'set'], 'INVALID_INPUT'],
     [['photo', 'set', '--file', join(space.cwd, 'missing.png')], 'FILE_NOT_FOUND'],
     [['photo', 'set', '--file', notes], 'PHOTO_UNREADABLE'],
     [['photo', 'set', '--file', notes, '--profile', 'nobody'], 'NOT_IN_LIST'],
-    [['photo', 'set', '--file', notes, '--home', join(space.cwd, 'broken-home')], 'SCHEMA'],
+    [['photo', 'set', '--file', notes, '--home', join(space.cwd, 'broken-home')], 'INVALID_INPUT'],
     [['photo', 'set', '--file', notes, '--home', join(space.cwd, 'empty-home')], 'NO_CV'],
     [['photo', 'set', '--file', notes, '--profile', 'badjson'], 'STORED_INVALID'],
   ];
@@ -1300,18 +1334,18 @@ test('refuses bad input with exit code 1 and the code of the reason', async () =
   mkdirSync(join(space.cwd, 'badjson-home', 'cvs'), { recursive: true });
   writeFileSync(join(space.cwd, 'badjson-home', 'cvs', 'bad.json'), '{');
   for (const [argv, code] of cases) {
-    const { exit, codes } = await call(space, argv);
-    assert.deepEqual([exit, codes.slice(0, 1)], [1, [code]], argv.join(' '));
+    const { exitCode, codes } = await call(space, argv);
+    assert.deepEqual([exitCode, codes.slice(0, 1)], [1, [code]], argv.join(' '));
   }
   // photo set checks the stored file before it changes it, and the issue stands below its field.
   const nul = await call(space, ['photo', 'set', '--file', notes, '--profile', 'nul']);
   const [stored] = nul.answer.issues ?? [];
-  assert.deepEqual([stored?.code, stored?.path], ['SCHEMA', 'profile.person.photo']);
+  assert.deepEqual([stored?.code, stored?.path], ['INVALID_INPUT', 'profile.person.photo']);
 });
 
 test('an option without a value answers the values it accepts', async () => {
   const space = workspace();
-  await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
+  await call(space, ['init', '--cv', 'erika', '--input', NEW_CV]);
   const values = async (argv: string[]) => (await call(space, argv)).answer;
   assert.deepEqual(await values(['show', '--cv']), {
     ok: true,
@@ -1319,11 +1353,11 @@ test('an option without a value answers the values it accepts', async () => {
   });
   assert.deepEqual(await values(['read', '--profile']), {
     ok: true,
-    result: { option: 'profile', taken: ['acme', 'broken'] },
+    result: { option: 'profile', existing: ['acme', 'broken'] },
   });
   assert.deepEqual(await values(['init', '--cv']), {
     ok: true,
-    result: { option: 'cv', taken: ['erika', 'jane'] },
+    result: { option: 'cv', existing: ['erika', 'jane'] },
   });
   assert.deepEqual(await values(['plan', '--cv']), {
     ok: true,
@@ -1347,20 +1381,25 @@ test('an option without a value answers the values it accepts', async () => {
     result: {
       option: 'output',
       values: [
-        { value: 'text', does: 'text for a person' },
-        { value: 'json', does: 'one JSON document for a program' },
+        { value: 'text', description: 'text for a person' },
+        { value: 'json', description: 'one JSON document for a program' },
       ],
     },
   });
   // The blocks of the stored CV, hidden ones too: the profile acme hides freelance.
-  const Blocks = z.object({ values: z.array(z.object({ value: z.string(), does: z.string() })) });
+  const Blocks = z.object({
+    values: z.array(z.object({ value: z.string(), description: z.string() })),
+  });
   const blocks = Blocks.parse((await values(['show', '--cv', 'jane', '--block'])).result).values;
   assert.deepEqual(
     [blocks.length, blocks[0], blocks.at(-1)],
     [
       15,
-      { value: 'northwind', does: 'job in Professional Experience: Senior Backend Engineer' },
-      { value: 'awards', does: 'entries in Awards' },
+      {
+        value: 'northwind',
+        description: 'job in Professional Experience: Senior Backend Engineer',
+      },
+      { value: 'awards', description: 'entries in Awards' },
     ],
   );
   const profiled = Blocks.parse((await values(['show', '--profile', 'acme', '--block'])).result);
@@ -1377,19 +1416,19 @@ test('an option without a value and without a list is refused by its name', asyn
   const cases: [string[], string][] = [
     [['build', '--out'], 'out'],
     [['plan', '--home'], 'home'],
-    [['block', 'add', '--json'], 'json'],
-    [['profile', 'set', '--profile', 'globex', '--json'], 'json'],
+    [['block', 'add', '--input'], 'input'],
+    [['profile', 'set', '--profile', 'globex', '--input'], 'input'],
   ];
   for (const [argv, path] of cases) {
-    const { exit, answer } = await call(space, argv);
+    const { exitCode, answer } = await call(space, argv);
     assert.deepEqual(
-      [exit, answer.issues?.map(issue => [issue.code, issue.path])],
+      [exitCode, answer.issues?.map(issue => [issue.code, issue.path])],
       [1, [['MISSING_VALUE', path]]],
       argv.join(' '),
     );
   }
-  // An empty --home opens no folder, not even the default one.
-  const file = join(space.cwd, 'not-a-folder');
+  // An empty --home opens no directory, not even the default one.
+  const file = join(space.cwd, 'not-a-directory');
   writeFileSync(file, '');
   const { answer } = await call({ ...space, home: file }, ['plan', '--home']);
   assert.deepEqual(
@@ -1401,10 +1440,10 @@ test('an option without a value and without a list is refused by its name', asyn
 // The command of a refusal answers the values that fix it, so the agent runs it and picks one.
 test('a refusal names a command that lists the fitting values, and that command runs', async () => {
   const space = workspace();
-  await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
+  await call(space, ['init', '--cv', 'erika', '--input', NEW_CV]);
   const picture = tall(space.cwd);
-  // A group, schema and --version answer the same in every data folder, so their commands name
-  // none. oriko alone answers by the folder, so its step keeps the one of ORIKO_HOME or --home.
+  // A group, schema and --version answer the same in every data directory, so their commands name
+  // none. oriko alone answers by the directory, so its step keeps the one of ORIKO_HOME or --home.
   const cases: [string[], string, string][] = [
     [['schema', '--output', 'pdf'], 'NOT_IN_LIST', 'oriko --output'],
     [['paint'], 'UNKNOWN_COMMAND', `oriko --home ${space.home}`],
@@ -1421,7 +1460,7 @@ test('a refusal names a command that lists the fitting values, and that command 
     assert.equal((await call(space, command.split(' ').slice(1))).answer.ok, true, command);
   }
   // The command lists the values of the field, with the --home of the call in it, or it would
-  // list the CVs of another data folder.
+  // list the CVs of another data directory.
   const listing: [string[], string, string][] = [
     [['show'], 'CV_REQUIRED', `oriko show --home ${space.home} --cv`],
     [['show', '--cv', 'nobody'], 'NOT_IN_LIST', `oriko show --home ${space.home} --cv`],
@@ -1438,9 +1477,9 @@ test('a refusal names a command that lists the fitting values, and that command 
     [['show', '--block'], 'CV_REQUIRED', `oriko show --home ${space.home} --cv`],
     [['cvs', '--output', 'pdf'], 'NOT_IN_LIST', `oriko --output`],
     [['cvs', '--color'], 'UNKNOWN_OPTION', 'oriko schema cvs'],
-    [['init', '--json', NEW_CV], 'SCHEMA', 'oriko schema init'],
+    [['init', '--input', NEW_CV], 'INVALID_INPUT', 'oriko schema init'],
     [
-      ['init', '--cv', 'jane', '--json', NEW_CV],
+      ['init', '--cv', 'jane', '--input', NEW_CV],
       'CV_EXISTS',
       `oriko init --language de --first-name Erika --last-name Muster --role Entwicklerin --home ${space.home} --cv`,
     ],
@@ -1449,7 +1488,7 @@ test('a refusal names a command that lists the fitting values, and that command 
     [['plan', '--profile', 'nobody'], 'NOT_IN_LIST', `oriko plan --home ${space.home} --profile`],
     [['preview'], 'CV_REQUIRED', `oriko preview --home ${space.home} --cv`],
     [
-      ['block', 'remove', '--json', '{"id":"awards"}', '--dry-run'],
+      ['block', 'remove', '--input', '{"id":"awards"}', '--dry-run'],
       'CV_REQUIRED',
       `oriko block remove --id awards --home ${space.home} --cv`,
     ],
@@ -1458,7 +1497,7 @@ test('a refusal names a command that lists the fitting values, and that command 
       'NOT_IN_LIST',
       `oriko build --cv jane --out x.docx --home ${space.home} --style`,
     ],
-    [['build'], 'SCHEMA', 'oriko schema build'],
+    [['build'], 'INVALID_INPUT', 'oriko schema build'],
     [
       ['photo', 'set', '--file', picture, '--profile', 'nobody', '--dry-run'],
       'NOT_IN_LIST',
@@ -1486,11 +1525,11 @@ test('a refusal names a command that lists the fitting values, and that command 
     ],
     [['profile', 'set', '--profile', 'globex'], 'NOTHING_TO_STORE', 'oriko schema profile set'],
     [
-      ['profile', 'set', '--profile', 'globex', '--json'],
+      ['profile', 'set', '--profile', 'globex', '--input'],
       'MISSING_VALUE',
       'oriko schema profile set',
     ],
-    [['profile', 'set', '--json', '{"cv":"jane"}'], 'SCHEMA', 'oriko schema profile set'],
+    [['profile', 'set', '--input', '{"cv":"jane"}'], 'INVALID_INPUT', 'oriko schema profile set'],
     [
       ['profile', 'show', '--profile', 'nobody'],
       'NOT_IN_LIST',
@@ -1536,7 +1575,7 @@ test('a missing CV, an unknown CV and an unknown block name init, cvs and show',
       `oriko init --home ${empty}`,
     ],
     [
-      ['block', 'remove', '--json', '{"id":"awards"}'],
+      ['block', 'remove', '--input', '{"id":"awards"}'],
       'NO_CV',
       'home',
       `oriko init --home ${empty}`,
@@ -1570,20 +1609,20 @@ test('a missing CV, an unknown CV and an unknown block name init, cvs and show',
       `oriko show --cv jane --profile broken${home} --block`,
     ],
     [
-      ['block', 'remove', '--cv', 'jane', '--json', '{"id":"nobody"}'],
+      ['block', 'remove', '--cv', 'jane', '--input', '{"id":"nobody"}'],
       'UNKNOWN_BLOCK',
       'id',
       blocksOfJane,
     ],
     [
-      ['item', 'add', '--cv', 'jane', '--json', '{"block":"nobody","value":"Go"}'],
+      ['item', 'add', '--cv', 'jane', '--input', '{"block":"nobody","value":"Go"}'],
       'UNKNOWN_BLOCK',
       'block',
       blocksOfJane,
     ],
     // A profile that is not stored yet stays out of the command, which then lists the CV's blocks.
     [
-      ['profile', 'set', '--profile', 'globex', '--json', '{"cv":"jane","blocks":{"nobody":{}}}'],
+      ['profile', 'set', '--profile', 'globex', '--input', '{"cv":"jane","blocks":{"nobody":{}}}'],
       'UNKNOWN_BLOCK',
       'blocks.nobody',
       blocksOfJane,
@@ -1595,7 +1634,7 @@ test('a missing CV, an unknown CV and an unknown block name init, cvs and show',
         '--profile',
         'acme',
         '--replace',
-        '--json',
+        '--input',
         '{"cv":"jane","order":["nobody"]}',
       ],
       'UNKNOWN_BLOCK',
@@ -1615,14 +1654,14 @@ test('a missing CV, an unknown CV and an unknown block name init, cvs and show',
     assert.equal((await call(space, command.split(' ').slice(1))).answer.ok, true, command);
   }
   // The step of NO_CV takes the fields of a new CV.
-  const created = await call(space, ['init', '--home', empty, '--cv', 'erika', '--json', NEW_CV]);
-  assert.equal(created.exit, 0);
+  const created = await call(space, ['init', '--home', empty, '--cv', 'erika', '--input', NEW_CV]);
+  assert.equal(created.exitCode, 0);
   // A stored profile of another CV stays out of the command, which lists the blocks of the CV
   // the refused call named.
-  await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
+  await call(space, ['init', '--cv', 'erika', '--input', NEW_CV]);
   const blocksOfErika = `oriko show --cv erika${home} --block`;
   for (const argv of [
-    ['profile', 'set', '--profile', 'acme', '--json', '{"cv":"erika","blocks":{"nobody":{}}}'],
+    ['profile', 'set', '--profile', 'acme', '--input', '{"cv":"erika","blocks":{"nobody":{}}}'],
     ['profile', 'set', '--profile', 'acme', '--cv', 'erika', '--order', 'nobody', '--replace'],
   ]) {
     const [issue] = (await call(space, [...argv, '--home', space.home])).answer.issues ?? [];
@@ -1636,10 +1675,10 @@ test('a missing CV, an unknown CV and an unknown block name init, cvs and show',
   assert.deepEqual(listed.answer.result, { option: 'block', values: [] });
 });
 
-test('schema answers every command and every shape it lists', async () => {
+test('schema answers every command and every schema it lists', async () => {
   const space = workspace();
-  const { commands, shapes } = Overview.parse((await call(space, ['schema'])).answer.result);
-  const names = [...commands.map(({ command }) => command.replace(/^oriko /, '')), ...shapes];
+  const { commands, schemas } = Overview.parse((await call(space, ['schema'])).answer.result);
+  const names = [...commands.map(({ command }) => command.replace(/^oriko /, '')), ...schemas];
   assert.equal(names.length, 29);
   for (const name of names)
     assert.equal((await call(space, ['schema', ...name.split(' ')])).answer.ok, true, name);
@@ -1670,29 +1709,32 @@ test('schema answers every command and every shape it lists', async () => {
 
 const Overview = z.object({
   commands: z.array(z.object({ command: z.string() })),
-  shapes: z.array(z.string()),
+  schemas: z.array(z.string()),
 });
 const Described = z.object({
   fields: z.array(z.object({ field: z.string(), required: z.boolean().optional() })),
 });
 
-// A wrong input names the schema that shows the accepted shape, and that schema exists.
-test('a refusal for a wrong shape names the schema command, and it runs', async () => {
+// An invalid input names the schema that shows the accepted input, and that schema exists.
+test('a refusal of an invalid input names the schema command, and it runs', async () => {
   const space = workspace();
   const cases: [string[], string][] = [
-    // A missing block lies inside the shape block, so the command shows that shape.
-    [['block', 'add', '--json', '{}'], 'oriko schema block'],
-    // The kind of the stored block picks the shape, and the command shows the one for all kinds.
-    [['block', 'update', '--json', '{"id":"awards","set":{"items":[]}}'], 'oriko schema block'],
-    [['item', 'add', '--json', '{"block":"languages","value":"Dutch"}'], 'oriko schema item'],
-    [['contact', 'update', '--json', '{"index":0,"value":{"icon":"fax"}}'], 'oriko schema contact'],
-    [['item', 'add', '--json', '{"block":"awards","value":5}'], 'oriko schema item'],
-    [['contact', 'add', '--json', '{"value":5}'], 'oriko schema contact'],
-    [['init', '--cv', 'erika', '--json', '{}'], 'oriko schema init'],
+    // A missing block lies inside the schema block, so the command shows that schema.
+    [['block', 'add', '--input', '{}'], 'oriko schema block'],
+    // The kind of the stored block picks the schema, and the command shows the one for all kinds.
+    [['block', 'update', '--input', '{"id":"awards","set":{"items":[]}}'], 'oriko schema block'],
+    [['item', 'add', '--input', '{"block":"languages","value":"Dutch"}'], 'oriko schema item'],
+    [
+      ['contact', 'update', '--input', '{"index":0,"value":{"icon":"fax"}}'],
+      'oriko schema contact',
+    ],
+    [['item', 'add', '--input', '{"block":"awards","value":5}'], 'oriko schema item'],
+    [['contact', 'add', '--input', '{"value":5}'], 'oriko schema contact'],
+    [['init', '--cv', 'erika', '--input', '{}'], 'oriko schema init'],
   ];
   for (const [argv, command] of cases) {
     const [issue] = (await call(space, argv)).answer.issues ?? [];
-    assert.deepEqual([issue?.code, issue?.command], ['SCHEMA', command], argv.join(' '));
+    assert.deepEqual([issue?.code, issue?.command], ['INVALID_INPUT', command], argv.join(' '));
     assert.equal((await call(space, command.split(' ').slice(1))).answer.ok, true, command);
   }
 });
@@ -1704,11 +1746,11 @@ test('checks the call against its command and names every mistake at once', asyn
     [
       ['init'],
       [
-        ['SCHEMA', 'cv'],
-        ['SCHEMA', 'language'],
-        ['SCHEMA', 'firstName'],
-        ['SCHEMA', 'lastName'],
-        ['SCHEMA', 'role'],
+        ['INVALID_INPUT', 'cv'],
+        ['INVALID_INPUT', 'language'],
+        ['INVALID_INPUT', 'firstName'],
+        ['INVALID_INPUT', 'lastName'],
+        ['INVALID_INPUT', 'role'],
       ],
     ],
     // An unknown option stops the call before its checks name the missing profile.
@@ -1744,42 +1786,42 @@ test('checks the call against its command and names every mistake at once', asyn
     // --cv lists its values, so the second option without a value is the one refused.
     [['read', '--cv', '--profile'], [['MISSING_VALUE', 'profile']]],
     [
-      ['init', '--cv', 'erika', '--json', NEW_CV, '--home', '--dry-run'],
+      ['init', '--cv', 'erika', '--input', NEW_CV, '--home', '--dry-run'],
       [['MISSING_VALUE', 'home']],
     ],
     [['bogus', '--cv='], [['UNKNOWN_COMMAND', undefined]]],
     [['photo set', 'a.png'], [['UNKNOWN_COMMAND', undefined]]],
     // A group alone takes no option, so the word after it is no command either.
     [
-      ['block', '--json', '{}'],
+      ['block', '--input', '{}'],
       [
-        ['OPTION_BEFORE_COMMAND', 'json'],
+        ['OPTION_BEFORE_COMMAND', 'input'],
         ['UNKNOWN_COMMAND', undefined],
       ],
     ],
     [['block', '--bogus'], [['OPTION_BEFORE_COMMAND', 'bogus']]],
-    // The data folder changes nothing for a group alone, so its option is refused there.
+    // The data directory changes nothing for a group alone, so its option is refused there.
     [['block', '--home', space.home], [['UNKNOWN_OPTION', 'home']]],
     [['--profile'], [['OPTION_BEFORE_COMMAND', 'profile']]],
-    [['photo', 'set'], [['SCHEMA', 'file']]],
+    [['photo', 'set'], [['INVALID_INPUT', 'file']]],
     [['photo', 'set', '--file', join(space.cwd, 'missing.png')], [['FILE_NOT_FOUND', 'file']]],
   ];
   for (const [argv, expected] of cases) {
-    const { exit, answer } = await call(space, argv);
+    const { exitCode, answer } = await call(space, argv);
     assert.deepEqual(
-      [exit, answer.issues?.map(issue => [issue.code, issue.path])],
+      [exitCode, answer.issues?.map(issue => [issue.code, issue.path])],
       [1, expected],
       argv.join(' '),
     );
   }
 });
 
-// The data folder decides the first steps; the CVs and the profiles stand in cvs and profiles.
-test('oriko alone answers where to start, and holds no data of the folder', async () => {
+// The data directory decides the first steps; the CVs and the profiles stand in cvs and profiles.
+test('oriko alone answers where to start, and holds no data of the directory', async () => {
   const space = workspace();
-  const { exit, answer } = await call(space, []);
+  const { exitCode, answer } = await call(space, []);
   assert.deepEqual(
-    [exit, Started.parse(answer.result), answer.next?.map(step => step.command)],
+    [exitCode, Started.parse(answer.result), answer.next?.map(step => step.command)],
     [
       0,
       { name: 'oriko', skill: 'oriko', commands: 24 },
@@ -1788,7 +1830,7 @@ test('oriko alone answers where to start, and holds no data of the folder', asyn
   );
   const empty = await call({ ...space, home: mkdtempSync(join(tmpdir(), 'oriko-empty-')) }, []);
   assert.deepEqual(
-    empty.answer.next?.map(step => step.needs),
+    empty.answer.next?.map(step => step.requires),
     [['resume'], ['cv', 'language', 'firstName', 'lastName', 'role']],
   );
 });
@@ -1798,7 +1840,7 @@ const Started = z
   .object({ name: z.string(), skill: z.string(), commands: z.array(z.unknown()) })
   .transform(({ commands, ...rest }) => ({ ...rest, commands: commands.length }));
 
-test('a group of commands without its action lists the actions', async () => {
+test('a group alone lists its commands', async () => {
   const space = workspace();
   const cases: [string, string[]][] = [
     ['block', ['block add', 'block update', 'block remove', 'block move']],
@@ -1808,12 +1850,12 @@ test('a group of commands without its action lists the actions', async () => {
     ['photo', ['photo set']],
     ['profile', ['profile set', 'profile show']],
   ];
-  for (const [group, actions] of cases) {
-    const { exit, answer } = await call(space, [group]);
+  for (const [group, expected] of cases) {
+    const { exitCode, answer } = await call(space, [group]);
     const { commands } = Overview.pick({ commands: true }).parse(answer.result);
     assert.deepEqual(
-      [exit, commands.map(({ command }) => command)],
-      [0, actions.map(action => `oriko ${action}`)],
+      [exitCode, commands.map(({ command }) => command)],
+      [0, expected.map(command => `oriko ${command}`)],
       group,
     );
   }
@@ -1821,15 +1863,15 @@ test('a group of commands without its action lists the actions', async () => {
   assert.deepEqual([issue?.code, issue?.command], ['UNKNOWN_COMMAND', 'oriko block']);
 });
 
-// A wrong folder or file is the caller's to fix, so it is refused with exit 1, never a bug.
-test('refuses a folder where a file belongs, and a file where a folder belongs', async () => {
+// A wrong directory or file is the caller's to fix, so it is refused with exit 1, never a bug.
+test('refuses a directory where a file belongs, and a file where a directory belongs', async () => {
   const space = workspace();
-  writeFileSync(join(space.cwd, 'notes.txt'), 'not a folder');
+  writeFileSync(join(space.cwd, 'notes.txt'), 'not a directory');
   writeFileSync(join(space.home, 'profiles', 'ghost.json'), JSON.stringify({ cv: 'ghost' }));
   writeFileSync(join(space.cwd, 'huge.png'), Buffer.alloc(20_000_001));
   writeFileSync(join(space.cwd, 'locked.png'), 'no one may read this', { mode: 0o000 });
   mkdirSync(join(space.cwd, 'flat'));
-  writeFileSync(join(space.cwd, 'flat', 'cvs'), 'a file where the folder of CVs belongs');
+  writeFileSync(join(space.cwd, 'flat', 'cvs'), 'a file where the directory of CVs belongs');
   mkdirSync(join(space.cwd, 'nested', 'cvs', 'jane.json'), { recursive: true });
   mkdirSync(join(space.cwd, 'd.docx'));
   symlinkSync(join(space.cwd, 'd.docx'), join(space.cwd, 'dirlink.docx'));
@@ -1846,9 +1888,9 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
   const cases: [string[], string, string | undefined][] = [
     [['show', '--home', join(space.cwd, 'notes.txt')], 'ROOT_NOT_FOUND', 'home'],
     [['show', '--home', join(space.cwd, 'notes.txt', 'x')], 'ROOT_NOT_FOUND', 'home'],
-    // adx lists every entry and follows no link: a file cvs is no folder, and a folder or a pipe
-    // at a CV is listed and no file.
-    [['cvs', '--home', join(space.cwd, 'flat')], 'NOT_A_FOLDER', 'home'],
+    // adx lists every entry and follows no link: a file cvs is no directory, and a directory or a
+    // pipe at a CV is listed and no file.
+    [['cvs', '--home', join(space.cwd, 'flat')], 'NOT_A_DIRECTORY', 'home'],
     [['show', '--home', join(space.cwd, 'nested')], 'NOT_A_FILE', 'cv'],
     [['photo', 'set', '--file', space.cwd], 'NOT_A_FILE', 'file'],
     [['photo', 'set', '--file', join(space.cwd, 'huge.png')], 'INPUT_TOO_LARGE', 'file'],
@@ -1856,36 +1898,41 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
     [['show', '--home', join(space.cwd, 'piped')], 'NOT_A_FILE', 'cv'],
     [['build', '--profile', 'piped', '--out', 'p.docx', '--dry-run'], 'NOT_A_FILE', 'profile'],
     [['photo', 'set', '--file', join(space.cwd, 'locked.png')], 'PATH_REFUSED', 'file'],
-    [['photo', 'set', '--file', join(space.cwd, 'notes.txt', 'x.png')], 'NOT_A_FOLDER', 'file'],
-    [['photo', 'set', '--file', join(space.cwd, `${'a'.repeat(300)}.png`)], 'SCHEMA', 'file'],
+    [['photo', 'set', '--file', join(space.cwd, 'notes.txt', 'x.png')], 'NOT_A_DIRECTORY', 'file'],
+    [
+      ['photo', 'set', '--file', join(space.cwd, `${'a'.repeat(300)}.png`)],
+      'INVALID_INPUT',
+      'file',
+    ],
     [['show', '--profile', 'acme', '--home', join(space.cwd, 'nowhere')], 'ROOT_NOT_FOUND', 'home'],
     [['show', '--profile', 'ghost'], 'UNKNOWN_CV', 'profile.cv'],
     [['plan', '--home', join(space.cwd, 'notes.txt')], 'ROOT_NOT_FOUND', 'home'],
     [['plan', '--profile', 'ghost'], 'UNKNOWN_CV', 'profile.cv'],
-    [['build', '--out', 'notes.txt/x.docx', '--dry-run'], 'NOT_A_FOLDER', 'out'],
+    [['build', '--out', 'notes.txt/x.docx', '--dry-run'], 'NOT_A_DIRECTORY', 'out'],
     [['build', '--out', 'd.docx', '--dry-run'], 'NOT_A_FILE', 'out'],
     [['build', '--out', 'sealed/x.docx'], 'PATH_REFUSED', 'out'],
     [['build', '--out', 'barred/x.docx', '--dry-run'], 'PATH_REFUSED', 'out'],
     [
-      ['init', '--cv', 'erika', '--json', NEW_CV, '--home', join(space.cwd, 'sealed-home')],
+      ['init', '--cv', 'erika', '--input', NEW_CV, '--home', join(space.cwd, 'sealed-home')],
       'SYSTEM_REFUSED',
       'cv',
     ],
   ];
   for (const [argv, code, path] of cases) {
-    const { exit, answer } = await call(space, argv);
+    const { exitCode, answer } = await call(space, argv);
     const [issue] = answer.issues ?? [];
-    assert.deepEqual([exit, issue?.code, issue?.path], [1, code, path], argv.join(' '));
+    assert.deepEqual([exitCode, issue?.code, issue?.path], [1, code, path], argv.join(' '));
   }
   assert.deepEqual(readdirSync(join(space.cwd, 'sealed')), []);
-  // oriko alone finds the data folder through ORIKO_HOME: a file is no folder; a file cvs is no
-  // folder of CVs, and init cannot write there; a cvs nobody may read is the person's to solve.
+  // oriko alone finds the data directory through ORIKO_HOME: a file is no directory; a file cvs is
+  // no directory of CVs, and init cannot write there; a cvs nobody may read is the person's to
+  // solve.
   mkdirSync(join(space.cwd, 'locked', 'cvs'), { recursive: true });
   chmodSync(join(space.cwd, 'locked', 'cvs'), 0o000);
   const started = async (home: string) => {
-    const { exit, answer } = await call({ ...space, home }, []);
-    const needs = answer.next?.map(step => step.needs);
-    return [exit, answer.kind, answer.issues?.map(issue => issue.code), needs];
+    const { exitCode, answer } = await call({ ...space, home }, []);
+    const requires = answer.next?.map(step => step.requires);
+    return [exitCode, answer.action, answer.issues?.map(issue => issue.code), requires];
   };
   assert.deepEqual(
     [
@@ -1895,16 +1942,17 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
     ],
     [
       [1, 'ask', ['ROOT_NOT_FOUND'], undefined],
-      [1, 'fix', ['NOT_A_FOLDER'], undefined],
+      [1, 'fix', ['NOT_A_DIRECTORY'], undefined],
       [1, 'ask', ['SYSTEM_REFUSED'], undefined],
     ],
   );
-  // --home moves the folder of oriko alone too, and the refusal names the option, not the variable.
+  // --home moves the directory of oriko alone too, and the refusal names the option, not the
+  // variable.
   const missing = join(space.cwd, 'missing');
   const unmoved = await call(space, ['--home', missing]);
   const said = z.array(z.looseObject({ code: z.string(), message: z.string() }));
   assert.deepEqual(
-    [unmoved.exit, unmoved.answer.kind, said.parse(unmoved.answer.issues)],
+    [unmoved.exitCode, unmoved.answer.action, said.parse(unmoved.answer.issues)],
     [
       1,
       'ask',
@@ -1912,13 +1960,14 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
         {
           code: 'ROOT_NOT_FOUND',
           path: 'home',
-          message: `--home names ${missing}, and no folder is there`,
-          hint: 'Ask the person for the folder: the one the message names is not there',
+          message: `--home names ${missing}, and no directory is there`,
+          hint: 'Ask the person for the directory: the one the message names is not there',
         },
       ],
     ],
   );
-  // A folder that is not there stands beside the mistake, and no step leads to oriko alone in it.
+  // A directory that is not there stands beside the mistake, and no step leads to oriko alone in
+  // it.
   const lost = await call(space, ['paint', '--home', missing]);
   assert.deepEqual(
     lost.answer.issues?.map(issue => [issue.code, issue.command]),
@@ -1927,27 +1976,27 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
       ['ROOT_NOT_FOUND', undefined],
     ],
   );
-  const flatInit = ['init', '--cv', 'erika', '--json', NEW_CV, '--home', join(space.cwd, 'flat')];
-  assert.deepEqual((await call(space, flatInit)).codes, ['NOT_A_FOLDER']);
-  // A link at --out, to a folder or to itself, is replaced by the write, never followed.
+  const flatInit = ['init', '--cv', 'erika', '--input', NEW_CV, '--home', join(space.cwd, 'flat')];
+  assert.deepEqual((await call(space, flatInit)).codes, ['NOT_A_DIRECTORY']);
+  // A link at --out, to a directory or to itself, is replaced by the write, never followed.
   for (const name of ['dirlink.docx', 'loop.docx'])
-    assert.equal((await call(space, ['build', '--out', name, '--dry-run'])).exit, 0, name);
-  // A link to a folder on the way of --out is no folder, so the write never goes through it.
+    assert.equal((await call(space, ['build', '--out', name, '--dry-run'])).exitCode, 0, name);
+  // A link to a directory on the way of --out is no directory, so the write never goes through it.
   mkdirSync(join(space.cwd, 'reports'));
   symlinkSync(join(space.cwd, 'reports'), join(space.cwd, 'latest'));
   const built = await call(space, ['build', '--out', 'latest/cv.docx']);
   assert.deepEqual(
-    [built.exit, built.answer.issues?.map(issue => [issue.code, issue.path])],
-    [1, [['NOT_A_FOLDER', 'out']]],
+    [built.exitCode, built.answer.issues?.map(issue => [issue.code, issue.path])],
+    [1, [['NOT_A_DIRECTORY', 'out']]],
   );
   assert.deepEqual(readdirSync(join(space.cwd, 'reports')), []);
-  // adx answers a folder the caller may not write to as the person's to solve, at the field of
+  // adx answers a directory the caller may not write to as the person's to solve, at the field of
   // the file, so the caller sees which value led there.
   chmodSync(join(space.home, 'cvs'), 0o555);
-  const edit = await call(space, ['block', 'remove', '--json', JSON.stringify({ id: 'awards' })]);
+  const edit = await call(space, ['block', 'remove', '--input', JSON.stringify({ id: 'awards' })]);
   const [refused] = edit.answer.issues ?? [];
   assert.deepEqual(
-    [edit.exit, edit.answer.kind, refused?.code, refused?.path],
+    [edit.exitCode, edit.answer.action, refused?.code, refused?.path],
     [1, 'ask', 'SYSTEM_REFUSED', 'cv'],
   );
 });
@@ -1956,7 +2005,7 @@ test('refuses a folder where a file belongs, and a file where a folder belongs',
 // CV, the one the profile names among them.
 test('a profile decides the CV for show, and the list of CVs holds every CV', async () => {
   const space = workspace();
-  await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
+  await call(space, ['init', '--cv', 'erika', '--input', NEW_CV]);
   const shown = z.object({ cv: z.string() }).loose();
   assert.equal(
     shown.parse((await call(space, ['show', '--profile', 'acme'])).answer.result).cv,
@@ -1985,47 +2034,51 @@ test('names the unknown option in the path of the refusal', async () => {
   assert.equal(issue?.path, 'color');
 });
 
-// The shape of the path is refused where the data enters; a link, wherever it leads, where it opens.
-test('refuses a photo path that leaves the data folder', async () => {
+// The schema refuses the path where the data enters; a link, wherever it leads, where it opens.
+test('refuses a photo path that leaves the data directory', async () => {
   const space = workspace();
   const path = join(space.home, 'cvs', 'jane.json');
   const master = readFileSync(path, 'utf8');
   writeFileSync(path, master.replace('"cvs/jane.png"', '"cvs/../../photo.png"'));
-  const shape = await call(space, ['build', '--out', 'out.docx']);
-  assert.deepEqual([shape.exit, shape.codes], [1, ['SCHEMA']]);
+  const invalid = await call(space, ['build', '--out', 'out.docx']);
+  assert.deepEqual([invalid.exitCode, invalid.codes], [1, ['INVALID_INPUT']]);
   writeFileSync(join(space.cwd, 'outside.png'), photo());
   symlinkSync(join(space.cwd, 'outside.png'), join(space.home, 'cvs', 'linked.png'));
   writeFileSync(path, master.replace('"cvs/jane.png"', '"cvs/linked.png"'));
   const linked = await call(space, ['build', '--out', 'out.docx']);
-  assert.deepEqual([linked.exit, linked.codes], [1, ['NOT_A_FILE']]);
+  assert.deepEqual([linked.exitCode, linked.codes], [1, ['NOT_A_FILE']]);
 });
 
-// A link in the data folder never redirects a write: the write replaces the link, not its target.
-test('writes never follow a link out of the data folder', async () => {
+// A link in the data directory never redirects a write: the write replaces the link, not its
+// target.
+test('writes never follow a link out of the data directory', async () => {
   const space = workspace();
   const victim = join(space.cwd, 'victim.txt');
   writeFileSync(victim, 'untouched');
   // init reads a placeholder that stands there, and adx refuses a link out of the root at the
   // read; a link at the CV is a CV that exists, which init never replaces.
   symlinkSync(victim, join(space.home, 'placeholder.png'));
-  const outside = await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
+  const outside = await call(space, ['init', '--cv', 'erika', '--input', NEW_CV]);
   assert.deepEqual(
-    [outside.exit, outside.codes, existsSync(join(space.home, 'cvs', 'erika.json'))],
+    [outside.exitCode, outside.codes, existsSync(join(space.home, 'cvs', 'erika.json'))],
     [1, ['NOT_A_FILE'], false],
   );
   rmSync(join(space.home, 'placeholder.png'));
   symlinkSync(victim, join(space.home, 'cvs', 'eva.json'));
-  const linked = await call(space, ['init', '--cv', 'eva', '--json', NEW_CV]);
-  assert.deepEqual([linked.exit, linked.codes], [1, ['CV_EXISTS']]);
+  const linked = await call(space, ['init', '--cv', 'eva', '--input', NEW_CV]);
+  assert.deepEqual([linked.exitCode, linked.codes], [1, ['CV_EXISTS']]);
   assert.equal(readFileSync(victim, 'utf8'), 'untouched');
   assert.equal(existsSync(join(space.home, 'placeholder.png')), false);
   rmSync(join(space.home, 'cvs', 'eva.json'));
   // An edit runs on adx, which stages under a name of its own beside the CV and leaves no
-  // file behind; a CV that is a link out of the data folder is listed and never read, so the
+  // file behind; a CV that is a link out of the data directory is listed and never read, so the
   // edit never reaches the link's target.
   const cvs = join(space.home, 'cvs');
   const input = JSON.stringify({ id: 'awards' });
-  assert.equal((await call(space, ['block', 'remove', '--cv', 'jane', '--json', input])).exit, 0);
+  assert.equal(
+    (await call(space, ['block', 'remove', '--cv', 'jane', '--input', input])).exitCode,
+    0,
+  );
   assert.deepEqual(readdirSync(cvs).sort(), ['jane.json', 'jane.png']);
   const moved = join(space.cwd, 'jane.json');
   renameSync(join(cvs, 'jane.json'), moved);
@@ -2036,7 +2089,7 @@ test('writes never follow a link out of the data folder', async () => {
     'remove',
     '--cv',
     'jane',
-    '--json',
+    '--input',
     '{"id":"campus"}',
   ]);
   assert.deepEqual([edited.codes, readFileSync(moved, 'utf8')], [['NOT_A_FILE'], before]);
@@ -2047,30 +2100,41 @@ test('writes never follow a link out of the data folder', async () => {
 test('a refused write leaves none of the files of the command', async () => {
   const space = workspace();
   chmodSync(join(space.home, 'cvs'), 0o555);
-  const { exit, codes } = await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
+  const { exitCode, codes } = await call(space, ['init', '--cv', 'erika', '--input', NEW_CV]);
   assert.deepEqual(
-    [exit, codes, existsSync(join(space.home, 'placeholder.png'))],
+    [exitCode, codes, existsSync(join(space.home, 'placeholder.png'))],
     [1, ['SYSTEM_REFUSED'], false],
   );
 });
 
-// adx lists every entry of cvs/, so a link or a folder at a CV is a CV that exists, and init never
-// replaces one. The placeholder is written only when nothing stands there, and one that stands
-// there is read, so a link or a folder there is refused before either file is written.
-test('init refuses a link or a folder at the CV or at the placeholder, and writes nothing', async () => {
+// adx lists every entry of cvs/, so a link or a directory at a CV is a CV that exists, and init
+// never replaces one. The placeholder is written only when nothing stands there, and one that
+// stands there is read, so a link or a directory there is refused before either file is written.
+test('init refuses a link or a directory at the CV or at the placeholder, and writes nothing', async () => {
   const space = workspace();
   const cvs = join(space.home, 'cvs');
   symlinkSync('jane.json', join(cvs, 'linked.json'));
   symlinkSync('missing.json', join(cvs, 'nowhere.json'));
   writeFileSync(join(space.cwd, 'outside.json'), '{}');
   symlinkSync(join(space.cwd, 'outside.json'), join(cvs, 'out.json'));
-  mkdirSync(join(cvs, 'folder.json'));
+  mkdirSync(join(cvs, 'directory.json'));
   const jane = readFileSync(join(cvs, 'jane.json'));
-  for (const cv of ['linked', 'nowhere', 'out', 'folder']) {
+  for (const cv of ['linked', 'nowhere', 'out', 'directory']) {
     for (const dryRun of [[], ['--dry-run']]) {
-      const { exit, answer } = await call(space, ['init', '--cv', cv, '--json', NEW_CV, ...dryRun]);
+      const { exitCode, answer } = await call(space, [
+        'init',
+        '--cv',
+        cv,
+        '--input',
+        NEW_CV,
+        ...dryRun,
+      ]);
       const [issue] = answer.issues ?? [];
-      assert.deepEqual([exit, issue?.code, issue?.path], [1, 'CV_EXISTS', 'cv'], `${cv} ${dryRun}`);
+      assert.deepEqual(
+        [exitCode, issue?.code, issue?.path],
+        [1, 'CV_EXISTS', 'cv'],
+        `${cv} ${dryRun}`,
+      );
     }
   }
   assert.deepEqual(
@@ -2081,21 +2145,21 @@ test('init refuses a link or a folder at the CV or at the placeholder, and write
     ],
     ['{}', jane, true],
   );
-  // A placeholder that stands as a link inside or nowhere, or as a folder, is no regular file.
+  // A placeholder that stands as a link inside or nowhere, or as a directory, is no regular file.
   const linked = mkdtempSync(join(tmpdir(), 'oriko-home-'));
   writeFileSync(join(linked, 'mine.png'), photo());
   symlinkSync('mine.png', join(linked, 'placeholder.png'));
   const nowhere = mkdtempSync(join(tmpdir(), 'oriko-home-'));
   symlinkSync('missing.png', join(nowhere, 'placeholder.png'));
-  const folder = mkdtempSync(join(tmpdir(), 'oriko-home-'));
-  mkdirSync(join(folder, 'placeholder.png'));
-  for (const at of [linked, nowhere, folder]) {
+  const directory = mkdtempSync(join(tmpdir(), 'oriko-home-'));
+  mkdirSync(join(directory, 'placeholder.png'));
+  for (const at of [linked, nowhere, directory]) {
     for (const dryRun of [[], ['--dry-run']]) {
-      const argv = ['init', '--cv', 'eva', '--json', NEW_CV, '--home', at, ...dryRun];
-      const { exit, answer } = await call(space, argv);
+      const argv = ['init', '--cv', 'eva', '--input', NEW_CV, '--home', at, ...dryRun];
+      const { exitCode, answer } = await call(space, argv);
       const [issue] = answer.issues ?? [];
       assert.deepEqual(
-        [exit, issue?.code, issue?.path, existsSync(join(at, 'cvs', 'eva.json'))],
+        [exitCode, issue?.code, issue?.path, existsSync(join(at, 'cvs', 'eva.json'))],
         [1, 'NOT_A_FILE', 'home', false],
         `${at} ${dryRun}`,
       );
@@ -2109,26 +2173,26 @@ test('init refuses a link or a folder at the CV or at the placeholder, and write
 
 // The root assets holds the files oriko ships, so a missing one is a broken install, which no
 // call fixes, since no field of the call chose the file. The test makes adx look for each shipped
-// file in a missing folder.
+// file in a missing directory.
 test('a missing icon or placeholder photo oriko ships is a bug at the root assets', async t => {
   const file = assets.file.bind(assets);
-  t.mock.method(assets, 'file', (rel: string, named: Parameters<typeof file>[1]) =>
-    file(`gone/${rel}`, named),
+  t.mock.method(assets, 'file', (path: string, named: Parameters<typeof file>[1]) =>
+    file(`gone/${path}`, named),
   );
   const space = workspace();
   const empty = mkdtempSync(join(tmpdir(), 'oriko-home-'));
-  const init = await call(space, ['init', '--cv', 'erika', '--json', NEW_CV, '--home', empty]);
+  const init = await call(space, ['init', '--cv', 'erika', '--input', NEW_CV, '--home', empty]);
   const build = await call(space, ['build', '--out', 'x.docx', '--dry-run']);
   const broken =
     'Stop and tell the person: the files the tool ships are missing or wrong, so its install is broken';
-  const folder = fileURLToPath(new URL('../../assets', import.meta.url));
-  for (const [{ exit, answer }, message] of [
-    [init, `The placeholder photo gone/placeholder.png is not in the root assets, in ${folder}`],
-    [build, `The icon gone/job-pin.png is not in the root assets, in ${folder}`],
+  const directory = fileURLToPath(new URL('../../assets', import.meta.url));
+  for (const [{ exitCode, answer }, message] of [
+    [init, `The placeholder photo gone/placeholder.png is not in the root assets, in ${directory}`],
+    [build, `The icon gone/job-pin.png is not in the root assets, in ${directory}`],
   ] as const) {
     const [issue] = answer.issues ?? [];
     assert.deepEqual(
-      [exit, answer.kind, issue?.code, issue?.path, issue?.hint, issue?.message],
+      [exitCode, answer.action, issue?.code, issue?.path, issue?.hint, issue?.message],
       [2, 'bug', 'FILE_NOT_FOUND', 'assets', broken, message],
     );
   }
@@ -2137,11 +2201,11 @@ test('a missing icon or placeholder photo oriko ships is a bug at the root asset
 
 const PAGE = '<!doctype html><html><body><h1>Senior Go Engineer</h1><p>Berlin</p></body></html>';
 
-// read reaches the web through adx's public remote, so a fake answers each whole address; the
-// test kit sends to nothing else, and an address no route names answers 404.
+// read reaches the web through adx's public remote, so a mock answers each whole URL; the
+// test kit sends to nothing else, and a URL no route names answers 404.
 const reading = (pages: Record<string, string | Uint8Array | Reply> = {}): Space => ({
   ...workspace(),
-  fakes: [fake(web, { 'GET https://jobs.example/1': PAGE, ...pages })],
+  mocks: [mock(web, { 'GET https://jobs.example/1': PAGE, ...pages })],
 });
 
 const stored = (space: Space, ...path: string[]) => {
@@ -2156,13 +2220,13 @@ const Read = z.object({
 });
 
 // A source is named by its absolute path: adx's test kit leaves the working directory as it is.
-test('read stores a posting from a file or an https address beside its profile', async () => {
+test('read stores a posting from a file or an https URL beside its profile', async () => {
   const space = reading();
   const job = join(space.cwd, 'job.pdf');
   writeFileSync(job, pdf('Senior Go Engineer'));
   const fromFile = await call(space, ['read', '--profile', 'acme', '--posting', job]);
   assert.deepEqual(
-    [fromFile.exit, fromFile.answer.applied, fromFile.answer.result],
+    [fromFile.exitCode, fromFile.answer.applied, fromFile.answer.result],
     [
       0,
       true,
@@ -2193,7 +2257,7 @@ test('read stores a posting from a file or an https address beside its profile',
   const dry = await call(space, ['read', '--profile', 'globex', '--posting', link, '--dry-run']);
   assert.deepEqual(
     [
-      dry.exit,
+      dry.exitCode,
       Read.parse(dry.answer.result).read[0]?.kind,
       stored(space, 'profiles', 'globex.posting.md'),
     ],
@@ -2201,12 +2265,12 @@ test('read stores a posting from a file or an https address beside its profile',
   );
   const fromWeb = await call(space, ['read', '--profile', 'globex', '--posting', link]);
   assert.deepEqual(
-    [fromWeb.exit, stored(space, 'profiles', 'globex.posting.md')],
+    [fromWeb.exitCode, stored(space, 'profiles', 'globex.posting.md')],
     [0, `---\nsource: "${link}"\nkind: html\n---\n\n# Senior Go Engineer\n\nBerlin\n`],
   );
-  // A scheme is a scheme in any case, so this is the same address, and no file.
+  // A scheme is a scheme in any case, so this is the same URL, and no file.
   const upper = await call(space, ['read', '--resume', 'HTTPS://jobs.example/1']);
-  assert.deepEqual([upper.exit, Read.parse(upper.answer.result).read[0]?.kind], [0, 'html']);
+  assert.deepEqual([upper.exitCode, Read.parse(upper.answer.result).read[0]?.kind], [0, 'html']);
 });
 
 test('read appends notes beside the CV, and answers an old CV without storing it', async () => {
@@ -2268,8 +2332,8 @@ test('read picks the CV its notes belong to, and refuses a call that names no CV
   writeFileSync(join(space.home, 'profiles', 'badjson.json'), '{');
   writeFileSync(join(space.home, 'profiles', 'big.json'), ' '.repeat(1_000_001));
   for (const profile of ['badjson', 'big'])
-    assert.equal((await call(space, ['read', '--notes', a, '--profile', profile])).exit, 0);
-  await call(space, ['init', '--cv', 'erika', '--json', NEW_CV]);
+    assert.equal((await call(space, ['read', '--notes', a, '--profile', profile])).exitCode, 0);
+  await call(space, ['init', '--cv', 'erika', '--input', NEW_CV]);
   const toErika = await call(space, ['read', '--notes', a, '--cv', 'erika']);
   assert.equal(Read.parse(toErika.answer.result).notes !== undefined, true);
   const empty = join(space.cwd, 'empty-home');
@@ -2289,7 +2353,7 @@ test('read picks the CV its notes belong to, and refuses a call that names no CV
     assert.deepEqual([issue?.code, issue?.path], [code, path], argv.join(' '));
   }
   // For notes a profile is picked by its name among the stored ones, an id or not; any other name
-  // is read nowhere, inside the data folder or out of it.
+  // is read nowhere, inside the data directory or out of it.
   const erika = JSON.stringify({ cv: 'erika' });
   writeFileSync(join(space.home, 'profiles', 'Big_Job.json'), erika);
   writeFileSync(join(space.home, 'x.json'), erika);
@@ -2300,7 +2364,7 @@ test('read picks the CV its notes belong to, and refuses a call that names no CV
   assert.equal(z.object({ cv: z.string() }).loose().parse(picked.answer.result).cv, 'erika');
   for (const name of ['../x', 'a/b', join(space.cwd, 'abs'), ''])
     assert.deepEqual(
-      (await call(space, ['read', '--notes', a, '--json', JSON.stringify({ profile: name })]))
+      (await call(space, ['read', '--notes', a, '--input', JSON.stringify({ profile: name })]))
         .codes,
       ['CV_REQUIRED'],
       name,
@@ -2309,9 +2373,9 @@ test('read picks the CV its notes belong to, and refuses a call that names no CV
   for (const name of ['Big_Job', '../x', 'a/b', ''])
     assert.deepEqual(
       (
-        await call(space, ['read', '--posting', a, '--json', JSON.stringify({ profile: name })])
+        await call(space, ['read', '--posting', a, '--input', JSON.stringify({ profile: name })])
       ).answer.issues?.map(issue => [issue.code, issue.path]),
-      [['SCHEMA', 'profile']],
+      [['INVALID_INPUT', 'profile']],
       name,
     );
   assert.deepEqual(readdirSync(join(space.home, 'profiles')).sort(), [
@@ -2328,15 +2392,15 @@ test('read picks the CV its notes belong to, and refuses a call that names no CV
     option: 'cv',
     values: [{ value: 'erika' }, { value: 'jane' }],
   });
-  // --profile may name a new profile, so it lists the names taken.
+  // --profile may name a new profile, so it lists the existing names.
   assert.deepEqual((await call(space, ['read', '--profile'])).answer.result, {
     option: 'profile',
-    taken: ['Big_Job', 'acme', 'badjson', 'big', 'broken', 'ghost'],
+    existing: ['Big_Job', 'acme', 'badjson', 'big', 'broken', 'ghost'],
   });
 });
 
 // One answer names every issue of every input, and a refused call stores nothing at all. adx
-// reads an address through its remote and raises its own codes; a file keeps codes of oriko.
+// reads a URL through its remote and raises its own codes; a file keeps codes of oriko.
 test('read refuses with every issue of every input, and then stores nothing', async () => {
   const space = reading({
     'GET https://jobs.example/busy': reply(503),
@@ -2354,20 +2418,20 @@ test('read refuses with every issue of every input, and then stores nothing', as
   const cases: [string[], string[], string][] = [
     [['read'], ['NOTHING_TO_READ'], 'fix'],
     [['read', '--posting', at('job.pdf')], ['MISSING_OPTION'], 'fix'],
-    [['read', '--profile', '../acme', '--posting', at('job.pdf')], ['SCHEMA'], 'fix'],
+    [['read', '--profile', '../acme', '--posting', at('job.pdf')], ['INVALID_INPUT'], 'fix'],
     [
       [...posting, at('scan.pdf'), '--notes', at('a.md'), '--notes', at('image.png')],
       ['NO_TEXT', 'UNSUPPORTED_KIND'],
       'fix',
     ],
-    // An address is https on port 443 at a public address, at every redirect too.
+    // A URL is https on port 443 at a public address, at every redirect too.
     [[...posting, 'http://jobs.example/1'], ['URL_NOT_ALLOWED'], 'fix'],
     [[...posting, 'https://127.0.0.1/1'], ['URL_NOT_ALLOWED'], 'fix'],
     [[...posting, 'https://jobs.example/away'], ['URL_NOT_ALLOWED'], 'fix'],
-    // Any scheme makes an address, which adx refuses unless it is https; none makes a file.
+    // Any scheme makes a URL, which adx refuses unless it is https; none makes a file.
     [[...posting, 'ftp://jobs.example/1'], ['URL_NOT_ALLOWED'], 'fix'],
     [[...posting, 'file:///etc/hosts'], ['URL_NOT_ALLOWED'], 'fix'],
-    [[...posting, 'https://jobs.example/gone'], ['REMOTE_REFUSED'], 'ask'],
+    [[...posting, 'https://jobs.example/gone'], ['SERVER_REFUSED'], 'ask'],
     [[...posting, 'https://jobs.example/busy'], ['SERVER_BUSY'], 'retry'],
     [[...posting, at('missing.pdf')], ['SOURCE_NOT_FOUND'], 'fix'],
     [[...posting, at('empty')], ['SOURCE_NOT_A_FILE'], 'fix'],
@@ -2379,15 +2443,15 @@ test('read refuses with every issue of every input, and then stores nothing', as
       'fix',
     ],
   ];
-  for (const [argv, expected, kind] of cases) {
-    const { exit, codes, answer } = await call(space, argv);
-    assert.deepEqual([exit, codes, answer.kind], [1, expected, kind], argv.join(' '));
+  for (const [argv, expected, action] of cases) {
+    const { exitCode, codes, answer } = await call(space, argv);
+    assert.deepEqual([exitCode, codes, answer.action], [1, expected, action], argv.join(' '));
   }
   assert.deepEqual(
     [stored(space, 'profiles', 'acme.posting.md'), stored(space, 'cvs', 'jane.notes.md')],
     [null, null],
   );
-  // A broken file and a refused address stand in one answer, each at the field of its source;
+  // A broken file and a refused URL stand in one answer, each at the field of its source;
   // the message of a file is headed by the source, since two notes share a field.
   const mixed = ['read', '--notes', at('a.md'), '--notes', at('missing.md'), '--resume'];
   assert.deepEqual(
@@ -2398,7 +2462,7 @@ test('read refuses with every issue of every input, and then stores nothing', as
     ]),
     [
       ['SOURCE_NOT_FOUND', 'notes', `${at('missing.md')}: There is no file ${at('missing.md')}`],
-      ['URL_NOT_ALLOWED', 'resume', 'http://jobs.example/1 is no https address'],
+      ['URL_NOT_ALLOWED', 'resume', 'http://jobs.example/1 is no https URL'],
     ],
   );
   const [missing] = (await call(space, ['read'])).answer.issues ?? [];
@@ -2406,7 +2470,7 @@ test('read refuses with every issue of every input, and then stores nothing', as
 });
 
 // The web of read follows at most 5 redirects in one try and reads at most 10,000,000 bytes.
-// The 20 seconds of a try cannot be faked: a fake answers at once.
+// The 20 seconds of a try cannot be mocked: a mock answers at once.
 test('read follows the redirects and reads the bytes the web allows, and refuses one more', async () => {
   const hops = Object.fromEntries(
     [0, 1, 2, 3, 4, 5].map(hop => [
@@ -2422,23 +2486,23 @@ test('read follows the redirects and reads the bytes the web allows, and refuses
   });
   const cases: [string, number, string | undefined, string | undefined][] = [
     ['https://jobs.example/hop1', 0, undefined, undefined],
-    ['https://jobs.example/hop0', 1, 'REMOTE_REFUSED', 'ask'],
+    ['https://jobs.example/hop0', 1, 'SERVER_REFUSED', 'ask'],
     // The bytes at the limit are read, and no text of a kind oriko reads.
     ['https://jobs.example/full', 1, 'UNSUPPORTED_KIND', 'fix'],
-    ['https://jobs.example/over', 1, 'REMOTE_REFUSED', 'ask'],
+    ['https://jobs.example/over', 1, 'SERVER_REFUSED', 'ask'],
   ];
-  for (const [link, exit, code, kind] of cases) {
+  for (const [link, exitCode, code, action] of cases) {
     const answered = await call(space, ['read', '--resume', link]);
     const [issue] = answered.answer.issues ?? [];
     assert.deepEqual(
-      [answered.exit, issue?.code, issue?.path, answered.answer.kind],
-      [exit, code, code === undefined ? undefined : 'resume', kind],
+      [answered.exitCode, issue?.code, issue?.path, answered.answer.action],
+      [exitCode, code, code === undefined ? undefined : 'resume', action],
       link,
     );
   }
 });
 
-// Only adx's refusal of this one address is an issue of the call; any other refusal adx threw,
+// Only adx's refusal of this one URL is an issue of the call; any other refusal adx threw,
 // a bug or one that stands elsewhere, ends the call as adx raised it.
 test('read takes a refusal of the web only at the field of its source', async t => {
   const space = reading();
@@ -2472,7 +2536,7 @@ test('read takes a refusal of the web only at the field of its source', async t 
       ],
     ],
   ];
-  for (const [thrown, kind, issues] of cases) {
+  for (const [thrown, action, issues] of cases) {
     const get = t.mock.method(web, 'get', async () => {
       throw thrown;
     });
@@ -2480,9 +2544,9 @@ test('read takes a refusal of the web only at the field of its source', async t 
     const answered = await call(space, [...argv, '--notes', missing]);
     get.mock.restore();
     assert.deepEqual(
-      [answered.answer.kind, answered.answer.issues?.map(issue => [issue.code, issue.path])],
-      [kind, issues],
-      kind,
+      [answered.answer.action, answered.answer.issues?.map(issue => [issue.code, issue.path])],
+      [action, issues],
+      action,
     );
   }
 });
@@ -2495,7 +2559,7 @@ test('read keeps a stored posting unless --replace is given', async () => {
   writeFileSync(other, 'Staff Go Engineer');
   const posting = ['read', '--profile', 'acme', '--posting'];
   const Posting = z.object({ posting: z.object({ unchanged: z.boolean().optional() }) });
-  assert.equal((await call(space, [...posting, job])).exit, 0);
+  assert.equal((await call(space, [...posting, job])).exitCode, 0);
   const same = await call(space, [...posting, job]);
   assert.equal(Posting.parse(same.answer.result).posting.unchanged, true);
   const [taken] = (await call(space, [...posting, other])).answer.issues ?? [];
@@ -2506,9 +2570,9 @@ test('read keeps a stored posting unless --replace is given', async () => {
       `oriko read --posting ${other} --profile acme --home ${space.home} --replace --dry-run`,
     ],
   );
-  assert.equal((await call(space, [...posting, other, '--replace', '--dry-run'])).exit, 0);
+  assert.equal((await call(space, [...posting, other, '--replace', '--dry-run'])).exitCode, 0);
   assert.match(stored(space, 'profiles', 'acme.posting.md') ?? '', /Senior Go Engineer/);
-  assert.equal((await call(space, [...posting, other, '--replace'])).exit, 0);
+  assert.equal((await call(space, [...posting, other, '--replace'])).exitCode, 0);
   assert.match(stored(space, 'profiles', 'acme.posting.md') ?? '', /Staff Go Engineer/);
 });
 
@@ -2524,7 +2588,7 @@ test('read replaces a link at the posting only with --replace, and appends no no
   symlinkSync('acme.json', join(profiles, 'linked.posting.md'));
   symlinkSync('missing.md', join(profiles, 'nowhere.posting.md'));
   symlinkSync(outside, join(profiles, 'out.posting.md'));
-  mkdirSync(join(profiles, 'folder.posting.md'));
+  mkdirSync(join(profiles, 'directory.posting.md'));
   const posting = (profile: string, ...flags: string[]) => [
     'read',
     '--posting',
@@ -2540,20 +2604,20 @@ test('read replaces a link at the posting only with --replace, and appends no no
     [posting('linked'), 'ALREADY_EXISTS', 'profile'],
     [posting('nowhere'), 'ALREADY_EXISTS', 'profile'],
     [posting('out'), 'ALREADY_EXISTS', 'profile'],
-    [posting('folder', '--replace'), 'NOT_A_FILE', 'profile'],
+    [posting('directory', '--replace'), 'NOT_A_FILE', 'profile'],
     // The notes are refused too, so the posting of the same call is not written either.
     [[...posting('globex'), '--notes', a], 'NOT_A_FILE', 'cv'],
   ];
   symlinkSync('jane.json', join(space.home, 'cvs', 'jane.notes.md'));
   for (const [argv, code, path] of cases) {
-    const { exit, answer } = await call(space, argv);
+    const { exitCode, answer } = await call(space, argv);
     const [issue] = answer.issues ?? [];
-    assert.deepEqual([exit, issue?.code, issue?.path], [1, code, path], argv.join(' '));
+    assert.deepEqual([exitCode, issue?.code, issue?.path], [1, code, path], argv.join(' '));
   }
   assert.equal(existsSync(join(profiles, 'globex.posting.md')), false);
-  // A link inside, nowhere or out of the data folder is replaced with --replace, never followed.
+  // A link inside, nowhere or out of the data directory is replaced with --replace, never followed.
   for (const profile of ['linked', 'nowhere', 'out'])
-    assert.equal((await call(space, posting(profile, '--replace'))).exit, 0, profile);
+    assert.equal((await call(space, posting(profile, '--replace'))).exitCode, 0, profile);
   assert.deepEqual(
     [
       lstatSync(join(profiles, 'linked.posting.md')).isFile(),
@@ -2565,19 +2629,19 @@ test('read replaces a link at the posting only with --replace, and appends no no
     ],
     [true, true, acme, 'untouched', false, true],
   );
-  // Notes behind a link out of the data folder are no file either, before any write.
+  // Notes behind a link out of the data directory are no file either, before any write.
   rmSync(join(space.home, 'cvs', 'jane.notes.md'));
   symlinkSync(outside, join(space.home, 'cvs', 'jane.notes.md'));
   assert.deepEqual((await call(space, ['read', '--notes', a])).codes, ['NOT_A_FILE']);
   assert.equal(readFileSync(outside, 'utf8'), 'untouched');
-  // A CV that is a link or a folder is listed, but no command reads it, so it gets no notes.
+  // A CV that is a link or a directory is listed, but no command reads it, so it gets no notes.
   symlinkSync('jane.json', join(space.home, 'cvs', 'linkcv.json'));
   mkdirSync(join(space.home, 'cvs', 'foldercv.json'));
   for (const cv of ['linkcv', 'foldercv']) {
-    const { exit, answer } = await call(space, ['read', '--notes', a, '--cv', cv]);
+    const { exitCode, answer } = await call(space, ['read', '--notes', a, '--cv', cv]);
     const [issue] = answer.issues ?? [];
     assert.deepEqual(
-      [exit, issue?.code, issue?.path, existsSync(join(space.home, 'cvs', `${cv}.notes.md`))],
+      [exitCode, issue?.code, issue?.path, existsSync(join(space.home, 'cvs', `${cv}.notes.md`))],
       [1, 'NOT_A_FILE', 'cv', false],
       cv,
     );
@@ -2601,7 +2665,7 @@ const profileSet = (name: string, profile: unknown, ...flags: string[]) => [
   'set',
   '--profile',
   name,
-  '--json',
+  '--input',
   JSON.stringify(profile),
   ...flags,
 ];
@@ -2614,7 +2678,7 @@ test('profile set stores a checked profile and names what it adds, changes and r
   const fresh = { cv: 'jane', blocks: { campus: { hidden: true } } };
   const created = await call(space, profileSet('globex', fresh));
   assert.deepEqual(
-    [created.exit, created.answer.applied, created.answer.result],
+    [created.exitCode, created.answer.applied, created.answer.result],
     [
       0,
       true,
@@ -2634,7 +2698,10 @@ test('profile set stores a checked profile and names what it adds, changes and r
   // The same profile again writes nothing and needs no --replace, so a call sent twice passes.
   const again = await call(space, profileSet('globex', fresh));
   assert.deepEqual(
-    [again.exit, z.looseObject({ unchanged: z.boolean() }).parse(again.answer.result).unchanged],
+    [
+      again.exitCode,
+      z.looseObject({ unchanged: z.boolean() }).parse(again.answer.result).unchanged,
+    ],
     [0, true],
   );
   const [exists] = (await call(space, profileSet('acme', fresh))).answer.issues ?? [];
@@ -2642,7 +2709,7 @@ test('profile set stores a checked profile and names what it adds, changes and r
     [exists?.code, exists?.command],
     [
       'ALREADY_EXISTS',
-      `oriko profile set --profile acme --cv jane --json '{"blocks":{"campus":{"hidden":true}}}' --home ${space.home} --replace --dry-run`,
+      `oriko profile set --profile acme --cv jane --input '{"blocks":{"campus":{"hidden":true}}}' --home ${space.home} --replace --dry-run`,
     ],
   );
   const preview = await call(space, profileSet('acme', fresh, '--replace', '--dry-run'));
@@ -2651,16 +2718,16 @@ test('profile set stores a checked profile and names what it adds, changes and r
     [false, { added: ['blocks.campus'], changed: [], removed: ['blocks.freelance'], more: 0 }],
   );
   assert.equal(stored(space, 'profiles', 'acme.json'), acme);
-  assert.equal((await call(space, profileSet('acme', fresh, '--replace'))).exit, 0);
+  assert.equal((await call(space, profileSet('acme', fresh, '--replace'))).exitCode, 0);
   assert.equal(stored(space, 'profiles', 'acme.json'), `${JSON.stringify(fresh, null, 2)}\n`);
-  // A profile that changes nothing is stored with its CV alone, and through stdin with --json -.
+  // A profile that changes nothing is stored with its CV alone, and through stdin with --input -.
   const piped = await call(
     space,
-    ['profile', 'set', '--profile', 'initech', '--json', '-'],
+    ['profile', 'set', '--profile', 'initech', '--input', '-'],
     '{"cv":"jane"}',
   );
   assert.deepEqual(
-    [piped.exit, stored(space, 'profiles', 'initech.json')],
+    [piped.exitCode, stored(space, 'profiles', 'initech.json')],
     [0, '{\n  "cv": "jane"\n}\n'],
   );
   // A stored profile that is no JSON counts as empty, so --replace mends it.
@@ -2688,7 +2755,7 @@ test('profile set stores a checked profile and names what it adds, changes and r
   });
   const { fits, layout } = fit.parse(long.answer.result);
   assert.deepEqual(
-    [long.exit, fits, layout.map(found => [found.code, found.path]), long.answer.next],
+    [long.exitCode, fits, layout.map(found => [found.code, found.path]), long.answer.next],
     [0, false, [['ROLE_TOO_LONG', 'person.role']], undefined],
   );
 });
@@ -2702,7 +2769,7 @@ test('profile set replaces a link at the profile only with --replace, and no fil
   const jane = stored(space, 'cvs', 'jane.json');
   symlinkSync('../cvs/jane.json', join(space.home, 'profiles', 'evil.json'));
   const evil = await call(space, profileSet('evil', { cv: 'jane' }));
-  assert.deepEqual([evil.exit, evil.codes], [1, ['ALREADY_EXISTS']]);
+  assert.deepEqual([evil.exitCode, evil.codes], [1, ['ALREADY_EXISTS']]);
   const outside = join(space.cwd, 'outside.json');
   writeFileSync(outside, 'outside');
   symlinkSync(outside, join(space.home, 'profiles', 'out.json'));
@@ -2711,7 +2778,11 @@ test('profile set replaces a link at the profile only with --replace, and no fil
     const replaced = await call(space, profileSet(name, { cv: 'jane' }, '--replace'));
     const file = join(space.home, 'profiles', `${name}.json`);
     assert.deepEqual(
-      [replaced.exit, lstatSync(file).isSymbolicLink(), stored(space, 'profiles', `${name}.json`)],
+      [
+        replaced.exitCode,
+        lstatSync(file).isSymbolicLink(),
+        stored(space, 'profiles', `${name}.json`),
+      ],
       [0, false, '{\n  "cv": "jane"\n}\n'],
       name,
     );
@@ -2737,7 +2808,7 @@ test('profile set writes nothing for the content of the stored profile in anothe
     profileSet('acme', { cv: 'jane', blocks: { freelance: { hidden: true } } }),
   );
   assert.deepEqual(
-    [again.exit, again.answer.result],
+    [again.exitCode, again.answer.result],
     [
       0,
       {
@@ -2763,15 +2834,15 @@ test('profile set and an edit refuse an input past the byte limit of a stored fi
   const long = 'x'.repeat(1_000_100);
   const cases: [string[], string][] = [
     [
-      ['profile', 'set', '--profile', 'globex', '--json', '-'],
+      ['profile', 'set', '--profile', 'globex', '--input', '-'],
       JSON.stringify({ cv: 'jane', blocks: { awards: { title: long } } }),
     ],
-    [['item', 'add', '--json', '-'], JSON.stringify({ block: 'interests', value: long })],
+    [['item', 'add', '--input', '-'], JSON.stringify({ block: 'interests', value: long })],
   ];
   for (const [argv, stdin] of cases) {
-    const { exit, answer } = await call(space, argv, stdin);
+    const { exitCode, answer } = await call(space, argv, stdin);
     assert.deepEqual(
-      [exit, answer.issues?.map(issue => [issue.code, issue.path])],
+      [exitCode, answer.issues?.map(issue => [issue.code, issue.path])],
       [1, [['JSON_TOO_LARGE', undefined]]],
       argv.join(' '),
     );
@@ -2804,12 +2875,12 @@ test('profile set refuses a profile that does not fit its CV, and stores nothing
     [
       profileSet('globex', { cv: 'jane', blocks: { northwind: { bullets: ['a\nb'] } } }),
       null,
-      [['SCHEMA', 'blocks.northwind.bullets.0', 'oriko schema block']],
+      [['INVALID_INPUT', 'blocks.northwind.bullets.0', 'oriko schema block']],
     ],
     [
       profileSet('globex', { cv: 'jane', blocks: { awards: { items: [{ note: 'x' }] } } }),
       null,
-      [['SCHEMA', 'cv.blocks.awards.items.0.title', 'oriko schema master']],
+      [['INVALID_INPUT', 'cv.blocks.awards.items.0.title', 'oriko schema master']],
     ],
     [
       profileSet('globex', { cv: 'jane', blocks: { 'a.b': { hidden: true } } }),
@@ -2834,21 +2905,21 @@ test('profile set refuses a profile that does not fit its CV, and stores nothing
     [
       profileSet('globex', { cv: 'bare', order: ['awards'] }),
       null,
-      [['SCHEMA', 'cv.pages', 'oriko schema master']],
+      [['INVALID_INPUT', 'cv.pages', 'oriko schema master']],
     ],
     [
       profileSet('globex', { cv: 'jane', colour: 'red' }),
       null,
-      [['SCHEMA', 'colour', 'oriko schema profile set']],
+      [['INVALID_INPUT', 'colour', 'oriko schema profile set']],
     ],
     [
       profileSet('../globex', { cv: 'jane' }),
       null,
-      [['SCHEMA', 'profile', 'oriko schema profile set']],
+      [['INVALID_INPUT', 'profile', 'oriko schema profile set']],
     ],
-    // A call that names no field stores no empty profile, and piped text needs --json -.
+    // A call that names no field stores no empty profile, and piped text needs --input -.
     [
-      ['profile', 'set', '--profile', 'globex', '--json', '{}'],
+      ['profile', 'set', '--profile', 'globex', '--input', '{}'],
       null,
       [['NOTHING_TO_STORE', undefined, 'oriko schema profile set']],
     ],
@@ -2859,9 +2930,9 @@ test('profile set refuses a profile that does not fit its CV, and stores nothing
     ],
   ];
   for (const [argv, stdin, expected] of cases) {
-    const { exit, answer } = await call(space, argv, stdin);
+    const { exitCode, answer } = await call(space, argv, stdin);
     assert.deepEqual(
-      [exit, answer.issues?.map(issue => [issue.code, issue.path, issue.command])],
+      [exitCode, answer.issues?.map(issue => [issue.code, issue.path, issue.command])],
       [1, expected],
       argv.join(' '),
     );
@@ -2883,7 +2954,7 @@ test('profile show answers a stored profile and its posting', async () => {
     },
     next: [
       {
-        does: 'places every block on the pages',
+        description: 'places every block on the pages',
         command: `oriko plan --profile acme --home ${space.home}`,
       },
     ],
@@ -2895,16 +2966,16 @@ test('profile show answers a stored profile and its posting', async () => {
     profile: null,
     posting: `---\nsource: "${job}"\nkind: text\n---\n\nSenior Go Engineer\n`,
   });
-  // A posting without a profile counts as a name, and a stored profile must pass its shape; adx
-  // lists every entry and follows no link, so a link and a folder are names it cannot read.
+  // A posting without a profile counts as a name, and a stored profile must pass its schema; adx
+  // lists every entry and follows no link, so a link and a directory are names it cannot read.
   symlinkSync('acme.json', join(space.home, 'profiles', 'link.json'));
-  mkdirSync(join(space.home, 'profiles', 'folder.posting.md'));
+  mkdirSync(join(space.home, 'profiles', 'directory.posting.md'));
   assert.deepEqual((await call(space, ['profile', 'show', '--profile'])).answer.result, {
     option: 'profile',
     values: [
       { value: 'acme' },
       { value: 'broken' },
-      { value: 'folder' },
+      { value: 'directory' },
       { value: 'globex' },
       { value: 'link' },
       { value: 'odd' },
@@ -2914,13 +2985,13 @@ test('profile show answers a stored profile and its posting', async () => {
     await call(space, ['profile', 'show', '--profile', 'nobody']),
     await call(space, ['profile', 'show', '--profile', 'odd']),
     await call(space, ['profile', 'show', '--profile', 'link']),
-    await call(space, ['profile', 'show', '--profile', 'folder']),
+    await call(space, ['profile', 'show', '--profile', 'directory']),
   ];
   assert.deepEqual(
     refused.map(({ answer }) => answer.issues?.map(issue => [issue.code, issue.path])),
     [
       [['NOT_IN_LIST', 'profile']],
-      [['SCHEMA', 'profile']],
+      [['INVALID_INPUT', 'profile']],
       [['NOT_A_FILE', 'profile']],
       [['NOT_A_FILE', 'profile']],
     ],

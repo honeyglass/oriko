@@ -4,7 +4,7 @@
  * readBounded: the bytes of the file, or the issue at the field that names it.
  * pathIssue: a refusal of the system on the path, as an issue for the caller.
  *
- * A source is a path or an address in one field, and adx has no field for that yet (adx TODO
+ * A source is a path or a URL in one field, and adx has no field for that yet (adx TODO
  * #27), so the file may sit at any path the system lets oriko open, and its refusals keep codes
  * of oriko: SOURCE_NOT_FOUND, SOURCE_NOT_A_FILE, SOURCE_TOO_LARGE and SOURCE_REFUSED.
  *
@@ -66,7 +66,7 @@ const PATH_CODES = new Set([
  * @param source - the field that names the file, and its path as typed
  * @param limit - the most bytes the file may hold
  * @returns the bytes; an issue for no regular file, more than limit bytes, or a path the system refuses
- * @throws adx's SYSTEM_REFUSED, kind ask, for any other refusal of the system
+ * @throws adx's SYSTEM_REFUSED, action ask, for any other refusal of the system
  */
 export async function readBounded(source: Source, limit: number): Promise<Buffer | Issues<Role>> {
   const path = resolve(source.source);

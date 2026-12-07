@@ -3,8 +3,8 @@
  *
  * INPUT, EditName: one schema per command, by the command's name, and the names.
  *
- * `--cv` and `--json` fill one object, so a call reads as before:
- * `oriko block move --cv jane --json '{"id":"awards","page":2}'`. A part whose shape the kind of
+ * `--cv` and `--input` fill one object, so a call reads as before:
+ * `oriko block move --cv jane --input '{"id":"awards","page":2}'`. A part whose schema the kind of
  * a stored block picks, such as an item, says `unknown` here, and apply.ts checks it once it found
  * the block.
  *
@@ -41,7 +41,7 @@ export const INPUT = {
     contact: z.strictObject({ title: Text }).optional(),
   }),
   'contact add': z.strictObject({ cv, value: ContactItem, index: index.optional() }),
-  // A change of a contact line is a part of one, and only the whole shape stands in `shapes`.
+  // A change of a contact line is a part of one, and only the whole schema stands in `schemas`.
   'contact update': z.strictObject({ cv, index, value: z.unknown() }),
   'contact remove': z.strictObject({ cv, index }),
   'contact move': z.strictObject({ cv, index, to: index }),

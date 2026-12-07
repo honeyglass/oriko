@@ -46,7 +46,7 @@ const MAX_BYTES = 50_000_000;
 type Download = (url: string) => Promise<Uint8Array>;
 
 /**
- * @param cache - the folder that keeps the archive
+ * @param cache - the directory that keeps the archive
  * @param system - the platform and architecture, such as darwin-arm64
  * @param download - how the archive is fetched when the cache lacks it
  * @returns the path of the gws program, unpacked from an archive whose sha256 matched

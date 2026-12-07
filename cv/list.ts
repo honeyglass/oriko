@@ -1,14 +1,14 @@
 /**
- * The command `oriko cvs` on adx: every CV of the data folder, and whether it fits its pages.
+ * The command `oriko cvs` on adx: every CV of the data directory, and whether it fits its pages.
  *
  * cvs: the list, which the tool lists under the word cvs.
  *
  * A CV is checked and placed, and the list answers what keeps it from fitting instead of
  * refusing: a refusal of adx for the read of one stored file, such as a file that holds no JSON
  * or may not be read, becomes the codes of that CV. Any other error is a bug and ends the call.
- * The key is the name, and the outline holds every field, so no command shows one.
+ * The key is the name, and the fields hold every other field, so no command shows one.
  *
- * @example const { exit, out } = await run(oriko, ['cvs']);
+ * @example const { exitCode, stdout } = await run(oriko, ['cvs']);
  */
 import { Refused, list, paged } from '@honeyglass/adx';
 import { $try } from '@honeyglass/utils/ts';
@@ -31,10 +31,10 @@ const Listed = z.object({
 
 // The step after it, profiles, lies in profile/ and stands in cli/next.ts.
 export const cvs = list({
-  does: 'lists the CVs and whether each fits its pages',
+  description: 'lists the CVs and whether each fits its pages',
   item: Listed,
   key: 'name',
-  outline: ['language', 'person', 'fits', 'pages', 'issues'],
+  fields: ['language', 'person', 'fits', 'pages', 'issues'],
   run: async (_, { page, refuse }) => {
     const names = await cvNames();
     if (names.length === 0) return refuse(noStoredCv());
@@ -46,7 +46,7 @@ export const cvs = list({
   next: ({ items: [only, ...more] }) =>
     only !== undefined && more.length === 0
       ? [show.step({ cv: only.name })]
-      : [show.step().needs('cv')],
+      : [show.step().requires('cv')],
 });
 
 /**
