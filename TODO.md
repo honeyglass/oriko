@@ -1,7 +1,7 @@
 # TODO
 
 Open work on oriko, the CLI and its skill.
-<!-- last item number: 34 -->
+<!-- last item number: 35 -->
 
 ## Next
 
@@ -58,6 +58,9 @@ Open work on oriko, the CLI and its skill.
 - [x] #13 Cut the folders by feature instead of by layer, as the Fable plan of 2026-11-18 proposes: core/ holds only what several features share (errors, CV schema and check, page plan, files, data folder), the looks become classic/, terminal/ and pdf/, the commands move to cv/, profile/, edit/ and read/, cli/run.ts splits into the shell's files, baselines/ moves to tools/baselines/; bin/oriko.ts stays, behavior stays, tests green after every commit (added 2026-11-18, done 2026-11-18)
       'cli/run.ts', 'install.sh'
 - [x] #14 Collect the issues of each folder in its own issues.ts, the way each Go package has its errors.go: every issue a function in camelCase, a code as an UPPER_CASE constant only where another file compares it, and callers import the file as a namespace, so every call reads issue.tooManyRedirects(); the shared Issue shape and rejected() stay in core/errors.ts (added 2026-11-18, done 2026-11-18)
+- [ ] #35 Bring oriko in line with the new layout rule '~/.claude/rules/ecmascript/layout.md' (rewritten 2026-12-07 with oriko as its base): an `index.ts` per folder, imported as `#<folder>` through `"imports": { "#*": "./*/index.ts" }` in 'package.json', in place of the file imports across folders; check 'core/errors.ts' against "one `issues.ts` per folder". The restructuring may later be done by a skill that takes layout.md as its base, so wait for that skill or ask the person before moving files by hand (added 2026-12-07)
+      Plan: '~/src/github.com/honeyglass/lean-code-next/plannings/architecture/layout-merge.md' section "Decided by the person"
+      'package.json', 'core/errors.ts', 'tests/api/layout.api.spec.ts'
 
 ## CV score
 
