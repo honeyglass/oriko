@@ -21,9 +21,9 @@ import { z } from 'zod';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { cvFile, cvNames, here, home, files as named, profileFile } from '../core/home.ts';
 import type { Issues, Stored } from '../core/issues.ts';
-import { chosenName, noStoredCv, storedParsed } from '../core/load.ts';
+import { chosenName, noStoredCv, parseStored } from '../core/load.ts';
 import { cv, profile } from '../core/options.ts';
-import { cvValues, profileValues } from '../core/sources.ts';
+import * as lists from '../core/sources.ts';
 import { squarePhoto } from './images.ts';
 
 export const set = effect({
@@ -38,7 +38,7 @@ export const set = effect({
   // A path of this machine would stand in the schema, so the example names a picture of the
   // working directory, for a profile without a photo of its own.
   example: { file: 'me.png', profile: 'acme' },
-  values: { cv: cvValues, profile: profileValues },
+  values: { cv: lists.cv, profile: lists.profile },
   plan: async ({ file, cv, profile }, { files, refuse }) => {
     const owner = await ownerOf(cv, profile);
     if (Array.isArray(owner)) return refuse(...owner);
@@ -91,7 +91,7 @@ async function withPhoto(
   file: File,
   photo: string,
 ): Promise<Owner | Issues<Stored>> {
-  const stored = await storedParsed(field, file);
+  const stored = await parseStored(field, file);
   if (Array.isArray(stored)) return stored;
   const content = { ...stored, person: { ...stored.person, photo } };
   return { file, photo, text: `${JSON.stringify(content, null, 2)}\n`, at: field };

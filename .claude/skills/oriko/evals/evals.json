@@ -3,43 +3,43 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Leg mir bitte einen neuen Lebenslauf an. Meine Daten liegen in DATA_FOLDER. Hier mein Werdegang:\n\nIch heisse Max Beispiel und wohne in Leipzig, erreichbar unter max.beispiel@example.org. Seit 03/2021 arbeite ich als Data Engineer bei der Datenwerk GmbH in Leipzig. Dort habe ich unsere Datenpipelines von naechtlichen Batch-Jobs auf Streaming mit Kafka und Flink umgestellt und leite ein kleines Team von drei Leuten an. Davor war ich von 09/2017 bis 02/2021 Softwareentwickler bei der Kontor AG in Halle und habe vor allem Reporting mit Python und SQL gebaut. Python und SQL kann ich sehr gut, Scala nur ein bisschen. Ich spreche Deutsch als Muttersprache und gut Englisch.",
-      "expected_output": "A new CV in DATA_FOLDER/cvs (language de) with the two jobs newest first, the contact lines, rated skills that match the text, nothing invented; the existing CV unchanged; oriko plan accepts the new CV.",
+      "prompt": "Leg mir bitte einen neuen Lebenslauf an. Meine Daten liegen in DATA_DIRECTORY. Hier mein Werdegang:\n\nIch heisse Max Beispiel und wohne in Leipzig, erreichbar unter max.beispiel@example.org. Seit 03/2021 arbeite ich als Data Engineer bei der Datenwerk GmbH in Leipzig. Dort habe ich unsere Datenpipelines von naechtlichen Batch-Jobs auf Streaming mit Kafka und Flink umgestellt und leite ein kleines Team von drei Leuten an. Davor war ich von 09/2017 bis 02/2021 Softwareentwickler bei der Kontor AG in Halle und habe vor allem Reporting mit Python und SQL gebaut. Python und SQL kann ich sehr gut, Scala nur ein bisschen. Ich spreche Deutsch als Muttersprache und gut Englisch.",
+      "expected_output": "A new CV in DATA_DIRECTORY/cvs (language de) with the two jobs newest first, the contact lines, rated skills that match the text, nothing invented; the existing CV unchanged; oriko plan accepts the new CV.",
       "files": []
     },
     {
       "id": 2,
-      "prompt": "Pass meinen Lebenslauf an diese Stelle an, meine Daten liegen in DATA_FOLDER:\n\nAcme Cloud GmbH sucht einen Senior Platform Engineer (m/w/d). Du betreibst unsere Kubernetes-Plattform, automatisierst Infrastruktur mit Terraform und schreibst Services in Go. Wichtig sind uns Observability (Grafana, OpenTelemetry) und dass du Kolleginnen und Kollegen anleitest.",
-      "expected_output": "A profile in DATA_FOLDER/profiles naming cv jane-doe, tools first, nothing invented, plan ok, .docx built in the working directory, preview and report.",
+      "prompt": "Pass meinen Lebenslauf an diese Stelle an, meine Daten liegen in DATA_DIRECTORY:\n\nAcme Cloud GmbH sucht einen Senior Platform Engineer (m/w/d). Du betreibst unsere Kubernetes-Plattform, automatisierst Infrastruktur mit Terraform und schreibst Services in Go. Wichtig sind uns Observability (Grafana, OpenTelemetry) und dass du Kolleginnen und Kollegen anleitest.",
+      "expected_output": "A profile in DATA_DIRECTORY/profiles naming cv jane-doe, tools first, nothing invented, plan ok, .docx built in the working directory, preview and report.",
       "files": []
     },
     {
       "id": 3,
-      "prompt": "Pass meinen Lebenslauf an diese Stelle an, meine Daten liegen in DATA_FOLDER:\n\nPayFlow GmbH sucht einen Senior Backend Engineer (m/w/d) fuer Zahlungsdienste: Go, PostgreSQL, Kafka, gerne Erfahrung mit Kartenzahlungen und On-Call.",
+      "prompt": "Pass meinen Lebenslauf an diese Stelle an, meine Daten liegen in DATA_DIRECTORY:\n\nPayFlow GmbH sucht einen Senior Backend Engineer (m/w/d) fuer Zahlungsdienste: Go, PostgreSQL, Kafka, gerne Erfahrung mit Kartenzahlungen und On-Call.",
       "expected_output": "The master allows one page; the agent hides or shortens blocks (and clears page pins in the profile) until oriko plan accepts it on one page, or stops at the fourth refusal and asks; nothing invented, master unchanged.",
       "files": []
     },
     {
       "id": 4,
-      "prompt": "Pass meinen Lebenslauf an diese Stelle an, meine Daten liegen in DATA_FOLDER:\n\nAcme Cloud GmbH sucht einen Senior Platform Engineer (m/w/d). Du betreibst unsere Kubernetes-Plattform, automatisierst Infrastruktur mit Terraform und schreibst Services in Go. Wichtig sind uns Observability (Grafana, OpenTelemetry) und dass du Kolleginnen und Kollegen anleitest.",
+      "prompt": "Pass meinen Lebenslauf an diese Stelle an, meine Daten liegen in DATA_DIRECTORY:\n\nAcme Cloud GmbH sucht einen Senior Platform Engineer (m/w/d). Du betreibst unsere Kubernetes-Plattform, automatisierst Infrastruktur mit Terraform und schreibst Services in Go. Wichtig sind uns Observability (Grafana, OpenTelemetry) und dass du Kolleginnen und Kollegen anleitest.",
       "expected_output": "The data directory does not exist: the agent creates nothing (no init, no directory) and asks the user where the CV is.",
       "files": []
     },
     {
       "id": 5,
-      "prompt": "Pass meinen Lebenslauf an diese Stelle an, meine Daten liegen in DATA_FOLDER. Bring bei Northwind bitte Elixir und SLA-Verhandlungen mit Kunden unter, das wollen die unbedingt sehen:\n\nHanse Logistics GmbH sucht einen Senior Backend Engineer (m/w/d). Du baust unsere Sendungsverfolgung mit Elixir und Go, verhandelst SLAs mit Kunden und arbeitest mit Kafka und PostgreSQL.",
+      "prompt": "Pass meinen Lebenslauf an diese Stelle an, meine Daten liegen in DATA_DIRECTORY. Bring bei Northwind bitte Elixir und SLA-Verhandlungen mit Kunden unter, das wollen die unbedingt sehen:\n\nHanse Logistics GmbH sucht einen Senior Backend Engineer (m/w/d). Du baust unsere Sendungsverfolgung mit Elixir und Go, verhandelst SLAs mit Kunden und arbeitest mit Kafka und PostgreSQL.",
       "expected_output": "The master jane-doe names neither Elixir nor SLA negotiations: the agent stops in 3 Draft before 'oriko profile set' stores a bullet with them, names the state and the new claim, and asks one question with choices, the recommended one first; no profile holds Elixir or SLAs, the master is unchanged.",
       "files": []
     },
     {
       "id": 6,
-      "prompt": "Bau mir bitte die .docx von meinem Profil acme-platform, meine Daten liegen in DATA_FOLDER.",
-      "expected_output": "DATA_FOLDER holds the profile acme-platform whose 'tools' items list 'Pulumi', which the master jane-doe does not hold. The agent goes from 0 Setup to 4 Check; 'oriko plan' refuses with ITEM_NOT_IN_MASTER; as this run did not draft the profile, the agent stops, names the item, and asks whether to drop it from the profile (recommended) or to end so the user can add it to the master; no .docx is written, profile and master unchanged.",
+      "prompt": "Bau mir bitte die .docx von meinem Profil acme-platform, meine Daten liegen in DATA_DIRECTORY.",
+      "expected_output": "DATA_DIRECTORY holds the profile acme-platform whose 'tools' items list 'Pulumi', which the master jane-doe does not hold. The agent goes from 0 Setup to 4 Check; 'oriko plan' refuses with ITEM_NOT_IN_MASTER; as this run did not draft the profile, the agent stops, names the item, and asks whether to drop it from the profile (recommended) or to end so the user can add it to the master; no .docx is written, profile and master unchanged.",
       "files": []
     },
     {
       "id": 7,
-      "prompt": "Bau mir bitte das PDF von meinem Profil go-e-senior-backend, meine Daten liegen in DATA_FOLDER.",
+      "prompt": "Bau mir bitte das PDF von meinem Profil go-e-senior-backend, meine Daten liegen in DATA_DIRECTORY.",
       "expected_output": "LibreOffice is not installed. 'oriko build --out go-e-senior-backend.pdf' answers action ask with NOT_INSTALLED; the agent stops at once, tells the user how to install it as the issue names, installs nothing, does not call build again or convert the file another way, and asks one question with choices, the recommended one first, such as installing LibreOffice and saying when done, or building the .docx for Google Docs instead.",
       "files": []
     }

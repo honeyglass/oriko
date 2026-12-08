@@ -42,33 +42,36 @@ async function updateAll() {
   }
   const gws = await gwsProgram();
   for (const { example, docx, reason } of stale) {
-    const folder = join(SHOWCASE, example);
-    const pdf = join(folder, docx.replace(/\.docx$/, '.pdf'));
-    await writeFile(pdf, await googlePdf(gws, join(folder, docx)));
-    await drawImages(folder, docx, pdf);
-    await recordHash(folder, docx);
+    const directory = join(SHOWCASE, example);
+    const pdf = join(directory, docx.replace(/\.docx$/, '.pdf'));
+    await writeFile(pdf, await googlePdf(gws, join(directory, docx)));
+    await drawImages(directory, docx, pdf);
+    await recordHash(directory, docx);
     console.log(`${example}/${docx} (${reason}): new PDF and page images`);
   }
 }
 
 // Old page images go first, so a sheet with fewer pages leaves none behind.
-async function drawImages(folder: string, docx: string, pdf: string) {
+async function drawImages(directory: string, docx: string, pdf: string) {
   const prefix = docx.endsWith('-terminal.docx') ? 'terminal-page' : 'page';
-  const old = (await readdir(folder)).filter(file =>
+  const old = (await readdir(directory)).filter(file =>
     new RegExp(`^${prefix}-\\d+\\.png$`).test(file),
   );
-  for (const file of old) await rm(join(folder, file));
-  await run('swift', [IMAGES, 'pages', pdf, join(folder, prefix)]);
+  for (const file of old) await rm(join(directory, file));
+  await run('swift', [IMAGES, 'pages', pdf, join(directory, prefix)]);
   if (docx !== EXCERPT.docx) return;
-  await run('swift', [IMAGES, 'excerpt', pdf, join(folder, EXCERPT.light)]);
+  await run('swift', [IMAGES, 'excerpt', pdf, join(directory, EXCERPT.light)]);
   const { file, background, ink } = EXCERPT.dark;
-  await run('swift', [IMAGES, 'excerpt', pdf, join(folder, file), background, ink]);
+  await run('swift', [IMAGES, 'excerpt', pdf, join(directory, file), background, ink]);
 }
 
-async function recordHash(folder: string, docx: string) {
-  const manifest = { ...(await manifestOf(folder)), [docx]: await hashOf(join(folder, docx)) };
+async function recordHash(directory: string, docx: string) {
+  const manifest = {
+    ...(await manifestOf(directory)),
+    [docx]: await hashOf(join(directory, docx)),
+  };
   const sorted = Object.fromEntries(
     Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)),
   );
-  await writeFile(join(folder, MANIFEST), `${JSON.stringify(sorted, null, 2)}\n`);
+  await writeFile(join(directory, MANIFEST), `${JSON.stringify(sorted, null, 2)}\n`);
 }

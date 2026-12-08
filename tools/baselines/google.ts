@@ -31,12 +31,12 @@ const PDF = 'export.pdf';
  */
 export async function googlePdf(program: string, docx: string) {
   const id = await uploaded(program, docx);
-  const folder = await mkdtemp(join(tmpdir(), 'oriko-google-'));
+  const directory = await mkdtemp(join(tmpdir(), 'oriko-google-'));
   const exportArgs = ['export', '--params', params(id, 'application/pdf'), '--output', PDF];
-  const exported = await $try(files(program, exportArgs, folder));
+  const exported = await $try(files(program, exportArgs, directory));
   await files(program, ['update', '--params', params(id), '--json', '{"trashed":true}']);
-  const bytes = exported.error === null ? await readFile(join(folder, PDF)) : null;
-  await rm(folder, { recursive: true, force: true });
+  const bytes = exported.error === null ? await readFile(join(directory, PDF)) : null;
+  await rm(directory, { recursive: true, force: true });
   if (bytes === null) throw exported.error;
   return bytes;
 }

@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@honeyglass/adx':
-        specifier: github:honeyglass/adx#1b633e11d66ec04ed46eb481ae6802ffc5e27d6f
-        version: https://codeload.github.com/honeyglass/adx/tar.gz/1b633e11d66ec04ed46eb481ae6802ffc5e27d6f(@honeyglass/utils@https://codeload.github.com/honeyglass/utils/tar.gz/a6c8b941393ba0831b2909a54dae0a59d40f50bf)(zod@4.6.5)
+        specifier: github:honeyglass/adx#789286edca87ad3eaa160b29e58039cb21f1c792
+        version: https://codeload.github.com/honeyglass/adx/tar.gz/789286edca87ad3eaa160b29e58039cb21f1c792(@honeyglass/utils@https://codeload.github.com/honeyglass/utils/tar.gz/a6c8b941393ba0831b2909a54dae0a59d40f50bf)(zod@4.6.5)
       '@honeyglass/utils':
         specifier: github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf
         version: https://codeload.github.com/honeyglass/utils/tar.gz/a6c8b941393ba0831b2909a54dae0a59d40f50bf
@@ -221,8 +221,8 @@ importers:
 
 packages:
 
-  '@honeyglass/adx@https://codeload.github.com/honeyglass/adx/tar.gz/1b633e11d66ec04ed46eb481ae6802ffc5e27d6f':
-    resolution: {gitHosted: true, integrity: sha512-9KZOFT+jrfZ4HS7K4mg+e9hSvafYrmWskPxtfimMa7itacUKiQeTVaVmAqOjXnFY6hZ3wqjDk37miaG7NXt5bw==, tarball: https://codeload.github.com/honeyglass/adx/tar.gz/1b633e11d66ec04ed46eb481ae6802ffc5e27d6f}
+  '@honeyglass/adx@https://codeload.github.com/honeyglass/adx/tar.gz/789286edca87ad3eaa160b29e58039cb21f1c792':
+    resolution: {gitHosted: true, integrity: sha512-7V2U9IkeiIP4wSYR/1Dd6PDrHAqexiOhXhMyNw1XiCRrlYfhps/aC6cOe8yS17rANkjuWJYtaX2h/p/Sc8haSQ==, tarball: https://codeload.github.com/honeyglass/adx/tar.gz/789286edca87ad3eaa160b29e58039cb21f1c792}
     version: 0.0.0
     engines: {node: '>=24'}
     hasBin: true
@@ -495,7 +495,7 @@ packages:
 
 snapshots:
 
-  '@honeyglass/adx@https://codeload.github.com/honeyglass/adx/tar.gz/1b633e11d66ec04ed46eb481ae6802ffc5e27d6f(@honeyglass/utils@https://codeload.github.com/honeyglass/utils/tar.gz/a6c8b941393ba0831b2909a54dae0a59d40f50bf)(zod@4.6.5)':
+  '@honeyglass/adx@https://codeload.github.com/honeyglass/adx/tar.gz/789286edca87ad3eaa160b29e58039cb21f1c792(@honeyglass/utils@https://codeload.github.com/honeyglass/utils/tar.gz/a6c8b941393ba0831b2909a54dae0a59d40f50bf)(zod@4.6.5)':
     dependencies:
       '@honeyglass/utils': https://codeload.github.com/honeyglass/utils/tar.gz/a6c8b941393ba0831b2909a54dae0a59d40f50bf
       rxjs: 7.8.2

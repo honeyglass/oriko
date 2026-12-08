@@ -59,18 +59,18 @@ export async function gwsProgram(
 ) {
   const archive = GWS.archives[system];
   if (archive === undefined) throw unsupported(system);
-  const folder = join(cache, `gws-${GWS.version}-${system}`);
-  const path = join(folder, archive.name);
+  const directory = join(cache, `gws-${GWS.version}-${system}`);
+  const path = join(directory, archive.name);
   const cached = await $try(readFile(path), { or: null, expected: isMissing });
   const bytes = cached ?? (await download(urlOf(archive.name)));
   if (sha256(bytes) !== archive.sha256) {
-    await rm(folder, { recursive: true, force: true });
+    await rm(directory, { recursive: true, force: true });
     throw mismatch(archive.name, cached !== null);
   }
-  await mkdir(folder, { recursive: true });
+  await mkdir(directory, { recursive: true });
   if (cached === null) await writeFile(path, bytes);
-  await run('tar', ['-xzf', path, '-C', folder, './gws']);
-  return join(folder, 'gws');
+  await run('tar', ['-xzf', path, '-C', directory, './gws']);
+  return join(directory, 'gws');
 }
 
 const urlOf = (name: string) =>

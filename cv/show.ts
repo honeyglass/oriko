@@ -19,7 +19,7 @@ import { Block, Id, Page, Text } from '../core/cv.schema.ts';
 import { unknownBlock } from '../core/issues.ts';
 import { shownCv } from '../core/load.ts';
 import { cv, profile } from '../core/options.ts';
-import { blockValues, cvValues, profileValues } from '../core/sources.ts';
+import * as lists from '../core/sources.ts';
 
 // What a caller needs to pick a block: never its whole text.
 const Outline = z.object({
@@ -40,7 +40,7 @@ export const show = read({
     profile,
     block: Id.optional().describe('the id of one block to show in full'),
   }),
-  values: { cv: cvValues, profile: profileValues, block: blockValues },
+  values: { cv: lists.cv, profile: lists.profile, block: lists.block },
   output: z.object({
     cv: z.string().optional().describe('the name of the CV, without --block'),
     pages: Page.optional().describe('the pages the CV may fill, without --block'),

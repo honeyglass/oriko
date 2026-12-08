@@ -10,9 +10,9 @@ const SHOWCASE = fileURLToPath(new URL('../../examples/showcase', import.meta.ur
 
 // A copy of the showcase, so a case may change a file without touching the repository.
 function showcaseCopy() {
-  const folder = mkdtempSync(join(tmpdir(), 'oriko-baselines-'));
-  cpSync(SHOWCASE, folder, { recursive: true });
-  return folder;
+  const directory = mkdtempSync(join(tmpdir(), 'oriko-baselines-'));
+  cpSync(SHOWCASE, directory, { recursive: true });
+  return directory;
 }
 
 test('finds every Google PDF of the showcase made from the .docx beside it', async () => {
@@ -20,10 +20,10 @@ test('finds every Google PDF of the showcase made from the .docx beside it', asy
 });
 
 test('names a .docx that changed after Google set its PDF, and one no google.json lists', async () => {
-  const folder = showcaseCopy();
-  writeFileSync(join(folder, 'galeria-cook', 'galeria-cook-terminal.docx'), 'changed');
-  rmSync(join(folder, 'davita-it-project-manager', 'google.json'));
-  assert.deepEqual(await staleBaselines(folder), [
+  const directory = showcaseCopy();
+  writeFileSync(join(directory, 'galeria-cook', 'galeria-cook-terminal.docx'), 'changed');
+  rmSync(join(directory, 'davita-it-project-manager', 'google.json'));
+  assert.deepEqual(await staleBaselines(directory), [
     {
       example: 'davita-it-project-manager',
       docx: 'davita-it-project-manager-terminal.docx',
@@ -36,12 +36,12 @@ test('names a .docx that changed after Google set its PDF, and one no google.jso
     },
     { example: 'galeria-cook', docx: 'galeria-cook-terminal.docx', reason: 'changed' },
   ]);
-  rmSync(folder, { recursive: true });
+  rmSync(directory, { recursive: true });
 });
 
 test('refuses a google.json that holds no sha256 per .docx', async () => {
-  const folder = showcaseCopy();
-  writeFileSync(join(folder, 'galeria-cook', 'google.json'), '{"galeria-cook.docx": "abc"}');
-  await assert.rejects(staleBaselines(folder), /galeria-cook\/google\.json/);
-  rmSync(folder, { recursive: true });
+  const directory = showcaseCopy();
+  writeFileSync(join(directory, 'galeria-cook', 'google.json'), '{"galeria-cook.docx": "abc"}');
+  await assert.rejects(staleBaselines(directory), /galeria-cook\/google\.json/);
+  rmSync(directory, { recursive: true });
 });

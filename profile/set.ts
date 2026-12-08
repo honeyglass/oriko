@@ -24,14 +24,14 @@ import { below, oversized, placedEach, placedIn, within } from '../core/issues.t
 import type { Found, Stored } from '../core/issues.ts';
 import { storedCv } from '../core/load.ts';
 import { fileOf, fit } from '../core/place.ts';
-import { cvValues } from '../core/sources.ts';
+import * as lists from '../core/sources.ts';
 import * as issue from './issues.ts';
 
 export const set = effect({
   description: 'stores the profile of one job posting, checked against its CV',
   input: z.object({ profile: Id.describe('the name of the profile'), ...Profile.shape }),
   example: { profile: 'globex', cv: 'jane', blocks: { freelance: { hidden: true } } },
-  values: { profile: existing(profileNames), cv: cvValues },
+  values: { profile: existing(profileNames), cv: lists.cv },
   check: input => [...oversized(input), ...(namesAField(input) ? [] : [nothingToStore()])],
   plan: async ({ profile: name, ...profile }, { files, refuse }) => {
     const cv = await storedCv(profile.cv);

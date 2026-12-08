@@ -2636,8 +2636,8 @@ test('read replaces a link at the posting only with --replace, and appends no no
   assert.equal(readFileSync(outside, 'utf8'), 'untouched');
   // A CV that is a link or a directory is listed, but no command reads it, so it gets no notes.
   symlinkSync('jane.json', join(space.home, 'cvs', 'linkcv.json'));
-  mkdirSync(join(space.home, 'cvs', 'foldercv.json'));
-  for (const cv of ['linkcv', 'foldercv']) {
+  mkdirSync(join(space.home, 'cvs', 'directorycv.json'));
+  for (const cv of ['linkcv', 'directorycv']) {
     const { exitCode, answer } = await call(space, ['read', '--notes', a, '--cv', cv]);
     const [issue] = answer.issues ?? [];
     assert.deepEqual(

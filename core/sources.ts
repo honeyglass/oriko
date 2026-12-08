@@ -2,20 +2,20 @@
  * The lists of values the fields `--cv`, `--profile` and `--block` take, read from the data
  * directory.
  *
- * cvValues, profileValues: the stored CVs and the stored profiles, by name.
- * blockValues: the blocks of the CV a call names, as its file holds them.
+ * cv, profile: the stored CVs and the stored profiles, by name.
+ * block: the blocks of the CV a call names, as its file holds them.
  *
  * adx lists them for an option given without a value, and refuses a value outside them.
  *
- * @example values: { cv: cvValues, profile: profileValues, block: blockValues }
+ * @example values: { cv: lists.cv, profile: lists.profile, block: lists.block }
  */
 import type { Source } from '@honeyglass/adx';
 import { cvNames, profileNames } from './home.ts';
 import { shownCv } from './load.ts';
 
-export const cvValues = async () => (await cvNames()).map(value => ({ value }));
+export const cv = async () => (await cvNames()).map(value => ({ value }));
 
-export const profileValues = async () => (await profileNames()).map(value => ({ value }));
+export const profile = async () => (await profileNames()).map(value => ({ value }));
 
 /**
  * Every block of the stored CV, hidden ones too, with no profile applied, so the hint of an
@@ -26,7 +26,7 @@ export const profileValues = async () => (await profileNames()).map(value => ({ 
  * @param input - the fields `--cv` and `--profile` of the call, as far as adx found them
  * @returns one value per block, its id with its kind, section and title, or the refusal
  */
-export const blockValues: Source<{ cv: string; profile: string }> = async (
+export const block: Source<{ cv: string; profile: string }> = async (
   { cv, profile },
   { refuse },
 ) => {
