@@ -9,7 +9,7 @@ decision N of https://github.com/honeyglass/adx/blob/aac7352/design/decisions.md
 proto/oriko README means https://github.com/honeyglass/adx/blob/bcf7b60/proto/oriko/README.md,
 adx's sketch of oriko.
 
-- W1 core/issues.ts:208
+- W1 core/issues.schema.ts:38
   gap: a tool cannot raise `SCHEMA` itself; adx owns the code, and only `check()` raises it,
   against a schema (decision 78, guide "Input that has parts")
   call: `oriko plan --profile climb`, whose field `cv` fails its schema
@@ -23,7 +23,7 @@ adx's sketch of oriko.
   kind: workaround
   golden: no difference
   open: since adx decision 102 (adx 369879b) the pure code raises the issue itself: `schemaIssues` of
-  `core/issues.ts` raises `SCHEMA` through `check()` with `z.never(message)` at its place in the
+  `core/issues.schema.ts` raises `SCHEMA` through `check()` with `z.never(message)` at its place in the
   file, below `FILE`, and names no shape. `placedIn` raises it again at the place of the call,
   with the shape that place lies in: a patch below `profile.blocks.<id>` the block's, anything
   else the shape of its file. So its command stays `oriko schema profile`, `master` or `block`,
@@ -278,7 +278,7 @@ adx's sketch of oriko.
   closed: adx decision 101 (adx 0103ea0): `oriko build --profile bad --out p.docx --home …/h`,
   whose profile names `cvs/bad.png` that holds text, is `PHOTO_UNREADABLE` at
   `profile.person.photo`, kind fix, with no command (measured)
-- W14 cli/build.ts:64
+- W14 cli/build.schema.ts:29
   gap: a path field of a root takes a path relative to the root only; an absolute path is
   `PATH_OUTSIDE` also when it leads inside the root (adx `src/files/paths.ts`, `partsOf`; guide
   "Files the call names")
@@ -314,7 +314,7 @@ adx's sketch of oriko.
   enter, `--out barred/x.docx --dry-run`, is the same with "lstat of barred/x.docx failed with
   EACCES" (measured; tests/api/run.api.spec.ts). `--out` is the one path field of oriko. A system
   error at a stored file stays `SYSTEM_REFUSED`, kind ask (W27, W43, W44, W60)
-- W16 cli/build.ts:64
+- W16 cli/build.schema.ts:29
   gap: adx resolves the target of a write before it stages the file, and a link at the target that
   leads nowhere fails there (adx `src/files/paths.ts`, `target`)
   call: `oriko build --out loop.docx --dry-run`, where `loop.docx` is a link to itself
@@ -388,7 +388,7 @@ adx's sketch of oriko.
   both" of tests/api/run.api.spec.ts, which runs the program with HOME at a scratch folder, since
   `run` of the kit keeps the home folder its own). `squarePhoto` takes the bytes adx read; `photo
   set` no longer calls `readBounded`. W73 logs what is stricter
-- W20 classic/photo.ts:31
+- W20 classic/photo.schema.ts:14
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet")
   call: `oriko photo set --file missing.png`, `oriko photo set --file .`, and
   `oriko photo set --file huge.png` with 20,000,001 bytes
@@ -1261,7 +1261,7 @@ adx's sketch of oriko.
   …/locked/cvs failed with EACCES", state "Nothing was changed." (measured). The kind ask stays a taken loss: decision 94 keeps every
   error at a stored file `SYSTEM_REFUSED`, and its message stays as adx builds it (93)
 
-- W61 cli/build.ts:65
+- W61 cli/build.schema.ts:29
   gap: adx follows no link at any part of a path below a root (adx decision 92, D31), so a link
   to a folder on the way of a path field is no folder
   call: `oriko build --out latest/cv.docx`, where `latest` is a link to the folder `reports` of the
@@ -1342,7 +1342,7 @@ adx's sketch of oriko.
   golden: no difference
   same gap as: W62
   open: taken: decision 92, adx follows no link below a root
-- W66 cli/build.ts:65
+- W66 cli/build.schema.ts:29
   gap: a write answers its file as the call named it, cleaned, not as the disk keeps it (guide
   "Files the call names"); a file system that folds case finds a file of another spelling
   call: `oriko build --style terminal --out CASE.docx` in a working directory that holds
@@ -1467,7 +1467,7 @@ adx's sketch of oriko.
   part names; only the refusal of the file itself (93) moves to `profile` (coordinator,
   2026-11-29)
 
-- W71 cli/build.ts:65
+- W71 cli/build.schema.ts:29
   gap: adx sorts a system error at a path the caller chose by a list of its own (adx decision 94):
   EACCES, EPERM, ENOENT, ENOTDIR and EROFS are `PATH_REFUSED`, kind fix; oriko's own list in
   `core/files.ts` also counts ELOOP, ENAMETOOLONG, EISDIR and EEXIST, which adx answers as
@@ -1509,7 +1509,7 @@ adx's sketch of oriko.
   open: nothing changes on adx 369879b: a file source of `read` is still read by oriko's own code
   (W45), so `SOURCE_REFUSED` stays, raised by `read/files.ts`, where `readBounded` and the list
   of system errors moved from `core/files.ts`. adx `TODO.md` #27 closes it, with W45 and W46
-- W73 classic/photo.ts:31
+- W73 classic/photo.schema.ts:14
   gap: a path field follows a link only on the way into its root (adx decision 96), and a read
   follows no link below it (92)
   call: `oriko photo set --file linked.png --profile acme`, where `linked.png` of the working
