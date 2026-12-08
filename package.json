@@ -8,6 +8,9 @@
   "bin": {
     "oriko": "bin/oriko.ts"
   },
+  "imports": {
+    "#*": "./*/index.ts"
+  },
   "scripts": {
     "test": "node --test --experimental-test-coverage --test-coverage-exclude='tests/**' --test-coverage-lines=95 --test-coverage-branches=85 --test-coverage-functions=95 'tests/api/*.api.spec.ts' 'tests/internals/*.internals.spec.ts' && tstyche",
     "typecheck": "tsc -p . --noEmit",

@@ -8,8 +8,8 @@ writes the sentences, and `pnpm readmes --check` fails as soon as the two drift 
 Three parts work together, and only the last one writes prose.
 
 1. **The code.** The TypeScript compiler reads every `.ts` file: which files a folder holds, and
-   which files of another folder it imports. It reads the code as the compiler does, so no form
-   of import slips past it.
+   which other folders it imports, by a relative path or as `#<folder>`, which lands in the
+   folder's `index.ts`. It reads the code as the compiler does, so no form of import slips past it.
 2. **The README.** micromark, the reference parser of CommonMark, reads each folder README as
    GitHub shows it: its sections, its file bullets, its links and the anchors of its headings.
 3. **The writer.** A file without a sentence is a gap. The tool prints each gap as JSON, with the
@@ -39,6 +39,8 @@ A README also needs `## Example`. The tool checks that the section is there, not
   untouched rather than guess
 - HTML in a README, since no Markdown parser sees the links inside it
 - an `import()` whose path is no fixed text, since nothing can tell where it leads
+- a `#` import that is no `#` followed by the name of one top-level folder, such as `#nope` or
+  `#core/x.ts`
 
 ## What it cannot check
 

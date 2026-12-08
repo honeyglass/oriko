@@ -2,7 +2,7 @@
  * The problems pnpm readmes finds, each made by one function.
  *
  * Issue: one problem, with the file it lies in.
- * dynamicImport: what the reading of the code finds.
+ * dynamicImport, noFolder: what the reading of the code finds.
  * noReadme, noSection, twoSections, unreadableSection, html, unstable: a README the tool cannot use.
  * noSentence, deadLink, noPage: what a README still lacks, points to in vain, or a page to check
  * that does not exist.
@@ -18,6 +18,12 @@ export const dynamicImport = (path: string): Issue => ({
   code: 'DYNAMIC_IMPORT',
   path,
   message: 'An import() names no fixed path, so no tool can tell which folder it reaches',
+});
+
+export const noFolder = (path: string, spec: string): Issue => ({
+  code: 'NO_FOLDER',
+  path,
+  message: `The import ${spec} is no # followed by the name of one top-level folder`,
 });
 
 export const noReadme = (path: string): Issue => ({

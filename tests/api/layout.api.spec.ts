@@ -54,13 +54,15 @@ test('only tests import from tools', () => {
 test('names a feature that imports another feature, and counts a new folder as a feature', () => {
   const root = repository({
     'core/errors.ts': 'export const x = 1;\n',
-    'classic/docx.ts': "import { x } from '../core/errors.ts';\n",
+    'classic/docx.ts': "import { x } from '../core/errors.ts';\nimport { w } from '#core';\n",
     'brand-new/a.ts': "import { y } from '../classic/docx.ts';\n",
+    'brand-new/b.ts': "import { z } from '#classic';\n",
   });
   const found = codeOf(root);
   assert.deepEqual(features(found), ['brand-new', 'classic']);
   assert.deepEqual(crossings(found, 'brand-new', new Set(['core', 'brand-new'])), [
     'brand-new/a.ts imports ../classic/docx.ts',
+    'brand-new/b.ts imports #classic',
   ]);
   assert.deepEqual(crossings(found, 'classic', new Set(['core', 'classic'])), []);
   rmSync(root, { recursive: true });
@@ -72,25 +74,33 @@ test('names the cli when it imports a maintainer tool', () => {
   rmSync(root, { recursive: true });
 });
 
-test('sees every import form, and names an import() it cannot follow', () => {
+test('sees every import form, and names an import() it cannot follow and a # that is no folder', () => {
   const root = repository({
+    'core/index.ts': 'export const c = 1;\n',
     'a/a.ts': [
       "import type { T } from '../core/types.ts';",
       'export * from "../core/x.ts";',
       "import '../side/effect.ts';",
       "const lazy = await import('../lazy/load.ts');",
       "type U = import('../types/t.ts').T;",
+      "import { c } from '#core';",
       'const named = await import(lazy.name);',
+      "import '#nope';",
+      "import '#core/x.ts';",
     ].join('\n'),
   });
   const found = codeOf(root);
   assert.deepEqual(
-    found.edges.map(edge => edge.to),
-    ['core', 'core', 'side', 'lazy', 'types'],
+    found.edges.map(edge => edge.target),
+    ['core/types.ts', 'core/x.ts', 'side/effect.ts', 'lazy/load.ts', 'types/t.ts', 'core/index.ts'],
   );
   assert.deepEqual(
     found.issues.map(issue => [issue.code, issue.path]),
-    [['DYNAMIC_IMPORT', 'a/a.ts']],
+    [
+      ['DYNAMIC_IMPORT', 'a/a.ts'],
+      ['NO_FOLDER', 'a/a.ts'],
+      ['NO_FOLDER', 'a/a.ts'],
+    ],
   );
   rmSync(root, { recursive: true });
 });

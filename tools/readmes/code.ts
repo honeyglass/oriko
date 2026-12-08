@@ -6,6 +6,7 @@
  *
  * Only the compiler reads the code, never a pattern, so every import form it parses is seen.
  * An import() whose path is no literal is an issue, since nothing can tell where it leads.
+ * A #<folder> import lands in that folder's index.ts; any other # import is an issue.
  *
  * @example const { folders, files, edges } = codeOf(root);
  */
@@ -40,7 +41,7 @@ export function codeOf(root: string): Code {
   const edges = folders.flatMap(folder =>
     (files.get(folder) ?? [])
       .filter(file => file.endsWith('.ts'))
-      .flatMap(file => edgesOf(root, folder, file, issues)),
+      .flatMap(file => edgesOf(root, folders, folder, file, issues)),
   );
   return { folders, files, edges, issues };
 }
@@ -81,20 +82,35 @@ function filesOf(root: string, folder: string) {
 
 const hidden = (name: string) => name.startsWith('.');
 
-function edgesOf(root: string, folder: string, file: string, issues: Issue[]): Edge[] {
+// Each import into the repository: a relative path, or #<folder> when that folder exists.
+function edgesOf(
+  root: string,
+  folders: string[],
+  folder: string,
+  file: string,
+  issues: Issue[],
+): Edge[] {
   const path = join(root, folder, file);
   const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest);
   const specs: string[] = [];
   collect(source, specs, () => issues.push(issue.dynamicImport(`${folder}/${file}`)));
-  return specs
-    .filter(spec => spec.startsWith('.'))
+  const local = specs.filter(spec => spec.startsWith('.') || spec.startsWith('#'));
+  const unknown = local.filter(
+    spec => spec.startsWith('#') && folders.includes(spec.slice(1)) === false,
+  );
+  issues.push(...unknown.map(spec => issue.noFolder(`${folder}/${file}`, spec)));
+  return local
+    .filter(spec => unknown.includes(spec) === false)
     .map(spec => edgeOf(root, folder, file, spec))
     .filter(edge => edge.to !== folder);
 }
 
 // The target as a path from the root with /, and its first part: a folder, a root file, or '..'.
+// #<folder> lands in the folder's index.ts, as the "imports" line of package.json maps it.
 function edgeOf(root: string, folder: string, file: string, spec: string): Edge {
-  const resolved = resolve(join(root, folder, file, '..'), spec);
+  const resolved = spec.startsWith('#')
+    ? join(root, spec.slice(1), 'index.ts')
+    : resolve(join(root, folder, file, '..'), spec);
   const target = relative(root, resolved).split(sep).join('/');
   return { from: folder, file, spec, target, to: target.split('/')[0] ?? '' };
 }
