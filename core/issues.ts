@@ -8,9 +8,9 @@
  * roleTooLong, blockTooTall, pageOverflow: what the check finds, and what does not fit the pages.
  * Stored, SCHEMAS: the field that names a stored file, and the schema of each.
  * FILE, Found, within: where the pure code raises an issue, such an issue, and its place there.
+ * Path: a place of the call, a field and the keys below it.
  * placedIn, below, placedEach: a found issue at a place of the call, below the field of its file,
  * and every one as the caller places it.
- * schemaIssues: the issues of a failed schema, raised as INVALID_INPUT through adx's check.
  *
  * The check and the page plan know no field of the call, so they raise at FILE, and the caller,
  * which knows that field, places each issue. The place decides the schema an INVALID_INPUT issue
@@ -18,17 +18,16 @@
  *
  * @example return placedEach(found, one => below(file(one), one));
  */
-import { atField, check, code, issueAnswer } from '@honeyglass/adx';
-import type { Issue } from '@honeyglass/adx';
-import { RefusalError } from '@honeyglass/utils/ts';
-import { z } from 'zod';
+import { atField, code, issueAnswer } from './adx.ts';
+import type { Issue } from './adx.ts';
 import { Block, Master, Profile } from './cv.schema.ts';
 import { FILE_LIMITS } from './files.limits.ts';
+import { schemaIssue } from './issues.schema.ts';
 
 export type Issues<F extends string> = [Issue<F>, ...Issue<F>[]];
 
 /** A place of the call: a field, then a key or an index per level below it. */
-type Path<F extends string> = readonly [F, ...(string | number)[]];
+export type Path<F extends string> = readonly [F, ...(string | number)[]];
 
 export const hasIssues = <F extends string>(issues: Issue<F>[]): issues is Issues<F> =>
   issues.length > 0;
@@ -188,36 +187,3 @@ export function placedEach<F extends string>(
 ): Issues<F> {
   return [place(first), ...rest.map(found => place(found))];
 }
-
-/**
- * adx owns INVALID_INPUT, so only its check() raises it: with a part that always fails with the
- * message. The issue stands in a stored file, whose place gives it its schema (placedIn).
- *
- * @param error - the error of a failed safeParse
- * @param at - where the checked value stands in its file
- * @returns one INVALID_INPUT issue per issue of the schema, each at its place below FILE
- * @throws a bug refusal for an error that names no issue
- */
-export function schemaIssues(error: z.ZodError, at: string[]): Issues<typeof FILE> {
-  const [first, ...rest] = error.issues.map(found =>
-    schemaIssue([FILE, ...at, ...found.path.map(String)] as const, found.message, z.never()),
-  );
-  if (first === undefined) throw notRaised('a failed schema names no issue');
-  return [first, ...rest];
-}
-
-function schemaIssue<F extends string>(path: Path<F>, message: string, as: z.ZodType): Issue<F> {
-  const { issues } = check(z.never(message), undefined, path, { as });
-  const [issue] = issues ?? [];
-  if (issue !== undefined) return issue;
-  throw notRaised('the check of adx passed a part that always fails');
-}
-
-const notRaised = (reason: string) =>
-  new RefusalError({
-    kind: 'bug',
-    step: 'schemaIssues',
-    reason,
-    next: 'stop and tell the person; the maintainer of oriko fixes core/issues.ts',
-    state: 'Nothing was written.',
-  });

@@ -14,12 +14,15 @@ outside can be anything.
 ## Modules
 
 - `documents.ts`: runs `oriko read`, and stores the posting and the notes of one call, all or none.
+- `documents.schema.ts`: the input of `oriko read`: the posting, the notes, the old CV, and the
+  profile and CV they belong to, with the limits of what each reads.
 - `text.ts`: tells from the content whether a document is PDF, Word, HTML or plain text, and picks
   its reader.
 - `pdf.ts`: reads the text out of a PDF file.
 - `docx.ts`: reads the text out of a Word file, and stops when it unpacks more than the limit.
 - `html.ts`: turns a web page into Markdown, and prefers the job data that many job pages embed
   for search engines (JSON-LD).
+- `html.schema.ts`: the fields of that job data `html.ts` reads; it leaves out the rest.
 - `clean.ts`: turns every character that would not show on screen into a space.
 - `issues.ts`: the problems `oriko read` reports itself, each with a hint on what to do next; a
   link that cannot be read is reported by adx.

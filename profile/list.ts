@@ -11,21 +11,13 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['profiles']);
  */
-import { Refused, paged } from '@honeyglass/adx';
 import { $try } from '@honeyglass/utils/ts';
-import { z } from 'zod';
+import { Refused, paged } from '../core/adx.ts';
 import { cvNames, home, profileNames } from '../core/home.ts';
 import { atHome, checked, noStoredCv, profileCvOf } from '../core/load.ts';
 import { list } from '../core/options.ts';
 import { place } from '../core/place.ts';
-
-const Listed = z.object({
-  name: z.string().describe('the name of the profile'),
-  cv: z.string().optional().describe('the CV it belongs to'),
-  fits: z.boolean().describe('whether the CV fits its pages with it'),
-  pages: z.number().optional().describe('the pages it fills, when it fits'),
-  issues: z.array(z.string()).optional().describe('the codes of what keeps it from building'),
-});
+import { Listed } from './list.schema.ts';
 
 // The step after it, plan, lies in cli/ and stands in cli/next.ts.
 export const profiles = list({

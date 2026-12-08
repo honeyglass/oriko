@@ -18,8 +18,13 @@ refused once it names a block or an item the master no longer holds.
 
 - `set.ts`: checks a profile against its CV, stores it, and names each part it adds, changes or
   removes; a stored profile is replaced only with `--replace`.
+- `set.schema.ts`: the input of `profile set`: the name of the profile and its fields, in one
+  object.
 - `show.ts`: shows a stored profile and the job posting that `oriko read` stored for it.
+- `show.schema.ts`: the input and the answer of `profile show`: the stored profile and its
+  posting, each null when missing.
 - `list.ts`: lists the profiles with their CV and says whether each fits its pages.
+- `list.schema.ts`: one profile of that list: its name and CV, and whether it fits.
 - `issues.ts`: the refusal of a `profile set` that names no field of a profile, only its name.
 
 ## Example

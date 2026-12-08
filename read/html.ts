@@ -12,7 +12,7 @@
 import { trySync$ } from '@honeyglass/utils/ts';
 import { parse } from 'parse5';
 import type { DefaultTreeAdapterMap } from 'parse5';
-import { z } from 'zod';
+import { JobPosting } from './html.schema.ts';
 
 type Node = DefaultTreeAdapterMap['childNode'];
 type Element = DefaultTreeAdapterMap['element'];
@@ -104,13 +104,6 @@ function elementText(element: Element): string {
 
 const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 
-// The fields a JobPosting needs here; the rest of what a page states is left out.
-const JobPosting = z.looseObject({
-  title: z.string(),
-  description: z.string(),
-  hiringOrganization: z.union([z.string(), z.looseObject({ name: z.string() })]).optional(),
-});
-
 // The first JobPosting in the page's JSON-LD, as Markdown; null when the page states none.
 function postingOf(nodes: Node[]): string | null {
   for (const json of linkedData(nodes)) {
@@ -144,7 +137,7 @@ const isLinkedData = (element: Element) =>
   );
 
 // A JobPosting itself, or one inside a list or a @graph, at most three levels down.
-function jobPosting(value: unknown, depth: number): z.output<typeof JobPosting> | null {
+function jobPosting(value: unknown, depth: number): JobPosting | null {
   if (depth > 3 || typeof value !== 'object' || value === null) return null;
   const items = Array.isArray(value) ? value : [value];
   for (const item of items) {

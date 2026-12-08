@@ -9,7 +9,7 @@
  *
  * @example values: { cv: lists.cv, profile: lists.profile, block: lists.block }
  */
-import type { Source } from '@honeyglass/adx';
+import type { Source } from './adx.ts';
 import { cvNames, profileNames } from './home.ts';
 import { shownCv } from './load.ts';
 

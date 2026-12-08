@@ -10,8 +10,8 @@
  *
  * @example await oriko.main();
  */
-import { tool } from '@honeyglass/adx';
 import { set as photoSet } from '../classic/photo.ts';
+import { tool } from '../core/adx.ts';
 import { Block, ContactItem, Item, Master, Profile } from '../core/cv.schema.ts';
 import { assets, cvNames, files, here, home, profileNames, work } from '../core/home.ts';
 import { options } from '../core/options.ts';

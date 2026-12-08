@@ -1,8 +1,6 @@
 /**
  * The page plan: which block lands on which page, in which column, each block whole.
  *
- * Plan, Column, Placed, Heading: the plan and its parts, as a schema `oriko plan` answers and
- * as the types the renderers read.
  * pagePlan: the plan of a checked CV, or the blocks that do not fit, with paths into the CV.
  * place: the same on adx, each issue below the file it lies in, such as `cv.pages`.
  * fileOf: the file an issue of the check or of the page plan lies in.
@@ -15,9 +13,8 @@
  *
  * @example const placed = place(await checked(cv, profile, atFields));
  */
-import { issueAnswer } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
-import { z } from 'zod';
+import { issueAnswer } from './adx.ts';
 import { check } from './check.ts';
 import { COLUMN } from './cv.limits.ts';
 import type { Block, Master } from './cv.schema.ts';
@@ -27,32 +24,7 @@ import type { Found, Issues, Stored } from './issues.ts';
 import type { Checked } from './load.ts';
 import { blockHeight, contactHeight, roleLines } from './measure.ts';
 import { COLUMN_HEIGHT, LEFT_START, LINE, SPACE, pt } from './metrics.ts';
-
-const Heading = z.object({
-  text: z.string().describe('the title of the section'),
-  before: z.number().describe('the space above it in DXA'),
-  after: z.number().describe('the space below it in DXA'),
-});
-const Placed = z.object({
-  id: z.string().describe('the id of the block'),
-  height: z.number().describe('its height in pt, its heading included'),
-  heading: Heading.nullable().describe('the section heading above it, if it starts one'),
-});
-const Column = z.object({
-  used: z.number().describe('the pt the blocks take'),
-  free: z.number().describe('the pt left on the page'),
-  blocks: z.array(Placed).describe('the blocks of the column, from the top'),
-});
-export const Plan = z.object({
-  pages: z.array(z.object({ left: Column, right: Column })).describe('one entry per page'),
-});
-
-/** A section heading above a block, with its spacing in DXA. */
-export type Heading = z.output<typeof Heading>;
-/** A block on a page; the height includes the heading, in pt. */
-export type Placed = z.output<typeof Placed>;
-export type Column = z.output<typeof Column>;
-export type Plan = z.output<typeof Plan>;
+import type { Column, Heading, Placed, Plan } from './place.schema.ts';
 
 /**
  * @param checked - a checked CV, hidden blocks already left out, and its two files as read

@@ -1,7 +1,8 @@
 /**
  * The input of every edit command on adx: the edit itself.
  *
- * INPUT, EditName: one schema per command, by the command's name, and the names.
+ * INPUT, EditName, Input: one schema per command, by the command's name, the names, and the
+ * input of one command, past its schema.
  *
  * adx adds the global `--cv` and `--profile` of core/options.ts, which name the CV, so a call
  * reads as before: `oriko block move --cv jane --input '{"id":"awards","page":2}'`. A part whose
@@ -45,3 +46,4 @@ export const INPUT = {
 };
 
 export type EditName = keyof typeof INPUT;
+export type Input<N extends EditName> = z.output<(typeof INPUT)[N]>;

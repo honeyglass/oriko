@@ -34,17 +34,25 @@ nothing from the other folders, so every feature can rely on it.
 - `issues.ts`: declares the codes `core/` and several folders raise on adx, holds the input to
   the byte limit of a stored file, and places an issue of the check or of the page plan below
   the field that names its file.
+- `issues.schema.ts`: raises what fails the schema of a stored file as adx's INVALID_INPUT, each
+  issue at its place in the file, and one such issue at a place of the call for `issues.ts`.
 - `load.ts`: reads the CV and the profile a command on adx names, picks the CV and checks both,
   with a refusal of either file at its field, or at the data directory in a list; it also reads the
   CV an edit changes, a new profile belongs to, or `show` outlines.
+- `load.schema.ts`: the schema that lets any JSON value through, so a stored file is refused at
+  its read only when it is too large or holds no JSON, and the check reads its shape afterwards.
 - `options.ts`: declares `--cv` and `--profile` once, as the input most commands share, with the
-  one text each has, and gives the features the three kinds of command that take it.
+  source of each, and gives the features the three kinds of command that take it.
+- `options.schema.ts`: the schema of `--cv` and `--profile`, with the one text each has.
 - `place.ts`: plans the pages: it puts each block whole on a page, or names the blocks that do not
-  fit; it describes the plan as a schema, decides which of the two files an issue lies in, the
-  issue of the photo included, and says whether a CV an edit changed still fits its pages, with
-  the profile the call names.
+  fit; it decides which of the two files an issue lies in, the issue of the photo included, and
+  says whether a CV an edit changed still fits its pages, with the profile the call names.
+- `place.schema.ts`: describes the page plan as a schema, which `oriko plan` answers and the
+  renderers read.
 - `sources.ts`: lists the stored CVs and profiles, the values `--cv` and `--profile` take, and
   the blocks of one CV, the values of `--block`, or refuses with what keeps that CV from being read.
+- `adx.ts`: the one place where the toolkit `@honeyglass/adx` enters oriko: every other file of
+  the code takes adx from here, and only the tests import it directly.
 
 ## Example
 

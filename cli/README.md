@@ -18,6 +18,8 @@ for the PDF.
 
 - `build.ts`: runs `preview` and `build` on adx, which need the page plan, a style and maybe the
   PDF; `build` writes its file inside the working directory.
+- `build.schema.ts`: the input of `preview` and `build`, the answer of `preview`, and the looks
+  `--style` names.
 - `oriko.ts`: the tool on adx: its name, its skill, its directories, the open web as its one remote,
   the table of its commands, and the first steps of `oriko` alone, which follow what the data
   directory holds.

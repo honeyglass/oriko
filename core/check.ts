@@ -9,8 +9,9 @@
 import { shown } from '@honeyglass/utils/ts';
 import { COLUMN } from './cv.limits.ts';
 import { Block, Master, PATCH, Profile } from './cv.schema.ts';
+import { schemaIssues } from './issues.schema.ts';
 import * as issue from './issues.ts';
-import { FILE, hasIssues, schemaIssues } from './issues.ts';
+import { FILE, hasIssues } from './issues.ts';
 import type { Found, Issues } from './issues.ts';
 
 type Rated = Extract<Block, { kind: 'rated' }>;
@@ -26,7 +27,7 @@ type Entries = Extract<Block, { kind: 'entries' }>;
  */
 export function check(master: unknown, profile?: unknown): Master | Issues<typeof FILE> {
   const parsed = Master.safeParse(master);
-  if (parsed.success === false) return schemaIssues(parsed.error, []);
+  if (parsed.success === false) return schemaIssues(parsed.error, [FILE]);
   const duplicates = duplicateIds(parsed.data.blocks);
   if (hasIssues(duplicates)) return duplicates;
   const resolved = applyProfile(parsed.data, profile);
@@ -52,7 +53,7 @@ function duplicateIds(blocks: Block[]) {
 function applyProfile(master: Master, value: unknown): Master | Issues<typeof FILE> {
   if (value === undefined) return withoutHidden(master, master.blocks);
   const parsed = Profile.safeParse(value);
-  if (parsed.success === false) return schemaIssues(parsed.error, []);
+  if (parsed.success === false) return schemaIssues(parsed.error, [FILE]);
   const profile = parsed.data;
   const issues = unknownIds(master, profile);
   const blocks = master.blocks.map(block => patched(block, profile.blocks?.[block.id], issues));
@@ -191,12 +192,12 @@ function patched(block: Block, patch: unknown, issues: Found[]) {
   if (patch === undefined) return block;
   const fields = PATCH[block.kind].safeParse(patch);
   if (fields.success === false) {
-    issues.push(...schemaIssues(fields.error, ['blocks', block.id]));
+    issues.push(...schemaIssues(fields.error, [FILE, 'blocks', block.id]));
     return block;
   }
   const merged = Block.safeParse(laidOver(block, fields.data));
   if (merged.success) return merged.data;
-  issues.push(...schemaIssues(merged.error, ['blocks', block.id]));
+  issues.push(...schemaIssues(merged.error, [FILE, 'blocks', block.id]));
   return block;
 }
 

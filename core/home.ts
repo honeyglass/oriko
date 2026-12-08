@@ -19,8 +19,8 @@
  * @example const names = await cvNames();
  */
 import { join } from 'node:path';
-import { cwd, envDir, root } from '@honeyglass/adx';
-import type { Root } from '@honeyglass/adx';
+import { cwd, envDir, root } from './adx.ts';
+import type { Root } from './adx.ts';
 import type { Stored } from './issues.ts';
 
 export const home = root('home', envDir('ORIKO_HOME'), {

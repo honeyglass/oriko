@@ -9,7 +9,7 @@
  *
  * @example tool({ ..., hints });
  */
-import { hint } from '@honeyglass/adx';
+import { hint } from '../core/adx.ts';
 import { noCv, unknownBlock, unknownCv } from '../core/issues.ts';
 import { init } from '../cv/init.ts';
 import { cvs } from '../cv/list.ts';

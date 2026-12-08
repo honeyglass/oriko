@@ -48,7 +48,7 @@ import { FILE_LIMITS } from '../core/files.limits.ts';
 import { assets } from '../core/home.ts';
 import { spacedRole } from '../core/measure.ts';
 import { HEIGHT, SPACE, WIDTH } from '../core/metrics.ts';
-import type { Column, Heading, Placed, Plan } from '../core/place.ts';
+import type { Column, Heading, Placed, Plan } from '../core/place.schema.ts';
 import { circlePhoto, solidPng } from './images.ts';
 import { stable } from '../core/zip.ts';
 

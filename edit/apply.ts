@@ -13,20 +13,18 @@
  *
  * @example const edited = apply(master, 'block move', { id: 'awards', page: 2 });
  */
-import { check } from '@honeyglass/adx';
-import type { Field, Issue } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
-import type { z } from 'zod';
+import { check } from '../core/adx.ts';
+import type { Field, Issue } from '../core/adx.ts';
 import { check as checkCv, laidOver } from '../core/check.ts';
 import { COLUMN } from '../core/cv.limits.ts';
 import { Block, ContactItem, ITEM, ITEM_PATCH, Item, Master, PATCH } from '../core/cv.schema.ts';
 import { below, placedIn, unknownBlock } from '../core/issues.ts';
 import type { Found, Issues } from '../core/issues.ts';
 import { keyOf } from '../core/place.ts';
-import type { EditName, INPUT } from './edit.schema.ts';
+import type { EditName, INPUT, Input } from './edit.schema.ts';
 import * as issue from './issues.ts';
 
-type Input<N extends EditName> = z.output<(typeof INPUT)[N]>;
 // An issue that lies in the CV stands below `cv`, the global field that names it.
 type Refused<N extends EditName> = Issues<Field<(typeof INPUT)[N]> | 'cv'>;
 type Handlers = { [N in EditName]: (master: Master, input: Input<N>) => Master | Refused<N> };

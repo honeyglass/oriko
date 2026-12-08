@@ -7,7 +7,8 @@
  */
 import { atFields, checked } from '../core/load.ts';
 import { read } from '../core/options.ts';
-import { Plan, place } from '../core/place.ts';
+import { Plan } from '../core/place.schema.ts';
+import { place } from '../core/place.ts';
 import { build, preview } from './build.ts';
 
 export const plan = read({

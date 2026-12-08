@@ -22,6 +22,8 @@ not one step, and when the second fails, the answer says that the photo is alrea
   LibreOffice.
 - `photo.ts`: runs `oriko photo set` on adx, which stores a picture as the photo of a CV or of one
   profile.
+- `photo.schema.ts`: the input of `photo set`: the picture, read from the working directory or
+  below `--files`, with its byte limit.
 - `images.ts`: makes the square photo `photo set` stores from the picture it names, and makes the
   round photo and the plain color bar of the file.
 - `issues.ts`: the error of a picture or a stored photo that is no PNG or JPEG.

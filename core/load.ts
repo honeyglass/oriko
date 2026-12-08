@@ -19,26 +19,27 @@
  *
  * @example const loaded = await checked(cv, profile, atFields);
  */
-import { Refused } from '@honeyglass/adx';
-import type { File, Root } from '@honeyglass/adx';
 import { $try, shown } from '@honeyglass/utils/ts';
-import { z } from 'zod';
+import { Refused } from './adx.ts';
+import type { File, Root } from './adx.ts';
 import { check } from './check.ts';
 import { Profile } from './cv.schema.ts';
 import type { Master } from './cv.schema.ts';
 import { FILE_LIMITS } from './files.limits.ts';
 import { cvFile, cvNames, home, profileFile } from './home.ts';
+import { schemaIssues } from './issues.schema.ts';
 import {
+  FILE,
   SCHEMAS,
   below,
   cvMismatch,
   cvRequired,
   noCv,
   placedEach,
-  schemaIssues,
   unknownCv,
 } from './issues.ts';
 import type { Issues, Stored } from './issues.ts';
+import { AnyJson } from './load.schema.ts';
 import { fileOf } from './place.ts';
 
 /** The checked CV, the CV and the profile as their files hold them, and where the CV stands. */
@@ -96,7 +97,7 @@ export async function checked(
 }
 
 /** A stored CV or profile as its file holds it, read with the byte limit of the JSON input. */
-export const storedJson = (file: File) => file.json(FILE_LIMITS.inputBytes, z.unknown());
+export const storedJson = (file: File) => file.json(FILE_LIMITS.inputBytes, AnyJson);
 
 /**
  * A stored file that a command changes is checked against its schema first, so a broken file is
@@ -119,7 +120,7 @@ export async function parseStored(
 export async function parseStored(field: Stored, file: File) {
   const parsed = SCHEMAS[field].safeParse(await storedJson(file));
   if (parsed.success) return parsed.data;
-  return placedEach(schemaIssues(parsed.error, []), found => below(field, found));
+  return placedEach(schemaIssues(parsed.error, [FILE]), found => below(field, found));
 }
 
 /** The CV a profile names; check() reports a profile that fails its schema, so this one only reads. */

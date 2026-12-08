@@ -16,7 +16,7 @@ import { build } from '../../cli/build.ts';
 import { Id, Profile } from '../../core/cv.schema.ts';
 import { work } from '../../core/home.ts';
 import { unknownBlock } from '../../core/issues.ts';
-import { cv, profile } from '../../core/options.ts';
+import { cv, profile } from '../../core/options.schema.ts';
 import { init } from '../../cv/init.ts';
 import { show } from '../../cv/show.ts';
 import * as block from '../../edit/block.ts';

@@ -9,26 +9,20 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['profile', 'show', '--profile', 'acme']);
  */
-import { multiline } from '@honeyglass/adx';
-import { z } from 'zod';
-import { Id, Profile } from '../core/cv.schema.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { home, postingFile, profileFile } from '../core/home.ts';
 import { parseStored } from '../core/load.ts';
 import { read } from '../core/options.ts';
+import { Input, Output } from './show.schema.ts';
 
 // The steps after it, to profile set and to plan, stand in cli/next.ts, beside plan.
 export const show = read({
   description: 'shows a stored profile and the posting read for it',
   global: false,
-  input: z.object({ profile: Id.describe('the name of the profile') }),
+  input: Input,
   example: { profile: 'acme' },
   values: { profile: shown },
-  output: z.object({
-    name: Id.describe('the name of the profile'),
-    profile: Profile.nullable().describe('the stored profile, or null'),
-    posting: multiline().nullable().describe('the posting read for it, as Markdown, or null'),
-  }),
+  output: Output,
   run: async ({ profile: name }, { refuse }) => {
     const stored = profileFile(name, 'profile');
     const profile = stored.exists ? await parseStored('profile', stored) : null;

@@ -12,7 +12,7 @@
  *
  * @example const done = await saved(cv, profile, files, master => apply(master, 'block add', edit));
  */
-import type { FileWriter, Written } from '@honeyglass/adx';
+import type { FileWriter, Written } from '../core/adx.ts';
 import type { Master } from '../core/cv.schema.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { cvFile, profileFile } from '../core/home.ts';

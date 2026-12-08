@@ -8,8 +8,8 @@
  *
  * @example tool({ ..., next });
  */
-import { after, schema } from '@honeyglass/adx';
 import { set as photoSet } from '../classic/photo.ts';
+import { after, schema } from '../core/adx.ts';
 import { init } from '../cv/init.ts';
 import { cvs } from '../cv/list.ts';
 import { show } from '../cv/show.ts';

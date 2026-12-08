@@ -11,42 +11,34 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['build', '--out', 'cv.docx']);
  */
-import { multiline, outFile, step } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
-import { z } from 'zod';
 import { render, shippedIcons } from '../classic/docx.ts';
 import type { Engine } from '../classic/docx.ts';
+import { step } from '../core/adx.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
-import { home, work } from '../core/home.ts';
+import { home } from '../core/home.ts';
 import { FILE } from '../core/issues.ts';
 import type { Issues, Stored } from '../core/issues.ts';
 import { atFields, checked } from '../core/load.ts';
 import type { Checked } from '../core/load.ts';
 import { effect, read } from '../core/options.ts';
+import type { Plan } from '../core/place.schema.ts';
 import { fileOf, place } from '../core/place.ts';
-import type { Plan } from '../core/place.ts';
 import { toPdf } from '../pdf/convert.ts';
-import { PDF_LIMITS } from '../pdf/limits.ts';
 import { withCredits } from '../terminal/credits.ts';
 import { renderTerminal } from '../terminal/docx.ts';
 import { preview as drawn } from '../terminal/sheets.ts';
+import { INPUT, OUTPUT } from './build.schema.ts';
+import type { STYLES } from './build.schema.ts';
 import * as issue from './issues.ts';
 
-const STYLES = ['classic', 'terminal'] as const;
 const OUTPUTS = ['.docx', '.pdf'];
-
-const credits = z
-  .boolean()
-  .default(false)
-  .describe(
-    'names oriko and its author on the right of the last page; build takes it with --style terminal only',
-  );
 
 export const preview = read({
   description: 'draws the pages in the terminal',
-  input: z.object({ credits }),
+  input: INPUT.preview,
   example: {},
-  output: z.object({ preview: multiline().describe('the pages, 84 characters wide') }),
+  output: OUTPUT.preview,
   run: async ({ cv, profile, credits }, { refuse }) => {
     const sheet = await planned(cv, profile, credits);
     if (Array.isArray(sheet)) return refuse(...sheet);
@@ -58,16 +50,7 @@ export const preview = read({
 
 export const build = effect({
   description: 'writes the Word file, or its PDF through LibreOffice',
-  input: z.object({
-    out: outFile(work, { label: 'output' }).describe(
-      `the .docx or .pdf to write, a path inside the working directory; a .pdf needs LibreOffice, which may take at most ${PDF_LIMITS.pdfTimeout / 1000} seconds`,
-    ),
-    style: z
-      .enum(STYLES)
-      .default('classic')
-      .describe('the look of the file: classic, or terminal like the preview'),
-    credits,
-  }),
+  input: INPUT.build,
   example: { out: 'cv.docx' },
   replace: 'always',
   check: ({ out, style, credits }) => [
@@ -106,7 +89,7 @@ export const build = effect({
 });
 
 /** The checked CV, with the credits when asked, and its page plan. */
-type Sheet = { loaded: Checked; plan: z.output<typeof Plan> };
+type Sheet = { loaded: Checked; plan: Plan };
 
 /**
  * The credits join the last page the CV fills without them, so the plan is made twice.

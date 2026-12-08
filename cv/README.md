@@ -15,8 +15,11 @@ that send a refusal of another folder here, such as `NO_CV` to `init`, stand in 
 
 - `init.ts`: creates an empty master CV from a name, a language and a person, and writes the
   shared placeholder photo when the data directory lacks it, or reads the one that stands there.
+- `init.schema.ts`: the input of `init`: the name of the new CV, its language and the person.
 - `list.ts`: lists the master CVs and says whether each fits its pages.
+- `list.schema.ts`: one CV of that list: its name, language and person, and whether it fits.
 - `show.ts`: shows the outline of one master CV, or one of its blocks in full.
+- `show.schema.ts`: the input and the answer of `show`: the outline, or the one block.
 - `issues.ts`: the refusal when a CV of that name already exists.
 
 ## Example

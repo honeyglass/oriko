@@ -12,12 +12,11 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['profile', 'set', '--profile', 'globex', '--cv', 'jane']);
  */
-import { Refused, existing, schema } from '@honeyglass/adx';
-import type { File, Issue } from '@honeyglass/adx';
 import { $try, trySync$ } from '@honeyglass/utils/ts';
-import { z } from 'zod';
+import { Refused, existing, schema } from '../core/adx.ts';
+import type { File, Issue } from '../core/adx.ts';
 import { check } from '../core/check.ts';
-import { Id, Profile } from '../core/cv.schema.ts';
+import { Profile } from '../core/cv.schema.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { profileFile, profileNames } from '../core/home.ts';
 import { below, oversized, placedEach, placedIn, within } from '../core/issues.ts';
@@ -27,11 +26,12 @@ import { effect } from '../core/options.ts';
 import { fileOf, fit } from '../core/place.ts';
 import * as lists from '../core/sources.ts';
 import * as issue from './issues.ts';
+import { Input } from './set.schema.ts';
 
 export const set = effect({
   description: 'stores the profile of one job posting, checked against its CV',
   global: false,
-  input: z.object({ profile: Id.describe('the name of the profile'), ...Profile.shape }),
+  input: Input,
   example: { profile: 'globex', cv: 'jane', blocks: { freelance: { hidden: true } } },
   values: { profile: existing(profileNames), cv: lists.cv },
   check: input => [...oversized(input), ...(namesAField(input) ? [] : [nothingToStore()])],

@@ -9,7 +9,7 @@
  *
  * @example program('soffice', { codes: { missing: issue.notInstalled, failed: issue.conversionFailed, … }, … });
  */
-import { code } from '@honeyglass/adx';
+import { code } from '../core/adx.ts';
 
 export const notInstalled = code(
   'NOT_INSTALLED',

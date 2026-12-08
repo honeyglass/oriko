@@ -11,7 +11,7 @@
  *
  * @example const pdf = await toPdf(docx);
  */
-import { program, runDir } from '@honeyglass/adx';
+import { program, runDir } from '../core/adx.ts';
 import { assets } from '../core/home.ts';
 import * as issue from './issues.ts';
 import { PDF_LIMITS } from './limits.ts';

@@ -7,7 +7,7 @@
  *
  * @example return [issue.nothingToStore.issue('The call names no field of the profile')];
  */
-import { code } from '@honeyglass/adx';
+import { code } from '../core/adx.ts';
 
 export const nothingToStore = code(
   'NOTHING_TO_STORE',

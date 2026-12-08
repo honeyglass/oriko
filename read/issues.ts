@@ -14,9 +14,9 @@
  *
  * @example return issue.atSource(issue.noText, source, 'The document holds no text');
  */
-import { code } from '@honeyglass/adx';
-import type { Code } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
+import { code } from '../core/adx.ts';
+import type { Code } from '../core/adx.ts';
 import type { Issues } from '../core/issues.ts';
 
 export type Role = 'posting' | 'notes' | 'resume';

@@ -13,9 +13,9 @@
  *
  * @example const read = await documentsOf({ posting: 'job.pdf', notes: [], resume: undefined });
  */
-import { Refused, remote } from '@honeyglass/adx';
-import type { Issue } from '@honeyglass/adx';
 import { $try } from '@honeyglass/utils/ts';
+import { Refused, remote } from '../core/adx.ts';
+import type { Issue } from '../core/adx.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import type { Issues } from '../core/issues.ts';
 import { readBounded } from './files.ts';

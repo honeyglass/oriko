@@ -135,6 +135,7 @@ export const Master = z.strictObject({
 export type Master = z.output<typeof Master>;
 
 export const NewCv = z.strictObject({ language, firstName: text, lastName: text, role: text });
+export type NewCv = z.output<typeof NewCv>;
 
 export const Profile = z.strictObject({
   cv: id.optional(),

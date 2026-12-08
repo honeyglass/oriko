@@ -10,38 +10,21 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['show', '--cv', 'jane', '--block', 'awards']);
  */
-import type { Step } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
-import { z } from 'zod';
-import { COLUMN, KINDS } from '../core/cv.limits.ts';
-import { Block, Id, Page, Text } from '../core/cv.schema.ts';
+import type { Step } from '../core/adx.ts';
+import { COLUMN } from '../core/cv.limits.ts';
+import type { Block } from '../core/cv.schema.ts';
 import { unknownBlock } from '../core/issues.ts';
 import { shownCv } from '../core/load.ts';
 import { read } from '../core/options.ts';
 import * as lists from '../core/sources.ts';
-
-// What a caller needs to pick a block: never its whole text.
-const Outline = z.object({
-  id: Id.describe('the id of the block'),
-  kind: z.enum(KINDS).describe('its kind'),
-  column: z.enum(['left', 'right']).describe('the column it stands in'),
-  section: Text.describe('the section it stands in'),
-  title: Text.optional().describe('its title'),
-  page: Page.optional().describe('the earliest page it may start on'),
-  hidden: z.boolean().optional().describe('whether it is hidden'),
-  items: z.number().describe('how many bullets or items the block holds'),
-});
+import { Input, Output } from './show.schema.ts';
 
 export const show = read({
   description: 'outlines a CV, or shows one block in full',
-  input: z.object({ block: Id.optional().describe('the id of one block to show in full') }),
+  input: Input,
   values: { block: lists.block },
-  output: z.object({
-    cv: z.string().optional().describe('the name of the CV, without --block'),
-    pages: Page.optional().describe('the pages the CV may fill, without --block'),
-    blocks: z.array(Outline).optional().describe('the outline, without --block'),
-    block: Block.optional().describe('the one block, with --block'),
-  }),
+  output: Output,
   run: async ({ cv, profile, block }, { refuse }) => {
     const chosen = await shownCv(cv, profile);
     if (Array.isArray(chosen)) return refuse(...chosen);

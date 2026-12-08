@@ -12,58 +12,26 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['read', '--resume', '/tmp/old-cv.docx']);
  */
-import { check, existing, schema } from '@honeyglass/adx';
-import type { File, FileWriter } from '@honeyglass/adx';
-import { z } from 'zod';
+import { check, existing, schema } from '../core/adx.ts';
+import type { File, FileWriter } from '../core/adx.ts';
 import { Id } from '../core/cv.schema.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { cvFile, cvNames, home, postingFile, profileNames } from '../core/home.ts';
 import type { Issues, Stored } from '../core/issues.ts';
 import { chosenName, cvField, noStoredCv, profileCvOf } from '../core/load.ts';
-import { cv, effect } from '../core/options.ts';
+import { effect } from '../core/options.ts';
 import * as lists from '../core/sources.ts';
 import { cleanText } from './clean.ts';
+import { Input } from './documents.schema.ts';
 import * as issue from './issues.ts';
-import { READ_LIMITS } from './limits.ts';
 import { documentsOf } from './sources.ts';
 import type { Document } from './sources.ts';
-
-// What each source may hold, so the schema names the limits before a call meets one.
-const SOURCE_LIMITS = `at most ${FILE_LIMITS.readBytes} bytes, the text of a Word file at most ${READ_LIMITS.documentBytes} bytes, a download at most ${READ_LIMITS.redirects} redirects and ${READ_LIMITS.downloadTimeout / 1000} seconds a try`;
 
 // The steps after it, to profile set, show and init, stand in cli/next.ts.
 export const read = effect({
   description: 'reads a posting, notes or an old CV from a file or an https URL',
   global: false,
-  input: z.object({
-    posting: z
-      .string()
-      .optional()
-      .describe(
-        `the job posting: a PDF, Word, HTML or text file, or an https:// URL; a relative path starts at the working directory; needs --profile beside it; ${SOURCE_LIMITS}`,
-      ),
-    notes: z
-      .array(z.string())
-      .default([])
-      .describe(
-        `notes on the career, a file or an https:// URL, kept beside the CV; may repeat; ${SOURCE_LIMITS}`,
-      ),
-    resume: z
-      .string()
-      .optional()
-      .describe(
-        `an old CV, a file or an https:// URL: its text is answered and stored nowhere; ${SOURCE_LIMITS}`,
-      ),
-    // Beside --posting the name becomes a file, so check() holds it to an id there; for notes it
-    // only picks a stored profile by its name, so any name a stored profile has passes.
-    profile: z
-      .string()
-      .optional()
-      .describe(
-        'the profile the posting belongs to, stored or a new name in lower-case words joined by hyphens; for notes, the stored profile that names their CV',
-      ),
-    cv,
-  }),
+  input: Input,
   // A path of this machine would stand in the schema, so the example names a posting of the
   // package, relative to its root. It stores the posting, since the test kit refuses --replace
   // on a call that stages no write.

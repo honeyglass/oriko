@@ -13,14 +13,13 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['init', '--cv', 'erika', '--input', input]);
  */
-import { existing } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
-import { z } from 'zod';
-import { Id, NewCv } from '../core/cv.schema.ts';
-import type { Master } from '../core/cv.schema.ts';
+import { existing } from '../core/adx.ts';
+import type { Master, NewCv } from '../core/cv.schema.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { assets, cvFile, cvNames, home } from '../core/home.ts';
 import { effect } from '../core/options.ts';
+import { Input } from './init.schema.ts';
 import * as issue from './issues.ts';
 
 const PLACEHOLDER = 'placeholder.png';
@@ -28,7 +27,7 @@ const PLACEHOLDER = 'placeholder.png';
 export const init = effect({
   description: 'creates a CV',
   global: false,
-  input: z.object({ cv: Id.describe('the name of the new CV'), ...NewCv.shape }),
+  input: Input,
   example: {
     cv: 'erika',
     language: 'de',
@@ -59,7 +58,7 @@ const shippedPlaceholder = () =>
     .bytes(FILE_LIMITS.photoBytes);
 
 // Two pages and an English contact title, the same defaults as the example; cv update changes both.
-function emptyCv(fields: z.output<typeof NewCv>): Master {
+function emptyCv(fields: NewCv): Master {
   const { language, ...person } = fields;
   return {
     language,

@@ -10,25 +10,15 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['cvs']);
  */
-import { Refused, paged } from '@honeyglass/adx';
 import { $try } from '@honeyglass/utils/ts';
-import { z } from 'zod';
+import { Refused, paged } from '../core/adx.ts';
 import { check } from '../core/check.ts';
-import { Language } from '../core/cv.schema.ts';
 import { cvFile, cvNames, home } from '../core/home.ts';
 import { noStoredCv, storedJson } from '../core/load.ts';
 import { list } from '../core/options.ts';
 import { pagePlan } from '../core/place.ts';
+import { Listed } from './list.schema.ts';
 import { show } from './show.ts';
-
-const Listed = z.object({
-  name: z.string().describe('the name of the CV'),
-  language: Language.optional().describe('its language, such as en'),
-  person: z.string().optional().describe('the first and the last name'),
-  fits: z.boolean().describe('whether it fits its pages'),
-  pages: z.number().optional().describe('the pages it fills, when it fits'),
-  issues: z.array(z.string()).optional().describe('the codes of what keeps it from fitting'),
-});
 
 // The step after it, profiles, lies in profile/ and stands in cli/next.ts.
 export const cvs = list({
