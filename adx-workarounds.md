@@ -119,7 +119,7 @@ adx's sketch of oriko.
   when `profiles/acme.posting.md` is a folder; a regular file `cvs` is `NOT_A_FOLDER`, kind fix,
   no path, "cvs is a file, not a folder" (measured). A CV is no longer read through a link inside
   the data folder, as decision 92 states; an entry that is no regular file counts as a CV (W63)
-- W7 core/options.ts:13
+- W7 core/options.ts:29
   gap: `--cv` and `--profile` are no global input, since a global field with a source would
   refuse the new name `init` takes (proto/oriko README "What does not fit yet")
   call: `oriko plan --cv jane`
@@ -129,9 +129,9 @@ adx's sketch of oriko.
   proposal: one command can take a global field without its source
   kind: workaround
   golden: no difference
-  open: decision 103 keeps `global: false` as the way for `init`; oriko has not moved `cv` and
-  `profile` to global input yet, a change of oriko alone; oriko `TODO.md` #30 tracks it (the
-  person, 2026-11-30)
+  closed: oriko moved `--cv` and `--profile` to global input on adx afce499 (2026-12-09), with
+  `global: false` on init, cvs, profiles, profile set, profile show and read; a `global: false`
+  command may have a field named like a global one
 - W8 core/sources.ts:17
   gap: a tool cannot give a code of adx a hint, and a value outside the list of a field is adx's
   `NOT_IN_LIST` (proto/oriko README "A value outside a list is `NOT_IN_LIST`")

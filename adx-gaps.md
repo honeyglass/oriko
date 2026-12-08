@@ -23,8 +23,8 @@ W16 to W18, W25, W34, W38, W50 and W59, and W61 to W66 log what decision 92 made
 open. Decisions 98 and 101 are built in adx 0103ea0, and oriko runs on it: the tool called alone
 takes `--home`, `profileOfCvChoices` and the thrown `Refused` of `core/sources.ts` are gone, and the
 log closes W9, W13, W26, W36, W42 and W55. Of gap 8, W5, W40 and W51 stay as taken losses (8e) and
-W8 waits for oriko's own code for no profile (8d); of gap 12, W7 waits for oriko's move to global
-input (103). The follow-up of 98 and decision 100 are built in adx
+W8 waits for oriko's own code for no profile (8d); of gap 12, W7 closed when oriko moved to global
+input on adx afce499 (2026-12-09, 103). The follow-up of 98 and decision 100 are built in adx
 390fe26, and oriko runs on it with no code of its own dropped, since oriko quoted no command and
 declares no remote: the log closes W56 and W67; W68 logs U+2800, which stays as itself, and W69 a
 combining mark and a number other than a decimal digit, which went as bytes; W10 waits for 105,
@@ -107,9 +107,9 @@ How to read the rest of this file:
 
 What oriko does when adx has a decision built: take the new adx, drop what "Falls away" names
 for the gap and the entries of `adx-workarounds.md` behind it, and compare with the golden calls.
-What only oriko changes, with no change of adx: a code for "no profile" as `NO_CV` is (8d), `cv`
-and `profile` as global input with `global: false` on `init` (12d), and the example of `read`
-from the seed (13b).
+What only oriko changes, with no change of adx: a code for "no profile" as `NO_CV` is (8d), and
+the example of `read` from the seed (13b); `cv` and `profile` became global input on adx afce499
+(2026-12-09, 12d).
 
 ## 1. A write follows a link at its target
 
@@ -408,10 +408,10 @@ tool must do is enforced by adx, not left to the author (`~/.claude/rules/no-ass
   handler still gets no path. No new name (`code.atRoot` is dropped). adx refuses at load a
   field that has the name of a root; to measure first whether it does so today. Ends W3, W4.
 - Gap 12d: no gap of adx. adx has `global({ input, values })` and `global: false` on a
-  command; W7 came from a note of the prototype that was taken over unchecked. oriko declares
-  `cv` and `profile` once as global input, and `init`, which takes a new name, says
-  `global: false` and declares its own `cv`. To measure first: a command with `global: false`
-  may have a field of the name of a global one. Ends W7; W55 ended with 12a.
+  command; W7 came from a note of the prototype that was taken over unchecked. oriko moved
+  `--cv` and `--profile` to global input on adx afce499 (2026-12-09), with `global: false` on
+  init, cvs, profiles, profile set, profile show and read; a `global: false` command may have a
+  field named like a global one. Ends W7; W55 ended with 12a.
 - Gap 13a: follows from gap 5, where input files lie in a root. `seed` of the test kit takes
   one folder per root, by the root's name: `{ seed: { home: '…', files: '…' } }`; this is its
   one form. A root without an entry starts empty, a valid state; a missing file shows as a
