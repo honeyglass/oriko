@@ -5,8 +5,6 @@ Open work on oriko, the CLI and its skill.
 
 ## Next
 
-- #17
-
 ## Bugs
 
 - [ ] #33 Place the patch issue of a profile at a key the profile does not hold under that profile, which caused it, not under `cv` (added 2026-12-01)
@@ -16,8 +14,7 @@ Open work on oriko, the CLI and its skill.
 
 ## Tools
 
-- [ ] #28 Move the folder README tool of tools/readmes/ into @honeyglass/utils and use it in every repository under honeyglass/, all of which follow the layout of oriko and of lean-code's make-repo; enforce it locally, such as through lint-staged, and in CI once utils ships it; each repository passes its own settings, today 'OPTIONS' in 'tools/readmes/update.ts': the folders without a README ('skip') and the extra pages whose links it checks ('pages'); after #27 (added 2026-11-19)
-      after:#27
+- [ ] #28 Move the folder README tool of tools/readmes/ into @honeyglass/utils and use it in every repository under honeyglass/, all of which follow the layout of oriko and of lean-code's make-repo; enforce it locally, such as through lint-staged, and in CI once utils ships it; each repository passes its own settings, today 'OPTIONS' in 'tools/readmes/update.ts': the folders without a README ('skip') and the extra pages whose links it checks ('pages') (added 2026-11-19)
       'tools/readmes/'
 
 ## Migration to adx
@@ -33,7 +30,6 @@ Open work on oriko, the CLI and its skill.
 
 ## Community
 
-- [x] #17 Add a code of conduct and a contributing guide, like CODE_OF_CONDUCT.md and CONTRIBUTING.md of tstyche (https://github.com/tstyche/tstyche), which GitHub shows as tabs beside the README (added 2026-11-19, done 2026-11-19)
 - [ ] #20 Add issue templates in .github/ISSUE_TEMPLATE/, such as a bug report and a feature request, so an issue opened before a feature, as CONTRIBUTING.md asks, has the facts a maintainer needs (added 2026-11-19)
 - [ ] #21 Add a pull request template, .github/pull_request_template.md, whose sections match the checklist of CONTRIBUTING.md (added 2026-11-19)
 - [ ] #22 Add SUPPORT.md: where to get help with oriko (added 2026-11-19)
@@ -44,20 +40,12 @@ Open work on oriko, the CLI and its skill.
 
 ## Skills
 
-- [x] #27 Move adx-cli into its own repository and npm package @honeyglass/skills, as adx/cli, beside the later adx/mcp and adx/api (added 2026-11-19, done 2026-11-19)
-      '.claude/skills/adx-cli/'
-
 ## README
 
 - [ ] #15 Record a short video of a test run in the terminal, an agent building the terminal preview of a CV, and show it on the README page (added 2026-11-18)
-- [x] #16 Show in the README, as an example of a very fast start, how to ask ChatGPT or Claude, which know your history, for a text about you (what you like, what you do, what you work on) and hand that text to the agent to build a CV from (added 2026-11-18, done 2026-11-19)
-      'docs/good-to-know.md'
 
 ## Structure
 
-- [x] #13 Cut the folders by feature instead of by layer, as the Fable plan of 2026-11-18 proposes: core/ holds only what several features share (errors, CV schema and check, page plan, files, data folder), the looks become classic/, terminal/ and pdf/, the commands move to cv/, profile/, edit/ and read/, cli/run.ts splits into the shell's files, baselines/ moves to tools/baselines/; bin/oriko.ts stays, behavior stays, tests green after every commit (added 2026-11-18, done 2026-11-18)
-      'cli/run.ts', 'install.sh'
-- [x] #14 Collect the issues of each folder in its own issues.ts, the way each Go package has its errors.go: every issue a function in camelCase, a code as an UPPER_CASE constant only where another file compares it, and callers import the file as a namespace, so every call reads issue.tooManyRedirects(); the shared Issue shape and rejected() stay in core/errors.ts (added 2026-11-18, done 2026-11-18)
 - [ ] #35 Bring oriko in line with the new layout rule '~/.claude/rules/ecmascript/layout.md' (rewritten 2026-12-07 with oriko as its base): an `index.ts` per folder, imported as `#<folder>` through `"imports": { "#*": "./*/index.ts" }` in 'package.json', in place of the file imports across folders; check 'core/errors.ts' against "one `issues.ts` per folder". The restructuring may later be done by a skill that takes layout.md as its base, so wait for that skill or ask the person before moving files by hand. Order (the person, 2026-12-07): after the migration to the renamed adx and its follow-up work, together with adx TODO #37, and only where oriko still differs from layout.md; lean-code-next is already built this way (added 2026-12-07)
       Plan: '~/src/github.com/honeyglass/lean-code-next/plannings/architecture/layout-merge.md' section "Decided by the person"
       'package.json', 'core/errors.ts', 'tests/api/layout.api.spec.ts'
@@ -78,8 +66,6 @@ Open work on oriko, the CLI and its skill.
 - [ ] #6 Add a one-line installer for Windows, like install.sh for macOS and Linux (added 2026-11-17)
       'install.sh'
 - [ ] #7 Create a CV from a LinkedIn export or a JSON Resume file (added 2026-11-17)
-- [x] #8 Add 'pnpm baselines:update' for the showcase examples, the references the tests compare against: a 'google.json' beside each Google PDF holds the sha256 of the .docx it came from; when the committed .docx changes, the command uploads it through the gws CLI, exports the PDF, renders the PNGs and writes the new hash, and a test fails while a hash does not match its .docx; no browser control, no '--engine' option for users (added 2026-11-17, done 2026-11-18)
-      'package.json', 'examples/showcase', 'tests/api/pdf.api.spec.ts', 'tests/api/run.api.spec.ts'
 - [ ] #9 Publish oriko on npm, where the name is still free (added 2026-11-17)
       'package.json'
 - [ ] #10 Add an MCP server as a wrapper around the oriko CLI (added 2026-11-17)

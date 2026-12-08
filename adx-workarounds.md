@@ -2262,9 +2262,9 @@ work stops only when an approach cannot work at all, and everything else is deci
   reason: the kind of a refusal comes from the declaration of its code now, and the rest from
   adx; a field no caller reads would be tested for nothing. A system error only the person
   solves holds no issue, and its cause goes to adx whole
-- D29, before adx package 1 (the build of the gaps, adx `TODO.md` #25)
-  question: adx `TODO.md` #25 names four measurements to make before the gaps are built. What
-  did they show, and what follows
+- D29, before adx package 1 (the build of the gaps, adx cdb7588)
+  question: the adx todo item of the gap build (cdb7588) named four measurements to make
+  before the gaps are built. What did they show, and what follows
   variants: none; a measurement holds or fails, and a failed one goes back to the person
   choice: 97 holds: adx refuses a field with the name of a root at load today (`DECLARATION`,
   `clashes()` in adx `src/command/runner.ts`), so 97 needs no new code for it. 102 holds:

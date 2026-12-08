@@ -39,7 +39,7 @@ and W60 keep kind ask as a taken loss, since 94 keeps a system error at a stored
 taken limit. W70, where the CV only a profile names stands, is closed by the coordinator's
 variant (b): at `profile`, the field that named it. Every gap is built, as the paragraphs below
 say. What adx gets stood in adx, https://github.com/honeyglass/adx/blob/aac7352/design/decisions.md,
-decisions 92 to 106: that file was the one source for the API. adx `TODO.md` #25 built them, after the measurements it names. This file keeps what belongs to oriko: the gaps, the entries behind them and what oriko
+decisions 92 to 106: that file was the one source for the API. adx built them (cdb7588), after the measurements its todo item named. This file keeps what belongs to oriko: the gaps, the entries behind them and what oriko
 drops.
 
 Decisions 94 and 104, and the parts of 96 for a path field, are built in adx 9de3e5c, and oriko
