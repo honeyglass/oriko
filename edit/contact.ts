@@ -7,7 +7,7 @@
  */
 import { effect } from '@honeyglass/adx';
 import { oversized } from '../core/issues.ts';
-import { cvValues } from '../core/sources.ts';
+import * as lists from '../core/sources.ts';
 import { apply } from './apply.ts';
 import { INPUT } from './edit.schema.ts';
 import { saved } from './save.ts';
@@ -16,7 +16,7 @@ export const add = effect({
   description: 'adds a contact line',
   input: INPUT['contact add'],
   example: { value: { icon: 'mail', lines: ['jane@example.org'] } },
-  values: { cv: cvValues },
+  values: { cv: lists.cv },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
@@ -29,7 +29,7 @@ export const update = effect({
   description: 'changes a contact line',
   input: INPUT['contact update'],
   example: { index: 0, value: { lines: ['jane@example.org'] } },
-  values: { cv: cvValues },
+  values: { cv: lists.cv },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
@@ -42,7 +42,7 @@ export const remove = effect({
   description: 'removes a contact line',
   input: INPUT['contact remove'],
   example: { index: 0 },
-  values: { cv: cvValues },
+  values: { cv: lists.cv },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
@@ -55,7 +55,7 @@ export const move = effect({
   description: 'moves a contact line',
   input: INPUT['contact move'],
   example: { index: 1, to: 0 },
-  values: { cv: cvValues },
+  values: { cv: lists.cv },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {

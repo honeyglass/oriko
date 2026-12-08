@@ -26,11 +26,11 @@ test('refuses a system the release table has no archive for, before any download
 });
 
 test('refuses an archive whose sha256 differs, and keeps nothing of it', async () => {
-  const folder = cache();
+  const directory = cache();
   const refusal = await refusalOf(
-    gwsProgram(folder, 'darwin-arm64', async () => new TextEncoder().encode('not gws')),
+    gwsProgram(directory, 'darwin-arm64', async () => new TextEncoder().encode('not gws')),
   );
   assert.deepEqual([refusal?.kind, refusal?.step], ['ask', 'baselines']);
-  assert.equal(existsSync(join(folder, 'gws-0.22.5-darwin-arm64')), false);
-  rmSync(folder, { recursive: true });
+  assert.equal(existsSync(join(directory, 'gws-0.22.5-darwin-arm64')), false);
+  rmSync(directory, { recursive: true });
 });

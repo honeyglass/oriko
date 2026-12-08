@@ -10,7 +10,7 @@
  */
 import { effect } from '@honeyglass/adx';
 import { oversized } from '../core/issues.ts';
-import { cvValues } from '../core/sources.ts';
+import * as lists from '../core/sources.ts';
 import { apply } from './apply.ts';
 import { INPUT } from './edit.schema.ts';
 import { saved } from './save.ts';
@@ -19,7 +19,7 @@ export const add = effect({
   description: 'adds a bullet, a skill or an entry to a block',
   input: INPUT['item add'],
   example: { block: 'libraries', value: 'Vitest' },
-  values: { cv: cvValues },
+  values: { cv: lists.cv },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
@@ -32,7 +32,7 @@ export const update = effect({
   description: 'changes one item of a block',
   input: INPUT['item update'],
   example: { block: 'libraries', index: 0, value: 'Express' },
-  values: { cv: cvValues },
+  values: { cv: lists.cv },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
@@ -45,7 +45,7 @@ export const remove = effect({
   description: 'removes one item of a block',
   input: INPUT['item remove'],
   example: { block: 'libraries', index: 0 },
-  values: { cv: cvValues },
+  values: { cv: lists.cv },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
@@ -58,7 +58,7 @@ export const move = effect({
   description: 'moves one item inside its block',
   input: INPUT['item move'],
   example: { block: 'libraries', index: 1, to: 0 },
-  values: { cv: cvValues },
+  values: { cv: lists.cv },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {

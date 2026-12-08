@@ -21,7 +21,7 @@ import { cvFile, cvNames, home, postingFile, profileNames } from '../core/home.t
 import type { Issues, Stored } from '../core/issues.ts';
 import { chosenName, cvField, noStoredCv, profileCvOf } from '../core/load.ts';
 import { cv } from '../core/options.ts';
-import { cvValues } from '../core/sources.ts';
+import * as lists from '../core/sources.ts';
 import { cleanText } from './clean.ts';
 import * as issue from './issues.ts';
 import { READ_LIMITS } from './limits.ts';
@@ -67,7 +67,7 @@ export const read = effect({
   // package, relative to its root. It stores the posting, since the test kit refuses --replace
   // on a call that stages no write.
   example: { posting: 'examples/showcase/go-e-senior-backend/posting.md', profile: 'acme' },
-  values: { profile: existing(profileNames), cv: cvValues },
+  values: { profile: existing(profileNames), cv: lists.cv },
   check: ({ posting, notes, resume, profile }) => [
     ...(posting === undefined && notes.length === 0 && resume === undefined
       ? [

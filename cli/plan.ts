@@ -10,14 +10,14 @@ import { z } from 'zod';
 import { atFields, checked } from '../core/load.ts';
 import { cv, profile } from '../core/options.ts';
 import { Plan, place } from '../core/place.ts';
-import { cvValues, profileValues } from '../core/sources.ts';
+import * as lists from '../core/sources.ts';
 import { build, preview } from './build.ts';
 
 export const plan = read({
   description: 'places every block on the pages',
   input: z.object({ cv, profile }),
   example: {},
-  values: { cv: cvValues, profile: profileValues },
+  values: { cv: lists.cv, profile: lists.profile },
   output: Plan,
   run: async ({ cv, profile }, { refuse }) => {
     const loaded = await checked(cv, profile, atFields);

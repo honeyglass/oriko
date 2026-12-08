@@ -28,13 +28,13 @@ export type Stale = { example: string; docx: string; reason: 'missing' | 'change
 export async function staleBaselines(showcase: string) {
   const stale: Stale[] = [];
   for (const example of (await readdir(showcase)).sort()) {
-    const folder = join(showcase, example);
-    const manifest = await manifestOf(folder);
-    const files = (await readdir(folder)).filter(file => file.endsWith('.docx')).sort();
+    const directory = join(showcase, example);
+    const manifest = await manifestOf(directory);
+    const files = (await readdir(directory)).filter(file => file.endsWith('.docx')).sort();
     for (const docx of files) {
       const recorded = manifest[docx];
       if (recorded === undefined) stale.push({ example, docx, reason: 'missing' });
-      else if (recorded !== (await hashOf(join(folder, docx))))
+      else if (recorded !== (await hashOf(join(directory, docx))))
         stale.push({ example, docx, reason: 'changed' });
     }
   }
@@ -49,12 +49,12 @@ export async function hashOf(path: string) {
 }
 
 /**
- * @param folder - one example directory
+ * @param directory - one example directory
  * @returns its google.json, or an empty one when the file is missing
  * @throws RefusalError when the file is no sha256 per .docx
  */
-export async function manifestOf(folder: string): Promise<Manifest> {
-  const path = join(folder, MANIFEST);
+export async function manifestOf(directory: string): Promise<Manifest> {
+  const path = join(directory, MANIFEST);
   const text = await $try(readFile(path, 'utf8'), { or: '{}', expected: isMissing });
   const parsed = Manifest.safeParse(JSON.parse(text));
   if (parsed.success) return parsed.data;

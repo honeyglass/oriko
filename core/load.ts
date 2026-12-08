@@ -6,7 +6,7 @@
  * names the CV.
  * noStoredCv, chosenName, cvName: the issue of a data directory without a CV, and the CV a call
  * works on, with a profile or without one.
- * storedParsed, storedCv: a stored CV or profile checked against its schema, and the CV a call
+ * parseStored, storedCv: a stored CV or profile checked against its schema, and the CV a call
  * names.
  * shownCv: the CV `--cv` or a profile names, past its schema, with the profile not applied.
  * cvOf, profileCvOf, storedJson: the CV a profile names in its field cv, the CV a stored profile
@@ -106,16 +106,16 @@ export const storedJson = (file: File) => file.json(FILE_LIMITS.inputBytes, z.un
  * @returns the file's value, past its schema; INVALID_INPUT below the field, with the command of
  *   its schema
  */
-export async function storedParsed(field: 'cv', file: File): Promise<Master | Issues<'cv'>>;
-export async function storedParsed(
+export async function parseStored(field: 'cv', file: File): Promise<Master | Issues<'cv'>>;
+export async function parseStored(
   field: 'profile',
   file: File,
 ): Promise<Profile | Issues<'profile'>>;
-export async function storedParsed(
+export async function parseStored(
   field: Stored,
   file: File,
 ): Promise<Master | Profile | Issues<Stored>>;
-export async function storedParsed(field: Stored, file: File) {
+export async function parseStored(field: Stored, file: File) {
   const parsed = SCHEMAS[field].safeParse(await storedJson(file));
   if (parsed.success) return parsed.data;
   return placedEach(schemaIssues(parsed.error, []), found => below(field, found));
@@ -140,7 +140,7 @@ export async function storedCv(
   if (names.length === 0) return [noStoredCv()];
   const name = cvName(names, cv);
   if (typeof name !== 'string') return name;
-  const master = await storedParsed('cv', cvFile(name, 'cv'));
+  const master = await parseStored('cv', cvFile(name, 'cv'));
   return Array.isArray(master) ? master : { name, master };
 }
 
@@ -162,7 +162,7 @@ export async function shownCv(
   const fromProfile = await profileCvOf(profile, 'profile');
   const name = chosenName(names, cv, fromProfile);
   if (typeof name !== 'string') return name;
-  const master = await storedParsed('cv', cvFile(name, cvField(cv, fromProfile)));
+  const master = await parseStored('cv', cvFile(name, cvField(cv, fromProfile)));
   return Array.isArray(master) ? master : { name, master };
 }
 

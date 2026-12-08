@@ -25,7 +25,7 @@ import type { Checked } from '../core/load.ts';
 import { cv, profile } from '../core/options.ts';
 import { fileOf, place } from '../core/place.ts';
 import type { Plan } from '../core/place.ts';
-import { cvValues, profileValues } from '../core/sources.ts';
+import * as lists from '../core/sources.ts';
 import { toPdf } from '../pdf/convert.ts';
 import { PDF_LIMITS } from '../pdf/limits.ts';
 import { withCredits } from '../terminal/credits.ts';
@@ -47,7 +47,7 @@ export const preview = read({
   description: 'draws the pages in the terminal',
   input: z.object({ cv, profile, credits }),
   example: {},
-  values: { cv: cvValues, profile: profileValues },
+  values: { cv: lists.cv, profile: lists.profile },
   output: z.object({ preview: multiline().describe('the pages, 84 characters wide') }),
   run: async ({ cv, profile, credits }, { refuse }) => {
     const sheet = await planned(cv, profile, credits);
@@ -73,7 +73,7 @@ export const build = effect({
     credits,
   }),
   example: { out: 'cv.docx' },
-  values: { cv: cvValues, profile: profileValues },
+  values: { cv: lists.cv, profile: lists.profile },
   replace: 'always',
   check: ({ out, style, credits }) => [
     ...(OUTPUTS.some(extension => out.path.endsWith(extension))

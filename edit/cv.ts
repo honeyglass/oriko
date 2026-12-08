@@ -9,7 +9,7 @@
  */
 import { effect } from '@honeyglass/adx';
 import { oversized } from '../core/issues.ts';
-import { cvValues } from '../core/sources.ts';
+import * as lists from '../core/sources.ts';
 import { apply } from './apply.ts';
 import { INPUT } from './edit.schema.ts';
 import { saved } from './save.ts';
@@ -18,7 +18,7 @@ export const update = effect({
   description: 'changes the language, the pages, the person or the contact title',
   input: INPUT['cv update'],
   example: { language: 'de' },
-  values: { cv: cvValues },
+  values: { cv: lists.cv },
   check: oversized,
   replace: false,
   plan: async (input, { files, refuse }) => {
