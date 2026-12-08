@@ -405,3 +405,38 @@ Same rule for oriko's CI.
 - Checks (coordinator, 21:20): `pnpm readmes`, `pnpm typecheck`, `pnpm run format:check` pass. `pnpm test` in the repository: 323 pass, 2 fail, both only the dry-run probe "changed .git" of the watched repository (see above); in a fresh rsync copy: 329 tests, 325 pass, 0 fail, 4 todo, tstyche 17 of 17.
 - oriko TODO #35 gained the order: after this migration and its follow-up, together with adx TODO #37.
 - Commit on branch adx-rename: 2bc9a83 refactor!: follow the renamed adx (89 files plus the two icons).
+- Commit on branch adx-rename: 7854b73 docs: log the adx rename and the open points (this file, as it stood then; later lines are uncommitted).
+- Push of adx-rename failed twice (2026-12-07, about 21:25): `sign_and_send_pubkey: signing failed for RSA "~/.ssh/id_rsa_github_home_serkan.pub" from agent: agent refused operation` and `Permission denied (publickey)`. The adx push at 20:31 went through with the same key, so the SSH agent now refuses, likely waiting for a confirmation on the machine. The coordinator did not go around it through another access (such as the gh token over https). The branch is committed locally only; the pull request is not opened, and oriko's CI has not run.
+- For the person in the morning: unlock the SSH agent, then `git -C ~/src/github.com/honeyglass/oriko push -u origin adx-rename` and open the pull request (title "refactor!: follow the renamed adx", body = the message of 2bc9a83), or let the coordinator do it.
+
+# Part 7: for the person in the morning, in short
+
+1. Push oriko's branch adx-rename and open its pull request (the SSH agent refused at night).
+2. Names built without agreement (adx): `Received`, `'pending'`, `outputFrom`, the local `existing` in ask.ts (Part 5).
+3. Points from review-fixes (adx): "listing" with two meanings (recommendation B), `response` twice in exchange.ts, `HttpAnswer`, the German "`label` ist das Wort für …", `path` in node/run.ts (Part 5).
+4. `src/node/serve.ts` `answer: Answer` (Part 5).
+5. oriko: names built without agreement (pdfTimeout, downloadTimeout, storedParsed, SCHEMAS, schemaAt, cvValues and its siblings, exitCode in call(), "data directory", the icon `package`), the "Built with" text, the folder/directory split, the locals `folder` and `DATA_FOLDER` (Part 6 and the coordinator's scratchpad `rename/report-oriko-1.md`).
+6. adx test kit: leave `.git` out of the watched working directory, so a tool that polls git cannot fail the dry-run probe (Part 6).
+7. Then: honeyglass/skills `rules.md` (theme 7.3) and the adx README rule lines (7.4); later adx TODO #37 and oriko #35 (layout), ~/TODO.md #112 (utils `kind`) and #113 (readmes everywhere).
+
+# Part 8: oriko-1, names used without agreement and unsure places (copied from its report)
+
+
+Each name below has one alternative and what the search found.
+
+- **`pdf/limits.ts:10` `pdfTimeout` (ms)** and **`read/limits.ts:14` `downloadTimeout`**. Alternative: `pdfMilliseconds` / `downloadMilliseconds`. Search: only `TIMEOUT_MS` in `tests/utils/behavior.ts:39`, plus adx's `timeout` option.
+- **`core/load.ts:118` `storedParsed`** (was `storedShape`). Alternative: `storedValid`. Search: no other exported `*Parsed`; only `parsed` locals (`core/check.ts:28`, `core/load.ts:119`).
+- **`core/issues.ts:131` `SCHEMAS`** (was `SHAPE`). It is plural because it holds two schemas, and that keeps it clear of the old code name `SCHEMA`. Alternative: `STORED_SCHEMAS`. Search: adx's `schemas` option in `cli/oriko.ts`.
+- **`core/issues.ts:165` `schemaAt`**. Alternative: `schemaOf`. Search: nothing else is named `schema*` there.
+- **`core/sources.ts:16`, `:18`, `:29` `cvValues`, `profileValues`, `blockValues`**, and **`profile/show.ts:41` `shownValues`**. Alternative: `cvPossibleValues` and so on. Search: adx's guide uses `languageValues`. oriko's `cvNames` and `profileNames` in `core/home.ts` are plain name lists, a different thing.
+- **`exitCode` in `call()` (`tests/utils/cli.ts:81`) and in the behavior record (`tests/utils/behavior.ts:258`)**, and the record field `{ directory: true }` (`:248`). Alternative: keep `exit` and `folder`. Search: the value comes from spawnSync's `status`.
+- **"data directory"** in user-visible messages, such as `core/load.ts:183` "The data directory holds no CV", and the folder/directory split from section 2. Alternative: "directory" everywhere, including the repository folders, as adx did in its own `CLAUDE.md` and `CONTRIBUTING.md`.
+- **Icon `brand/icons/package*.svg`**. Alternative: reuse `puzzle`. The person should also read the "Built with" wording and its place.
+- **Unsure places:**
+  - The limit texts keep "seconds" by dividing the milliseconds (`cli/build.ts:67`, `read/documents.ts:32`).
+  - "address" → "URL" also covers the CV link message `core/cv.schema.ts:37` ("Expected an https:// URL"), which is not an adx text.
+  - "still requires" in `docs/cli.md:24` and `:130`.
+  - "an invalid input" in `SKILL.md:227`.
+  - "values of any form" in `core/issues.ts:152`.
+- **Test-local names (no agreement needed):** `issueOf`, `invalid`, `expected`, and the locals `requires` and `action` in `run.api.spec.ts`.
+
