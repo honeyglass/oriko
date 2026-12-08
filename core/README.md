@@ -8,9 +8,9 @@ which block stands on which page, each block whole, with heights estimated from 
 classic and the terminal style (`--style`) both build on that plan, so the preview and the files
 always agree.
 
-It also holds what several features need alike: finding the data directory, the fields `--cv` and
-`--profile`, and the codes several features raise. `core/` imports nothing
-from the other folders, so every feature can rely on it.
+It also holds what several features need alike: finding the data directory, `--cv` and
+`--profile`, which most commands take, and the codes several features raise. `core/` imports
+nothing from the other folders, so every feature can rely on it.
 
 ## Modules
 
@@ -37,10 +37,12 @@ from the other folders, so every feature can rely on it.
 - `load.ts`: reads the CV and the profile a command on adx names, picks the CV and checks both,
   with a refusal of either file at its field, or at the data directory in a list; it also reads the
   CV an edit changes, a new profile belongs to, or `show` outlines.
-- `options.ts`: describes the fields `--cv` and `--profile`, with the one text each has.
+- `options.ts`: declares `--cv` and `--profile` once, as the input most commands share, with the
+  one text each has, and gives the features the three kinds of command that take it.
 - `place.ts`: plans the pages: it puts each block whole on a page, or names the blocks that do not
   fit; it describes the plan as a schema, decides which of the two files an issue lies in, the
-  issue of the photo included, and says whether a CV an edit changed still fits its pages.
+  issue of the photo included, and says whether a CV an edit changed still fits its pages, with
+  the profile the call names.
 - `sources.ts`: lists the stored CVs and profiles, the values `--cv` and `--profile` take, and
   the blocks of one CV, the values of `--block`, or refuses with what keeps that CV from being read.
 
@@ -67,16 +69,16 @@ field that names the file. An edit answers what does not fit as data, read back 
 - **Used by:**
   - [classic/](../classic/README.md): imports `cv.limits.ts`, `cv.schema.ts`, `files.limits.ts`,
     `home.ts`, `issues.ts`, `load.ts`, `measure.ts`, `metrics.ts`, `options.ts`, `place.ts`,
-    `sources.ts`, `zip.ts`
+    `zip.ts`
   - [cli/](../cli/README.md): imports `cv.schema.ts`, `files.limits.ts`, `home.ts`, `issues.ts`,
-    `load.ts`, `options.ts`, `place.ts`, `sources.ts`
+    `load.ts`, `options.ts`, `place.ts`
   - [cv/](../cv/README.md): imports `check.ts`, `cv.limits.ts`, `cv.schema.ts`, `files.limits.ts`,
     `home.ts`, `issues.ts`, `load.ts`, `options.ts`, `place.ts`, `sources.ts`
   - [edit/](../edit/README.md): imports `check.ts`, `cv.limits.ts`, `cv.schema.ts`,
-    `files.limits.ts`, `home.ts`, `issues.ts`, `load.ts`, `options.ts`, `place.ts`, `sources.ts`
+    `files.limits.ts`, `home.ts`, `issues.ts`, `load.ts`, `options.ts`, `place.ts`
   - [pdf/](../pdf/README.md): imports `home.ts`
   - [profile/](../profile/README.md): imports `check.ts`, `cv.schema.ts`, `files.limits.ts`,
-    `home.ts`, `issues.ts`, `load.ts`, `place.ts`, `sources.ts`
+    `home.ts`, `issues.ts`, `load.ts`, `options.ts`, `place.ts`, `sources.ts`
   - [read/](../read/README.md): imports `cv.schema.ts`, `files.limits.ts`, `home.ts`, `issues.ts`,
     `load.ts`, `options.ts`, `sources.ts`
   - [terminal/](../terminal/README.md): imports `cv.limits.ts`, `cv.schema.ts`, `metrics.ts`,

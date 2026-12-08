@@ -211,6 +211,24 @@ test('a CV is chosen by --cv, by the profile, or as the only one', async () => {
     'CV_MISMATCH',
   ]);
   assert.deepEqual((await call(space, ['plan', '--cv', 'nobody'])).codes, ['NOT_IN_LIST']);
+  // An edit picks its CV the same way.
+  const edit = ['cv', 'update', '--input', JSON.stringify({ pages: 2 }), '--dry-run'];
+  assert.deepEqual((await call(space, edit)).codes, ['CV_REQUIRED']);
+  const byProfile = await call(space, [...edit, '--profile', 'acme']);
+  assert.equal(Edited.parse(byProfile.answer.result).file, 'cvs/jane.json');
+  assert.deepEqual((await call(space, [...edit, '--profile', 'acme', '--cv', 'erika'])).codes, [
+    'CV_MISMATCH',
+  ]);
+  // A refused write stands at the field that named the CV, as a refused read does.
+  chmodSync(join(space.home, 'cvs'), 0o555);
+  const write = ['cv', 'update', '--input', JSON.stringify({ language: 'de' })];
+  const refusedAt = async (argv: string[]) =>
+    (await call(space, argv)).answer.issues?.map(issue => [issue.code, issue.path]);
+  assert.deepEqual(await refusedAt([...write, '--profile', 'acme']), [
+    ['SYSTEM_REFUSED', 'profile'],
+  ]);
+  assert.deepEqual(await refusedAt([...write, '--cv', 'jane']), [['SYSTEM_REFUSED', 'cv']]);
+  chmodSync(join(space.home, 'cvs'), 0o755);
 });
 
 // The field that named a CV is where a refusal of its file stands, so the caller sees which value
@@ -602,12 +620,12 @@ test('photo set reads a picture below the home directory or --files, and nothing
   );
   assert.deepEqual(
     [fromHome.ok, fromHome.next?.[0]?.command],
-    [true, `oriko photo set --file ${below} --profile acme --home ${space.home}`],
+    [true, `oriko photo set --profile acme --file ${below} --home ${space.home}`],
   );
   const moved = await call(space, [...acme, below, '--files', person]);
   assert.deepEqual(
     [moved.exitCode, moved.answer.next?.[0]?.command],
-    [0, `oriko photo set --file ${below} --profile acme --home ${space.home} --files ${person}`],
+    [0, `oriko photo set --profile acme --file ${below} --home ${space.home} --files ${person}`],
   );
   const outside = await call(space, [...acme, below]);
   const [refused] = outside.answer.issues ?? [];
@@ -740,6 +758,51 @@ test('an edit that overfills the pages is written, and names no step to build', 
   assert.equal(
     readFileSync(join(space.home, 'cvs', 'jane.json'), 'utf8').includes('"pages": 1'),
     true,
+  );
+});
+
+// With --profile, an edit fits as plan places the CV, the profile applied. A profile that no
+// longer fits the edited CV leaves the edit standing and leads to plan, which names the fix.
+test('an edit with --profile answers whether the CV fits with the profile', async () => {
+  const space = workspace();
+  // short hides the blocks of both columns that land after page 1.
+  const late = ['campus', 'freelance', 'cedar', 'languages', 'interests', 'awards'];
+  const blocks = Object.fromEntries(late.map(id => [id, { hidden: true }]));
+  writeFileSync(join(space.home, 'profiles', 'short.json'), JSON.stringify({ cv: 'jane', blocks }));
+  const outcome = async (argv: string[]) => {
+    const { exitCode, answer } = await call(space, argv);
+    const { fits, layout } = Edited.parse(answer.result);
+    const codes = z.array(z.object({ code: z.string() })).parse(layout);
+    const steps = answer.next?.map(step => step.command);
+    return [exitCode, fits, codes.map(found => found.code), steps];
+  };
+  // Over its pages alone, the CV fits one page with short.
+  const shorter = ['cv', 'update', '--input', '{"pages":1}', '--dry-run'];
+  assert.deepEqual((await outcome(shorter)).slice(0, 2), [0, false]);
+  assert.deepEqual((await outcome([...shorter, '--profile', 'short']))[1], true);
+  const fitting = ['block', 'remove', '--profile', 'acme', '--input', '{"id":"awards"}'];
+  assert.deepEqual(await outcome(fitting), [
+    0,
+    true,
+    [],
+    [
+      `oriko preview --profile acme --home ${space.home}`,
+      `oriko build --profile acme --home ${space.home}`,
+    ],
+  ]);
+  const hidden = ['block', 'remove', '--profile', 'acme', '--input', '{"id":"freelance"}'];
+  assert.deepEqual(await outcome(hidden), [
+    0,
+    false,
+    ['UNKNOWN_BLOCK'],
+    [`oriko plan --profile acme --home ${space.home}`],
+  ]);
+  const master = readFileSync(join(space.home, 'cvs', 'jane.json'), 'utf8');
+  assert.equal(master.includes('"freelance"'), false);
+  const plan = await call(space, ['plan', '--profile', 'acme']);
+  assert.deepEqual(
+    plan.answer.issues?.map(found => [found.code, found.path]),
+    [['UNKNOWN_BLOCK', 'profile.blocks.freelance']],
   );
 });
 

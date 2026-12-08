@@ -10,7 +10,6 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['show', '--cv', 'jane', '--block', 'awards']);
  */
-import { read } from '@honeyglass/adx';
 import type { Step } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
 import { z } from 'zod';
@@ -18,7 +17,7 @@ import { COLUMN, KINDS } from '../core/cv.limits.ts';
 import { Block, Id, Page, Text } from '../core/cv.schema.ts';
 import { unknownBlock } from '../core/issues.ts';
 import { shownCv } from '../core/load.ts';
-import { cv, profile } from '../core/options.ts';
+import { read } from '../core/options.ts';
 import * as lists from '../core/sources.ts';
 
 // What a caller needs to pick a block: never its whole text.
@@ -35,12 +34,8 @@ const Outline = z.object({
 
 export const show = read({
   description: 'outlines a CV, or shows one block in full',
-  input: z.object({
-    cv,
-    profile,
-    block: Id.optional().describe('the id of one block to show in full'),
-  }),
-  values: { cv: lists.cv, profile: lists.profile, block: lists.block },
+  input: z.object({ block: Id.optional().describe('the id of one block to show in full') }),
+  values: { block: lists.block },
   output: z.object({
     cv: z.string().optional().describe('the name of the CV, without --block'),
     pages: Page.optional().describe('the pages the CV may fill, without --block'),
@@ -59,8 +54,7 @@ export const show = read({
     return { block: found };
   },
   // The step names this command itself, so the function says its type (adx guide, "Known limits").
-  next: (out, { cv, profile }): Step[] =>
-    out.block === undefined ? [show.step({ cv, profile }).requires('block')] : [],
+  next: (out): Step[] => (out.block === undefined ? [show.step().requires('block')] : []),
 });
 
 const outline = (block: Block) => ({

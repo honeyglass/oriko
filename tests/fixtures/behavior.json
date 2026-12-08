@@ -399,16 +399,16 @@
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
                 "properties": {
-                  "file": {
-                    "description": "the picture, a PNG or JPEG file of at most 20000000 bytes: a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default",
-                    "type": "string"
-                  },
                   "cv": {
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                     "type": "string"
                   },
                   "profile": {
                     "description": "the name of one profile; it names its CV in its field cv",
+                    "type": "string"
+                  },
+                  "file": {
+                    "description": "the picture, a PNG or JPEG file of at most 20000000 bytes: a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default",
                     "type": "string"
                   }
                 },
@@ -424,6 +424,10 @@
                 "properties": {
                   "cv": {
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
+                    "type": "string"
+                  },
+                  "profile": {
+                    "description": "the name of one profile; it names its CV in its field cv",
                     "type": "string"
                   },
                   "block": {
@@ -668,6 +672,10 @@
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                     "type": "string"
                   },
+                  "profile": {
+                    "description": "the name of one profile; it names its CV in its field cv",
+                    "type": "string"
+                  },
                   "id": {
                     "type": "string",
                     "maxLength": 60,
@@ -696,6 +704,10 @@
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                     "type": "string"
                   },
+                  "profile": {
+                    "description": "the name of one profile; it names its CV in its field cv",
+                    "type": "string"
+                  },
                   "id": {
                     "type": "string",
                     "maxLength": 60,
@@ -715,6 +727,10 @@
                 "properties": {
                   "cv": {
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
+                    "type": "string"
+                  },
+                  "profile": {
+                    "description": "the name of one profile; it names its CV in its field cv",
                     "type": "string"
                   },
                   "id": {
@@ -760,6 +776,10 @@
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                     "type": "string"
                   },
+                  "profile": {
+                    "description": "the name of one profile; it names its CV in its field cv",
+                    "type": "string"
+                  },
                   "block": {
                     "type": "string",
                     "maxLength": 60,
@@ -785,6 +805,10 @@
                 "properties": {
                   "cv": {
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
+                    "type": "string"
+                  },
+                  "profile": {
+                    "description": "the name of one profile; it names its CV in its field cv",
                     "type": "string"
                   },
                   "block": {
@@ -814,6 +838,10 @@
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                     "type": "string"
                   },
+                  "profile": {
+                    "description": "the name of one profile; it names its CV in its field cv",
+                    "type": "string"
+                  },
                   "block": {
                     "type": "string",
                     "maxLength": 60,
@@ -838,6 +866,10 @@
                 "properties": {
                   "cv": {
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
+                    "type": "string"
+                  },
+                  "profile": {
+                    "description": "the name of one profile; it names its CV in its field cv",
                     "type": "string"
                   },
                   "block": {
@@ -869,6 +901,10 @@
                 "properties": {
                   "cv": {
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
+                    "type": "string"
+                  },
+                  "profile": {
+                    "description": "the name of one profile; it names its CV in its field cv",
                     "type": "string"
                   },
                   "language": {
@@ -924,6 +960,10 @@
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                     "type": "string"
                   },
+                  "profile": {
+                    "description": "the name of one profile; it names its CV in its field cv",
+                    "type": "string"
+                  },
                   "value": {
                     "type": "object",
                     "properties": {
@@ -970,6 +1010,10 @@
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                     "type": "string"
                   },
+                  "profile": {
+                    "description": "the name of one profile; it names its CV in its field cv",
+                    "type": "string"
+                  },
                   "index": {
                     "type": "integer",
                     "minimum": 0,
@@ -992,6 +1036,10 @@
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                     "type": "string"
                   },
+                  "profile": {
+                    "description": "the name of one profile; it names its CV in its field cv",
+                    "type": "string"
+                  },
                   "index": {
                     "type": "integer",
                     "minimum": 0,
@@ -1011,6 +1059,10 @@
                 "properties": {
                   "cv": {
                     "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
+                    "type": "string"
+                  },
+                  "profile": {
+                    "description": "the name of one profile; it names its CV in its field cv",
                     "type": "string"
                   },
                   "index": {
@@ -1885,7 +1937,7 @@
             }
           ],
           "lists": ["cv", "profile", "block"],
-          "global": [],
+          "global": ["cv", "profile"],
           "output": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",
@@ -2352,7 +2404,7 @@
           ],
           "example": {},
           "lists": ["cv", "profile"],
-          "global": [],
+          "global": ["cv", "profile"],
           "output": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",
@@ -2587,7 +2639,7 @@
           ],
           "example": {},
           "lists": ["cv", "profile"],
-          "global": [],
+          "global": ["cv", "profile"],
           "output": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",
@@ -2720,7 +2772,7 @@
             "out": "cv.docx"
           },
           "lists": ["cv", "profile", "style"],
-          "global": [],
+          "global": ["cv", "profile"],
           "replace": "always"
         }
       }
@@ -3159,10 +3211,6 @@
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",
             "properties": {
-              "file": {
-                "description": "the picture, a PNG or JPEG file of at most 20000000 bytes: a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default",
-                "type": "string"
-              },
               "cv": {
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                 "type": "string"
@@ -3170,18 +3218,15 @@
               "profile": {
                 "description": "the name of one profile; it names its CV in its field cv",
                 "type": "string"
+              },
+              "file": {
+                "description": "the picture, a PNG or JPEG file of at most 20000000 bytes: a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default",
+                "type": "string"
               }
             },
             "required": ["file"]
           },
           "fields": [
-            {
-              "field": "file",
-              "option": "--file",
-              "type": "string",
-              "description": "the picture, a PNG or JPEG file of at most 20000000 bytes: a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default",
-              "required": true
-            },
             {
               "field": "cv",
               "option": "--cv",
@@ -3193,6 +3238,13 @@
               "option": "--profile",
               "type": "string",
               "description": "the name of one profile; it names its CV in its field cv"
+            },
+            {
+              "field": "file",
+              "option": "--file",
+              "type": "string",
+              "description": "the picture, a PNG or JPEG file of at most 20000000 bytes: a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default",
+              "required": true
             }
           ],
           "options": [
@@ -3233,11 +3285,10 @@
             }
           ],
           "example": {
-            "file": "me.png",
-            "profile": "acme"
+            "file": "me.png"
           },
           "lists": ["cv", "profile"],
-          "global": []
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -3263,6 +3314,10 @@
             "properties": {
               "cv": {
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
+                "type": "string"
+              },
+              "profile": {
+                "description": "the name of one profile; it names its CV in its field cv",
                 "type": "string"
               },
               "block": {
@@ -3503,6 +3558,12 @@
               "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it"
             },
             {
+              "field": "profile",
+              "option": "--profile",
+              "type": "string",
+              "description": "the name of one profile; it names its CV in its field cv"
+            },
+            {
               "field": "block",
               "type": "json",
               "required": true
@@ -3558,8 +3619,8 @@
               "items": ["Vim"]
             }
           },
-          "lists": ["cv"],
-          "global": []
+          "lists": ["cv", "profile"],
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -3587,6 +3648,10 @@
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                 "type": "string"
               },
+              "profile": {
+                "description": "the name of one profile; it names its CV in its field cv",
+                "type": "string"
+              },
               "id": {
                 "type": "string",
                 "maxLength": 60,
@@ -3609,6 +3674,12 @@
               "option": "--cv",
               "type": "string",
               "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it"
+            },
+            {
+              "field": "profile",
+              "option": "--profile",
+              "type": "string",
+              "description": "the name of one profile; it names its CV in its field cv"
             },
             {
               "field": "id",
@@ -3660,8 +3731,8 @@
               "title": "Frameworks"
             }
           },
-          "lists": ["cv"],
-          "global": []
+          "lists": ["cv", "profile"],
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -3689,6 +3760,10 @@
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                 "type": "string"
               },
+              "profile": {
+                "description": "the name of one profile; it names its CV in its field cv",
+                "type": "string"
+              },
               "id": {
                 "type": "string",
                 "maxLength": 60,
@@ -3704,6 +3779,12 @@
               "option": "--cv",
               "type": "string",
               "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it"
+            },
+            {
+              "field": "profile",
+              "option": "--profile",
+              "type": "string",
+              "description": "the name of one profile; it names its CV in its field cv"
             },
             {
               "field": "id",
@@ -3747,8 +3828,8 @@
           "example": {
             "id": "awards"
           },
-          "lists": ["cv"],
-          "global": []
+          "lists": ["cv", "profile"],
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -3774,6 +3855,10 @@
             "properties": {
               "cv": {
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
+                "type": "string"
+              },
+              "profile": {
+                "description": "the name of one profile; it names its CV in its field cv",
                 "type": "string"
               },
               "id": {
@@ -3813,6 +3898,12 @@
               "option": "--cv",
               "type": "string",
               "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it"
+            },
+            {
+              "field": "profile",
+              "option": "--profile",
+              "type": "string",
+              "description": "the name of one profile; it names its CV in its field cv"
             },
             {
               "field": "id",
@@ -3872,8 +3963,8 @@
             "id": "awards",
             "before": "interests"
           },
-          "lists": ["cv"],
-          "global": []
+          "lists": ["cv", "profile"],
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -3901,6 +3992,10 @@
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                 "type": "string"
               },
+              "profile": {
+                "description": "the name of one profile; it names its CV in its field cv",
+                "type": "string"
+              },
               "block": {
                 "type": "string",
                 "maxLength": 60,
@@ -3922,6 +4017,12 @@
               "option": "--cv",
               "type": "string",
               "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it"
+            },
+            {
+              "field": "profile",
+              "option": "--profile",
+              "type": "string",
+              "description": "the name of one profile; it names its CV in its field cv"
             },
             {
               "field": "block",
@@ -3976,8 +4077,8 @@
             "block": "libraries",
             "value": "Vitest"
           },
-          "lists": ["cv"],
-          "global": []
+          "lists": ["cv", "profile"],
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -4005,6 +4106,10 @@
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                 "type": "string"
               },
+              "profile": {
+                "description": "the name of one profile; it names its CV in its field cv",
+                "type": "string"
+              },
               "block": {
                 "type": "string",
                 "maxLength": 60,
@@ -4026,6 +4131,12 @@
               "option": "--cv",
               "type": "string",
               "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it"
+            },
+            {
+              "field": "profile",
+              "option": "--profile",
+              "type": "string",
+              "description": "the name of one profile; it names its CV in its field cv"
             },
             {
               "field": "block",
@@ -4082,8 +4193,8 @@
             "index": 0,
             "value": "Express"
           },
-          "lists": ["cv"],
-          "global": []
+          "lists": ["cv", "profile"],
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -4111,6 +4222,10 @@
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                 "type": "string"
               },
+              "profile": {
+                "description": "the name of one profile; it names its CV in its field cv",
+                "type": "string"
+              },
               "block": {
                 "type": "string",
                 "maxLength": 60,
@@ -4131,6 +4246,12 @@
               "option": "--cv",
               "type": "string",
               "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it"
+            },
+            {
+              "field": "profile",
+              "option": "--profile",
+              "type": "string",
+              "description": "the name of one profile; it names its CV in its field cv"
             },
             {
               "field": "block",
@@ -4181,8 +4302,8 @@
             "block": "libraries",
             "index": 0
           },
-          "lists": ["cv"],
-          "global": []
+          "lists": ["cv", "profile"],
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -4210,6 +4331,10 @@
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                 "type": "string"
               },
+              "profile": {
+                "description": "the name of one profile; it names its CV in its field cv",
+                "type": "string"
+              },
               "block": {
                 "type": "string",
                 "maxLength": 60,
@@ -4235,6 +4360,12 @@
               "option": "--cv",
               "type": "string",
               "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it"
+            },
+            {
+              "field": "profile",
+              "option": "--profile",
+              "type": "string",
+              "description": "the name of one profile; it names its CV in its field cv"
             },
             {
               "field": "block",
@@ -4292,8 +4423,8 @@
             "index": 1,
             "to": 0
           },
-          "lists": ["cv"],
-          "global": []
+          "lists": ["cv", "profile"],
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -4319,6 +4450,10 @@
             "properties": {
               "cv": {
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
+                "type": "string"
+              },
+              "profile": {
+                "description": "the name of one profile; it names its CV in its field cv",
                 "type": "string"
               },
               "language": {
@@ -4368,6 +4503,12 @@
               "option": "--cv",
               "type": "string",
               "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it"
+            },
+            {
+              "field": "profile",
+              "option": "--profile",
+              "type": "string",
+              "description": "the name of one profile; it names its CV in its field cv"
             },
             {
               "field": "language",
@@ -4423,8 +4564,8 @@
           "example": {
             "language": "de"
           },
-          "lists": ["cv"],
-          "global": []
+          "lists": ["cv", "profile"],
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -4450,6 +4591,10 @@
             "properties": {
               "cv": {
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
+                "type": "string"
+              },
+              "profile": {
+                "description": "the name of one profile; it names its CV in its field cv",
                 "type": "string"
               },
               "value": {
@@ -4492,6 +4637,12 @@
               "option": "--cv",
               "type": "string",
               "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it"
+            },
+            {
+              "field": "profile",
+              "option": "--profile",
+              "type": "string",
+              "description": "the name of one profile; it names its CV in its field cv"
             },
             {
               "field": "value",
@@ -4542,8 +4693,8 @@
               "lines": ["jane@example.org"]
             }
           },
-          "lists": ["cv"],
-          "global": []
+          "lists": ["cv", "profile"],
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -4571,6 +4722,10 @@
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                 "type": "string"
               },
+              "profile": {
+                "description": "the name of one profile; it names its CV in its field cv",
+                "type": "string"
+              },
               "index": {
                 "type": "integer",
                 "minimum": 0,
@@ -4587,6 +4742,12 @@
               "option": "--cv",
               "type": "string",
               "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it"
+            },
+            {
+              "field": "profile",
+              "option": "--profile",
+              "type": "string",
+              "description": "the name of one profile; it names its CV in its field cv"
             },
             {
               "field": "index",
@@ -4638,8 +4799,8 @@
               "lines": ["jane@example.org"]
             }
           },
-          "lists": ["cv"],
-          "global": []
+          "lists": ["cv", "profile"],
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -4667,6 +4828,10 @@
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                 "type": "string"
               },
+              "profile": {
+                "description": "the name of one profile; it names its CV in its field cv",
+                "type": "string"
+              },
               "index": {
                 "type": "integer",
                 "minimum": 0,
@@ -4682,6 +4847,12 @@
               "option": "--cv",
               "type": "string",
               "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it"
+            },
+            {
+              "field": "profile",
+              "option": "--profile",
+              "type": "string",
+              "description": "the name of one profile; it names its CV in its field cv"
             },
             {
               "field": "index",
@@ -4725,8 +4896,8 @@
           "example": {
             "index": 0
           },
-          "lists": ["cv"],
-          "global": []
+          "lists": ["cv", "profile"],
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -4754,6 +4925,10 @@
                 "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it",
                 "type": "string"
               },
+              "profile": {
+                "description": "the name of one profile; it names its CV in its field cv",
+                "type": "string"
+              },
               "index": {
                 "type": "integer",
                 "minimum": 0,
@@ -4774,6 +4949,12 @@
               "option": "--cv",
               "type": "string",
               "description": "the name of one CV; may be left out when the data directory holds one CV or the profile names it"
+            },
+            {
+              "field": "profile",
+              "option": "--profile",
+              "type": "string",
+              "description": "the name of one profile; it names its CV in its field cv"
             },
             {
               "field": "index",
@@ -4824,8 +5005,8 @@
             "index": 1,
             "to": 0
           },
-          "lists": ["cv"],
-          "global": []
+          "lists": ["cv", "profile"],
+          "global": ["cv", "profile"]
         }
       }
     },
@@ -9867,7 +10048,7 @@
             "path": "cv",
             "message": "The photo cvs/jane.png exists and holds other bytes",
             "hint": "add --replace to replace cvs/jane.png",
-            "command": "oriko photo set --file <ROOT>/work/me.png --cv jane --replace --dry-run"
+            "command": "oriko photo set --cv jane --file <ROOT>/work/me.png --replace --dry-run"
           }
         ]
       }
@@ -9893,7 +10074,7 @@
             "path": "cv",
             "message": "The photo cvs/jane.png exists and holds other bytes",
             "hint": "add --replace to replace cvs/jane.png",
-            "command": "oriko photo set --file <ROOT>/work/me.png --cv jane --replace --dry-run"
+            "command": "oriko photo set --cv jane --file <ROOT>/work/me.png --replace --dry-run"
           }
         ]
       }

@@ -6,7 +6,8 @@
  * pagePlan: the plan of a checked CV, or the blocks that do not fit, with paths into the CV.
  * place: the same on adx, each issue below the file it lies in, such as `cv.pages`.
  * fileOf: the file an issue of the check or of the page plan lies in.
- * fit, Fit: whether a CV an edit changed still fits its pages, answered and not refused.
+ * fit, Fit: whether a CV an edit changed still fits its pages, with the profile the call names,
+ * answered and not refused.
  * Located, keyOf: what tells the file of an issue, its code and its path, and both as one key.
  *
  * A column fills from the top, block by block. A block that no longer fits goes to the next
@@ -113,14 +114,16 @@ function holds(value: unknown, path: (string | number)[]) {
 export type Fit = { fits: boolean; layout: ReturnType<typeof asData>[] };
 
 /**
- * An edit may make a CV too long, and the edit still stands, so this answers and refuses nothing.
- * `layout` holds each issue as data, as adx answers it, with its path into the CV.
+ * An edit may make a CV too long, or leave the profile with a block the CV no longer has, and the
+ * edit still stands, so this answers and refuses nothing. The profile is applied as plan applies
+ * it. `layout` holds each issue as data, as adx answers it, with its path inside its file.
  *
  * @param master - a CV that passed its schema
+ * @param profile - the profile the call names, as its file holds it, or nothing
  * @returns whether it fits, and the issues of the check or of the page plan, if any
  */
-export function fit(master: Master): Fit {
-  const cv = check(master);
+export function fit(master: Master, profile: unknown): Fit {
+  const cv = check(master, profile);
   const placed = Array.isArray(cv) ? cv : pagePlan(cv);
   const found = Array.isArray(placed) ? placed : [];
   return { fits: found.length === 0, layout: found.map(asData) };

@@ -27,7 +27,8 @@ import type { EditName, INPUT } from './edit.schema.ts';
 import * as issue from './issues.ts';
 
 type Input<N extends EditName> = z.output<(typeof INPUT)[N]>;
-type Refused<N extends EditName> = Issues<Field<(typeof INPUT)[N]>>;
+// An issue that lies in the CV stands below `cv`, the global field that names it.
+type Refused<N extends EditName> = Issues<Field<(typeof INPUT)[N]> | 'cv'>;
 type Handlers = { [N in EditName]: (master: Master, input: Input<N>) => Master | Refused<N> };
 
 const HANDLERS: Handlers = {
@@ -228,7 +229,7 @@ function withItems(master: Master, block: Block, items: unknown[]): Master | Iss
 
 // The photo stays out of reach here: 'oriko photo set' writes the picture and its path together.
 function updateCv(master: Master, input: Input<'cv update'>): Master | Refused<'cv update'> {
-  const { cv, person, contact, ...rest } = input;
+  const { person, contact, ...rest } = input;
   const edited = {
     ...master,
     ...rest,

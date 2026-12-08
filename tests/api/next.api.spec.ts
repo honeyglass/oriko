@@ -139,6 +139,15 @@ test('a success names its next steps, each a command with what it still requires
       ],
     ],
     [['read', '--cv', 'jane', '--notes', job], [[`oriko show --cv jane --home ${space.home}`, []]]],
+    // read takes no global input, so its --profile, here a new name, stays out of show.
+    [
+      ['read', '--cv', 'jane', '--notes', job, '--posting', job, '--profile', 'newjob'],
+      [
+        ['oriko schema profile', []],
+        [`oriko profile set --profile newjob --home ${space.home}`, ['cv', 'blocks']],
+        [`oriko show --cv jane --home ${space.home}`, []],
+      ],
+    ],
     [
       ['read', '--resume', job],
       [
@@ -152,12 +161,12 @@ test('a success names its next steps, each a command with what it still requires
     ],
     [
       ['photo', 'set', '--cv', 'jane', '--file', picture, '--replace', '--dry-run'],
-      [[`oriko photo set --file ${picture} --cv jane --home ${space.home} --replace`, []]],
+      [[`oriko photo set --cv jane --file ${picture} --home ${space.home} --replace`, []]],
     ],
     // A step names the picture from /, so it holds in any directory.
     [
       ['photo', 'set', '--profile', 'acme', '--file', 'me.png', '--dry-run'],
-      [[`oriko photo set --file ${picture} --profile acme --home ${space.home}`, []]],
+      [[`oriko photo set --profile acme --file ${picture} --home ${space.home}`, []]],
     ],
     [
       ['photo', 'set', '--profile', 'acme', '--file', picture],

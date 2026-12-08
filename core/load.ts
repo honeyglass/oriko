@@ -8,7 +8,8 @@
  * works on, with a profile or without one.
  * parseStored, storedCv: a stored CV or profile checked against its schema, and the CV a call
  * names.
- * shownCv: the CV `--cv` or a profile names, past its schema, with the profile not applied.
+ * shownCv: the CV `--cv` or a profile names, past its schema, with the profile not applied, and
+ * the field that names it.
  * cvOf, profileCvOf, storedJson: the CV a profile names in its field cv, the CV a stored profile
  * names, and a stored file as it holds it.
  *
@@ -145,25 +146,26 @@ export async function storedCv(
 }
 
 /**
- * The CV a command shows, read and past its schema. A profile only names the CV here and is not
- * applied, so a profile that holds no JSON names none, as before.
+ * The CV a command shows or an edit changes, read and past its schema. A profile only names the
+ * CV here and is not applied, so a profile that holds no JSON names none, as before.
  *
  * @param cv - the name `--cv` gives, which adx found among the stored CVs
  * @param profile - the name `--profile` gives, which adx found among the stored profiles
- * @returns its name and its value; NO_CV, CV_REQUIRED, CV_MISMATCH, UNKNOWN_CV, or INVALID_INPUT
- *   below `cv`
+ * @returns its name, its value and the field that names it; NO_CV, CV_REQUIRED, CV_MISMATCH,
+ *   UNKNOWN_CV, or INVALID_INPUT below `cv`
  */
 export async function shownCv(
   cv: string | undefined,
   profile: string | undefined,
-): Promise<{ name: string; master: Master } | Issues<Stored>> {
+): Promise<{ name: string; master: Master; cvAt: Stored } | Issues<Stored>> {
   const names = await cvNames();
   if (names.length === 0) return [noStoredCv()];
   const fromProfile = await profileCvOf(profile, 'profile');
   const name = chosenName(names, cv, fromProfile);
   if (typeof name !== 'string') return name;
-  const master = await parseStored('cv', cvFile(name, cvField(cv, fromProfile)));
-  return Array.isArray(master) ? master : { name, master };
+  const cvAt = cvField(cv, fromProfile);
+  const master = await parseStored('cv', cvFile(name, cvAt));
+  return Array.isArray(master) ? master : { name, master, cvAt };
 }
 
 /**

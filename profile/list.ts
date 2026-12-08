@@ -11,11 +11,12 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['profiles']);
  */
-import { Refused, list, paged } from '@honeyglass/adx';
+import { Refused, paged } from '@honeyglass/adx';
 import { $try } from '@honeyglass/utils/ts';
 import { z } from 'zod';
 import { cvNames, home, profileNames } from '../core/home.ts';
 import { atHome, checked, noStoredCv, profileCvOf } from '../core/load.ts';
+import { list } from '../core/options.ts';
 import { place } from '../core/place.ts';
 
 const Listed = z.object({
@@ -29,6 +30,7 @@ const Listed = z.object({
 // The step after it, plan, lies in cli/ and stands in cli/next.ts.
 export const profiles = list({
   description: 'lists the profiles and whether each fits its pages',
+  global: false,
   item: Listed,
   key: 'name',
   fields: ['cv', 'fits', 'pages', 'issues'],

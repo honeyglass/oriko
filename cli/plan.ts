@@ -5,19 +5,14 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['plan', '--profile', 'acme']);
  */
-import { read } from '@honeyglass/adx';
-import { z } from 'zod';
 import { atFields, checked } from '../core/load.ts';
-import { cv, profile } from '../core/options.ts';
+import { read } from '../core/options.ts';
 import { Plan, place } from '../core/place.ts';
-import * as lists from '../core/sources.ts';
 import { build, preview } from './build.ts';
 
 export const plan = read({
   description: 'places every block on the pages',
-  input: z.object({ cv, profile }),
   example: {},
-  values: { cv: lists.cv, profile: lists.profile },
   output: Plan,
   run: async ({ cv, profile }, { refuse }) => {
     const loaded = await checked(cv, profile, atFields);
@@ -25,5 +20,5 @@ export const plan = read({
     const placed = place(loaded);
     return Array.isArray(placed) ? refuse(...placed) : placed;
   },
-  next: (_, { cv, profile }) => [preview.step({ cv, profile }), build.step({ cv, profile })],
+  next: () => [preview.step(), build.step()],
 });

@@ -134,9 +134,11 @@ accent in a value or in the data directory, so the line shows what runs; bash, z
 form, a plain `sh` may not.
 
 An edit, such as
-`oriko block update --cv jane-doe --input '{"id":"awards","set":{"title":"Prizes"}}'`, answers the
-CV file it changed, what changed in it, and whether the CV still fits its pages. An edit that
-leaves the CV as it is writes nothing and says `"unchanged": true`. JSON always holds the steps:
+`oriko block update --cv jane-doe --input '{"id":"awards","set":{"title":"Prizes"}}'`, changes the
+CV `--cv` names, or the one the profile of `--profile` belongs to, and answers the CV file it
+changed, what changed in it, and whether the CV still fits its pages, with the profile, when
+`--profile` names one. An edit that leaves the CV as it is writes nothing and says
+`"unchanged": true`. JSON always holds the steps:
 
 ```json
 {

@@ -15,15 +15,14 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['photo', 'set', '--file', 'me.png'], { cwd });
  */
-import { effect, inFile } from '@honeyglass/adx';
+import { inFile } from '@honeyglass/adx';
 import type { File } from '@honeyglass/adx';
 import { z } from 'zod';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { cvFile, cvNames, here, home, files as named, profileFile } from '../core/home.ts';
 import type { Issues, Stored } from '../core/issues.ts';
 import { chosenName, noStoredCv, parseStored } from '../core/load.ts';
-import { cv, profile } from '../core/options.ts';
-import * as lists from '../core/sources.ts';
+import { effect } from '../core/options.ts';
 import { squarePhoto } from './images.ts';
 
 export const set = effect({
@@ -32,13 +31,10 @@ export const set = effect({
     file: inFile([here, named], { label: 'photo' }).describe(
       `the picture, a PNG or JPEG file of at most ${FILE_LIMITS.photoBytes} bytes: a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default`,
     ),
-    cv,
-    profile,
   }),
   // A path of this machine would stand in the schema, so the example names a picture of the
-  // working directory, for a profile without a photo of its own.
-  example: { file: 'me.png', profile: 'acme' },
-  values: { cv: lists.cv, profile: lists.profile },
+  // working directory, for the CV.
+  example: { file: 'me.png' },
   plan: async ({ file, cv, profile }, { files, refuse }) => {
     const owner = await ownerOf(cv, profile);
     if (Array.isArray(owner)) return refuse(...owner);

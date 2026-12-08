@@ -107,16 +107,17 @@ describe('a step of a hint', () => {
     expect(show.step().lists).type.toBeCallableWith('block');
     // show has no field blocks
     expect(show.step().lists).type.not.toBeCallableWith('blocks');
-    expect(block.move.step().lists).type.toBeCallableWith('cv');
+    // cv is global input, whose source stands in core/options.ts, not in the values of block move
+    expect(block.move.step().lists).type.not.toBeCallableWith('cv');
     // block move has a field id, and no source for it
     expect(block.move.step().lists).type.not.toBeCallableWith('id');
   });
 
   test('lists no field it gives a value or still requires', () => {
-    expect(show.step({ block: 'awards' }).lists).type.toBeCallableWith('cv');
+    expect(show.step({ cv: 'jane' }).lists).type.toBeCallableWith('block');
     // a step that gives block a value cannot also list it
     expect(show.step({ block: 'awards' }).lists).type.not.toBeCallableWith('block');
-    expect(show.step().requires('block').lists).type.toBeCallableWith('cv');
+    expect(show.step().requires('cv').lists).type.toBeCallableWith('block');
     // a field the step still requires is not one it lists
     expect(show.step().requires('block').lists).type.not.toBeCallableWith('block');
     expect(show.step().lists('block').requires).type.toBeCallableWith('cv');

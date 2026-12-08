@@ -12,7 +12,7 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['read', '--resume', '/tmp/old-cv.docx']);
  */
-import { check, effect, existing, schema } from '@honeyglass/adx';
+import { check, existing, schema } from '@honeyglass/adx';
 import type { File, FileWriter } from '@honeyglass/adx';
 import { z } from 'zod';
 import { Id } from '../core/cv.schema.ts';
@@ -20,7 +20,7 @@ import { FILE_LIMITS } from '../core/files.limits.ts';
 import { cvFile, cvNames, home, postingFile, profileNames } from '../core/home.ts';
 import type { Issues, Stored } from '../core/issues.ts';
 import { chosenName, cvField, noStoredCv, profileCvOf } from '../core/load.ts';
-import { cv } from '../core/options.ts';
+import { cv, effect } from '../core/options.ts';
 import * as lists from '../core/sources.ts';
 import { cleanText } from './clean.ts';
 import * as issue from './issues.ts';
@@ -34,6 +34,7 @@ const SOURCE_LIMITS = `at most ${FILE_LIMITS.readBytes} bytes, the text of a Wor
 // The steps after it, to profile set, show and init, stand in cli/next.ts.
 export const read = effect({
   description: 'reads a posting, notes or an old CV from a file or an https URL',
+  global: false,
   input: z.object({
     posting: z
       .string()

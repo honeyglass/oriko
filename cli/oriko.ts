@@ -14,6 +14,7 @@ import { tool } from '@honeyglass/adx';
 import { set as photoSet } from '../classic/photo.ts';
 import { Block, ContactItem, Item, Master, Profile } from '../core/cv.schema.ts';
 import { assets, cvNames, files, here, home, profileNames, work } from '../core/home.ts';
+import { options } from '../core/options.ts';
 import { init } from '../cv/init.ts';
 import { cvs } from '../cv/list.ts';
 import { show } from '../cv/show.ts';
@@ -38,6 +39,7 @@ export const oriko = tool({
   roots: [home, work, here, files, assets],
   remotes: [web],
   programs: [soffice],
+  global: options,
   // What a caller writes and no command takes whole, so an INVALID_INPUT issue inside one names its
   // schema, such as `oriko schema item`; adx knows a schema by its value, the one the input or
   // check() names. block, item and contact share their word with a group: `oriko schema block`

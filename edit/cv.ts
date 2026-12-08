@@ -7,9 +7,8 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['cv', 'update', '--input', '{"pages":1}']);
  */
-import { effect } from '@honeyglass/adx';
 import { oversized } from '../core/issues.ts';
-import * as lists from '../core/sources.ts';
+import { effect } from '../core/options.ts';
 import { apply } from './apply.ts';
 import { INPUT } from './edit.schema.ts';
 import { saved } from './save.ts';
@@ -18,11 +17,10 @@ export const update = effect({
   description: 'changes the language, the pages, the person or the contact title',
   input: INPUT['cv update'],
   example: { language: 'de' },
-  values: { cv: lists.cv },
   check: oversized,
   replace: false,
-  plan: async (input, { files, refuse }) => {
-    const done = await saved(input.cv, files, master => apply(master, 'cv update', input));
+  plan: async ({ cv, profile, ...edit }, { files, refuse }) => {
+    const done = await saved(cv, profile, files, master => apply(master, 'cv update', edit));
     return Array.isArray(done) ? refuse(...done) : done;
   },
 });

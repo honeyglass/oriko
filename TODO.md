@@ -21,8 +21,6 @@ Open work on oriko, the CLI and its skill.
 
 - [ ] #29 Give the stored CVs and profiles a "version" field through adx's stored kinds, as a step of its own after the migration onto adx, so the golden of tests/fixtures/behavior.json shows that one change alone; the files stay indented, since people edit them by hand (added 2026-11-23)
       Planned for later (the person, 2026-11-23): stored comes only when the format of the CV or the profile changes; the migration writes both as plain JSON files, as adx's proto/oriko does
-- [ ] #30 Make --cv and --profile global input of every command, with global: false on init, as adx's global({ input, values }) allows; today each command puts the fields of core/options.ts into its own input (adx-gaps.md gap 12d, adx-workarounds.md W7) (added 2026-11-30)
-      'core/options.ts', 'core/sources.ts'
 - [ ] #31 Give "no profile" a code of its own, as NO_CV is for no CV, so 'oriko plan --profile acme' in a data directory without a profile names the step to store one instead of adx's NOT_IN_LIST with an empty list (adx-gaps.md gap 8d, adx-workarounds.md W8) (added 2026-11-30)
       'core/sources.ts'
 - [ ] #32 Give SOURCE_TOO_LARGE a hint per limit, a file of over 10,000,000 bytes and a Word file that unpacks to over 5,000,000 bytes, by a code of its own per limit, since adx gives a code one fixed hint (decision 102, adx-workarounds.md W47) (added 2026-11-30)

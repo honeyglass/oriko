@@ -13,19 +13,21 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['init', '--cv', 'erika', '--input', input]);
  */
-import { effect, existing } from '@honeyglass/adx';
+import { existing } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
 import { z } from 'zod';
 import { Id, NewCv } from '../core/cv.schema.ts';
 import type { Master } from '../core/cv.schema.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
 import { assets, cvFile, cvNames, home } from '../core/home.ts';
+import { effect } from '../core/options.ts';
 import * as issue from './issues.ts';
 
 const PLACEHOLDER = 'placeholder.png';
 
 export const init = effect({
   description: 'creates a CV',
+  global: false,
   input: z.object({ cv: Id.describe('the name of the new CV'), ...NewCv.shape }),
   example: {
     cv: 'erika',

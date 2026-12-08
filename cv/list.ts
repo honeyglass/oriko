@@ -10,13 +10,14 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['cvs']);
  */
-import { Refused, list, paged } from '@honeyglass/adx';
+import { Refused, paged } from '@honeyglass/adx';
 import { $try } from '@honeyglass/utils/ts';
 import { z } from 'zod';
 import { check } from '../core/check.ts';
 import { Language } from '../core/cv.schema.ts';
 import { cvFile, cvNames, home } from '../core/home.ts';
 import { noStoredCv, storedJson } from '../core/load.ts';
+import { list } from '../core/options.ts';
 import { pagePlan } from '../core/place.ts';
 import { show } from './show.ts';
 
@@ -32,6 +33,7 @@ const Listed = z.object({
 // The step after it, profiles, lies in profile/ and stands in cli/next.ts.
 export const cvs = list({
   description: 'lists the CVs and whether each fits its pages',
+  global: false,
   item: Listed,
   key: 'name',
   fields: ['language', 'person', 'fits', 'pages', 'issues'],

@@ -5,9 +5,8 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['contact', 'remove', '--input', '{"index":0}']);
  */
-import { effect } from '@honeyglass/adx';
 import { oversized } from '../core/issues.ts';
-import * as lists from '../core/sources.ts';
+import { effect } from '../core/options.ts';
 import { apply } from './apply.ts';
 import { INPUT } from './edit.schema.ts';
 import { saved } from './save.ts';
@@ -16,11 +15,10 @@ export const add = effect({
   description: 'adds a contact line',
   input: INPUT['contact add'],
   example: { value: { icon: 'mail', lines: ['jane@example.org'] } },
-  values: { cv: lists.cv },
   check: oversized,
   replace: false,
-  plan: async (input, { files, refuse }) => {
-    const done = await saved(input.cv, files, master => apply(master, 'contact add', input));
+  plan: async ({ cv, profile, ...edit }, { files, refuse }) => {
+    const done = await saved(cv, profile, files, master => apply(master, 'contact add', edit));
     return Array.isArray(done) ? refuse(...done) : done;
   },
 });
@@ -29,11 +27,10 @@ export const update = effect({
   description: 'changes a contact line',
   input: INPUT['contact update'],
   example: { index: 0, value: { lines: ['jane@example.org'] } },
-  values: { cv: lists.cv },
   check: oversized,
   replace: false,
-  plan: async (input, { files, refuse }) => {
-    const done = await saved(input.cv, files, master => apply(master, 'contact update', input));
+  plan: async ({ cv, profile, ...edit }, { files, refuse }) => {
+    const done = await saved(cv, profile, files, master => apply(master, 'contact update', edit));
     return Array.isArray(done) ? refuse(...done) : done;
   },
 });
@@ -42,11 +39,10 @@ export const remove = effect({
   description: 'removes a contact line',
   input: INPUT['contact remove'],
   example: { index: 0 },
-  values: { cv: lists.cv },
   check: oversized,
   replace: false,
-  plan: async (input, { files, refuse }) => {
-    const done = await saved(input.cv, files, master => apply(master, 'contact remove', input));
+  plan: async ({ cv, profile, ...edit }, { files, refuse }) => {
+    const done = await saved(cv, profile, files, master => apply(master, 'contact remove', edit));
     return Array.isArray(done) ? refuse(...done) : done;
   },
 });
@@ -55,11 +51,10 @@ export const move = effect({
   description: 'moves a contact line',
   input: INPUT['contact move'],
   example: { index: 1, to: 0 },
-  values: { cv: lists.cv },
   check: oversized,
   replace: false,
-  plan: async (input, { files, refuse }) => {
-    const done = await saved(input.cv, files, master => apply(master, 'contact move', input));
+  plan: async ({ cv, profile, ...edit }, { files, refuse }) => {
+    const done = await saved(cv, profile, files, master => apply(master, 'contact move', edit));
     return Array.isArray(done) ? refuse(...done) : done;
   },
 });

@@ -21,9 +21,12 @@ import { read } from '../read/documents.ts';
 import { build, preview } from './build.ts';
 import { plan } from './plan.ts';
 
-// The one step after every edit: a CV that still fits its pages is ready to draw and to build.
-const fitted = (out: { fits: boolean }, { cv }: { cv?: string | undefined }) =>
-  out.fits ? [preview.step({ cv }), build.step({ cv })] : [];
+// The one step after every edit: a CV that still fits its pages is ready to draw and to build;
+// with a profile that no longer fits it, plan names what to fix, carrying --profile.
+function fitted(out: { fits: boolean }, { profile }: { profile?: string | undefined }) {
+  if (out.fits) return [preview.step(), build.step()];
+  return profile === undefined ? [] : [plan.step()];
+}
 
 export const next = [
   after(cvs, () => [profiles.step()]),
@@ -33,7 +36,7 @@ export const next = [
     edit.block.add.step({ cv }),
     photoSet.step({ cv }),
   ]),
-  after(photoSet, (_, { cv, profile }) => [build.step({ cv, profile })]),
+  after(photoSet, () => [build.step()]),
   after(
     [
       edit.block.add,

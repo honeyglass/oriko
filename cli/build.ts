@@ -11,7 +11,7 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['build', '--out', 'cv.docx']);
  */
-import { effect, multiline, outFile, read, step } from '@honeyglass/adx';
+import { multiline, outFile, step } from '@honeyglass/adx';
 import { shown } from '@honeyglass/utils/ts';
 import { z } from 'zod';
 import { render, shippedIcons } from '../classic/docx.ts';
@@ -22,10 +22,9 @@ import { FILE } from '../core/issues.ts';
 import type { Issues, Stored } from '../core/issues.ts';
 import { atFields, checked } from '../core/load.ts';
 import type { Checked } from '../core/load.ts';
-import { cv, profile } from '../core/options.ts';
+import { effect, read } from '../core/options.ts';
 import { fileOf, place } from '../core/place.ts';
 import type { Plan } from '../core/place.ts';
-import * as lists from '../core/sources.ts';
 import { toPdf } from '../pdf/convert.ts';
 import { PDF_LIMITS } from '../pdf/limits.ts';
 import { withCredits } from '../terminal/credits.ts';
@@ -45,9 +44,8 @@ const credits = z
 
 export const preview = read({
   description: 'draws the pages in the terminal',
-  input: z.object({ cv, profile, credits }),
+  input: z.object({ credits }),
   example: {},
-  values: { cv: lists.cv, profile: lists.profile },
   output: z.object({ preview: multiline().describe('the pages, 84 characters wide') }),
   run: async ({ cv, profile, credits }, { refuse }) => {
     const sheet = await planned(cv, profile, credits);
@@ -55,14 +53,12 @@ export const preview = read({
     return { preview: drawn(sheet.loaded.master, sheet.plan) };
   },
   text: out => out.preview,
-  next: (_, { cv, profile }) => [build.step({ cv, profile })],
+  next: () => [build.step()],
 });
 
 export const build = effect({
   description: 'writes the Word file, or its PDF through LibreOffice',
   input: z.object({
-    cv,
-    profile,
     out: outFile(work, { label: 'output' }).describe(
       `the .docx or .pdf to write, a path inside the working directory; a .pdf needs LibreOffice, which may take at most ${PDF_LIMITS.pdfTimeout / 1000} seconds`,
     ),
@@ -73,7 +69,6 @@ export const build = effect({
     credits,
   }),
   example: { out: 'cv.docx' },
-  values: { cv: lists.cv, profile: lists.profile },
   replace: 'always',
   check: ({ out, style, credits }) => [
     ...(OUTPUTS.some(extension => out.path.endsWith(extension))

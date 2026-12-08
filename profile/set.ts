@@ -12,7 +12,7 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['profile', 'set', '--profile', 'globex', '--cv', 'jane']);
  */
-import { Refused, effect, existing, schema } from '@honeyglass/adx';
+import { Refused, existing, schema } from '@honeyglass/adx';
 import type { File, Issue } from '@honeyglass/adx';
 import { $try, trySync$ } from '@honeyglass/utils/ts';
 import { z } from 'zod';
@@ -23,12 +23,14 @@ import { profileFile, profileNames } from '../core/home.ts';
 import { below, oversized, placedEach, placedIn, within } from '../core/issues.ts';
 import type { Found, Stored } from '../core/issues.ts';
 import { storedCv } from '../core/load.ts';
+import { effect } from '../core/options.ts';
 import { fileOf, fit } from '../core/place.ts';
 import * as lists from '../core/sources.ts';
 import * as issue from './issues.ts';
 
 export const set = effect({
   description: 'stores the profile of one job posting, checked against its CV',
+  global: false,
   input: z.object({ profile: Id.describe('the name of the profile'), ...Profile.shape }),
   example: { profile: 'globex', cv: 'jane', blocks: { freelance: { hidden: true } } },
   values: { profile: existing(profileNames), cv: lists.cv },
@@ -45,7 +47,7 @@ export const set = effect({
     const stored = await storedText(file);
     const changes = changesOf(parsedOrEmpty(stored), profile);
     const written = files.write(file, textOf(profile, stored, changes));
-    return { name, ...written, changes, cv: cv.name, ...fit(checked) };
+    return { name, ...written, changes, cv: cv.name, ...fit(cv.master, profile) };
   },
 });
 

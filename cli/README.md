@@ -48,7 +48,7 @@ answer.
 - **Uses:**
   - [classic/](../classic/README.md): imports `docx.ts`, `photo.ts`
   - [core/](../core/README.md): imports `cv.schema.ts`, `files.limits.ts`, `home.ts`, `issues.ts`,
-    `load.ts`, `options.ts`, `place.ts`, `sources.ts`
+    `load.ts`, `options.ts`, `place.ts`
   - [cv/](../cv/README.md): imports `init.ts`, `list.ts`, `show.ts`
   - [edit/](../edit/README.md): imports `commands.ts`
   - [pdf/](../pdf/README.md): imports `convert.ts`, `limits.ts`
