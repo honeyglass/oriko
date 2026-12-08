@@ -15,23 +15,18 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['photo', 'set', '--file', 'me.png'], { cwd });
  */
-import { inFile } from '@honeyglass/adx';
-import type { File } from '@honeyglass/adx';
-import { z } from 'zod';
+import type { File } from '../core/adx.ts';
 import { FILE_LIMITS } from '../core/files.limits.ts';
-import { cvFile, cvNames, here, home, files as named, profileFile } from '../core/home.ts';
+import { cvFile, cvNames, home, profileFile } from '../core/home.ts';
 import type { Issues, Stored } from '../core/issues.ts';
 import { chosenName, noStoredCv, parseStored } from '../core/load.ts';
 import { effect } from '../core/options.ts';
 import { squarePhoto } from './images.ts';
+import { Input } from './photo.schema.ts';
 
 export const set = effect({
   description: 'stores the square photo of a CV, or of one profile',
-  input: z.object({
-    file: inFile([here, named], { label: 'photo' }).describe(
-      `the picture, a PNG or JPEG file of at most ${FILE_LIMITS.photoBytes} bytes: a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default`,
-    ),
-  }),
+  input: Input,
   // A path of this machine would stand in the schema, so the example names a picture of the
   // working directory, for the CV.
   example: { file: 'me.png' },
