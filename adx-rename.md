@@ -440,3 +440,34 @@ Each name below has one alternative and what the search found.
   - "values of any form" in `core/issues.ts:152`.
 - **Test-local names (no agreement needed):** `issueOf`, `invalid`, `expected`, and the locals `requires` and `action` in `run.api.spec.ts`.
 
+
+# Part 9: the decisions of the morning (2026-12-08)
+
+- Point 1: oriko pushed, pull request #14, CI run 47985690008 success.
+- Point 2: the person keeps the four adx names `Received`, `'pending'`, `outputFrom` and the local `existing`.
+- Point 3.1: variant B, guide.md:878 (and guide.de.md) says "the schema of a page" again; the group `listing` of 1.1 stays.
+- Point 3.2: variant A, the schema parameter of the remote calls becomes `schema` (as in Zod and zod-fetch), the `'bytes' | 'text'` parameter of `Web.get` and `fetched` becomes `responseType` (as in XHR and axios); the key `response` of 8.2 stays.
+- Point 3.3: `HttpAnswer` and `isHttpAnswer` become `HttpResponse` and `isHttpResponse` (src/core: cause.ts, status.ts, unmapped.ts), and their comments say "response".
+- Point 3.4: variant A, the German "`label` ist das Wort für …" sentences stay; they mirror the English "the word for".
+- Point 3.5: variant A, src/node/run.ts says `path` for every relative path and `absolute` for the absolute one (outputFrom, placeIn, wayIn and the lambdas); `rel` leaves the file. src/files/paths.ts stays.
+- Point 4: variant A, src/node/serve.ts says `type Responder` and `responder` for `Answer` and `answer`.
+- Point 5.1: variant A, oriko keeps `pdfTimeout` and `downloadTimeout`.
+- Point 5.2: `storedParsed` becomes `parseStored` (Zod's verb; the person found the double "-ed" odd).
+- Point 5.3: variant A, `SCHEMAS` stays.
+- Point 5.4: variant A, `schemaAt` stays.
+- Point 5.5: variant A, core/sources.ts exports `cv`, `profile` and `block`, imported as `import * as source`, so a command says `values: { cv: source.cv, profile: source.profile }`; the local `shownValues` in profile/show.ts becomes `shown`.
+- Later (found at 5.5): adx guide.md:270 `values: { lang: languageValues }` breaks the rule "The Name Carries It" (the rule itself names `values: { lang: languages }`).
+- Point 5.6: variant A, `exitCode` and `{ directory: true }` stay.
+- Point 5.7: variant A, the split stays: "folder" only for a folder of the code layout (as ~/.claude/rules/ecmascript/layout.md says), "directory" for every other directory on disk, "data directory" in the messages.
+- Point 5.8: variant A, the locals and parameters `folder` in tests/ and tools/baselines/ become `directory`, and the eval placeholder `DATA_FOLDER` becomes `DATA_DIRECTORY`.
+- Point 5.9: variant A, the icon `package` stays.
+- Point 5.10: the "Built with" text at README.md:196 stays as it is.
+- Point 5.11: the five unsure places of Part 8 stay (seconds in texts for people, "URL" in core/cv.schema.ts:37, "still requires", "an invalid input", "values of any form").
+- Point 6: variant A, the adx test kit leaves `.git` out of the top of the working directory it watches (src/node/snapshot.ts), with a comment that names git as the source; the program that changes oriko's .git every ~10 s is still unknown.
+- adx group of the morning, review (review-morning-adx): no high or medium finding; four low text findings, `GIT` becomes the inline literal, src/core/remote.ts:8-9 "answer" of a server becomes "response" (4.4); `RESPONSE_TYPES` follows `responseType`; the person chose `polling` for the fixture `polled`.
+- Later (from review-morning-adx): tests/api/status.api.spec.ts:5-6,17 test-local `answered`, "the server answered", "no answer"; exchange.ts `fetched` `@param at` names a parameter that is `options` (older).
+- Later (from morning-adx): code names that still say "answer" for a server's response: `answer`, `answered`, `answerTo` in src/node/network.ts (:27, :99, :119-150), `answer` in src/program/served.ts (:84-91, :116-132). The PastLimit message at network.ts:200 follows 4.4 now ("the response is past the limit of the request").
+- adx commits: 551cbc8 refactor(api): settle the names the morning review decided; 789286e docs(todo): place the layout move right after the oriko migration. Checks (coordinator): all four pass (api 480 + 3 todo, internals 9, e2e 42); the block check gives the same output as before. Pushed 1b633e1..789286e, CI run 47991119933 success.
+- nix 506ba40 pushed (74f5b03..506ba40).
+- oriko group of the morning, review (review-morning-oriko): no behavior bug, no old name left; `source` meant two things in read/documents.ts, so the person chose the namespace `lists` (all 10 callers); the local `quoted` goes back to `source`; the test CV `foldercv` becomes `directorycv` (follows 5.8); the shadowing in core/sources.ts stays.
+- oriko commit: e5dd4e0 refactor: settle the names the morning review decided. Checks (coordinator, in the repository): readmes, typecheck, format pass; pnpm test 329 tests, 325 pass, 0 fail, 4 todo, both "dry runs" probes pass; tstyche 17/17.
