@@ -67,23 +67,27 @@ test('keeps each sentence and the order, and drops the bullet of a removed file'
   rmSync(root, { recursive: true });
 });
 
-test('writes both directions of an import, and leaves the skipped folders out', () => {
+test('writes both directions of an import by folder, and leaves the skipped folders out', () => {
   const root = repository({
     'README.md': '# root\n',
     'a/README.md': readme('- `a.ts`: uses core.'),
-    'a/a.ts': "import { x } from '../core/x.ts';\n",
-    'core/README.md': readme('- `x.ts`: is used.'),
+    'a/a.ts': "import { x } from '../core/x.ts';\nimport { y } from '#core';\n",
+    'core/README.md': readme('- `index.ts`: is the door.\n- `x.ts`: is used.'),
+    'core/index.ts': 'export const y = 1;\n',
     'core/x.ts': 'export const x = 1;\n',
+    'b/README.md': readme('- `b.ts`: uses core only as #core.'),
+    'b/b.ts': "import { y } from '#core';\n",
     'tests/a.spec.ts': "import { a } from '../a/a.ts';\n",
   });
   assert.equal(update(root, [], { skip: ['tests'], pages: [] }).failed, false);
-  assert.match(
-    read(root, 'a/README.md'),
-    /- \*\*Uses:\*\*\n  - \[core\/\]\(\.\.\/core\/README\.md\): imports `x.ts`\n- \*\*Used by:\*\* no folder\./,
-  );
+  for (const folder of ['a', 'b'])
+    assert.match(
+      read(root, `${folder}/README.md`),
+      /- \*\*Uses:\*\*\n  - \[core\/\]\(\.\.\/core\/README\.md\)\n- \*\*Used by:\*\* no folder\./,
+    );
   assert.match(
     read(root, 'core/README.md'),
-    /- \*\*Used by:\*\*\n  - \[a\/\]\(\.\.\/a\/README\.md\): imports `x.ts`\n/,
+    /- \*\*Used by:\*\*\n  - \[a\/\]\(\.\.\/a\/README\.md\)\n  - \[b\/\]\(\.\.\/b\/README\.md\)\n\n---/,
   );
   rmSync(root, { recursive: true });
 });

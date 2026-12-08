@@ -25,7 +25,7 @@ The second line runs `bin/oriko.ts` of the copy the installer keeps in `~/.local
 ## Connections
 
 - **Uses:**
-  - [cli/](../cli/README.md): imports `oriko.ts`
+  - [cli/](../cli/README.md)
 - **Used by:** no folder.
 
 ---

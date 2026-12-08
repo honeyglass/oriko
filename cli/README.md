@@ -46,17 +46,16 @@ answer.
 ## Connections
 
 - **Uses:**
-  - [classic/](../classic/README.md): imports `docx.ts`, `photo.ts`
-  - [core/](../core/README.md): imports `cv.schema.ts`, `files.limits.ts`, `home.ts`, `issues.ts`,
-    `load.ts`, `options.ts`, `place.ts`
-  - [cv/](../cv/README.md): imports `init.ts`, `list.ts`, `show.ts`
-  - [edit/](../edit/README.md): imports `commands.ts`
-  - [pdf/](../pdf/README.md): imports `convert.ts`, `limits.ts`
-  - [profile/](../profile/README.md): imports `list.ts`, `set.ts`, `show.ts`
-  - [read/](../read/README.md): imports `documents.ts`, `sources.ts`
-  - [terminal/](../terminal/README.md): imports `credits.ts`, `docx.ts`, `sheets.ts`
+  - [classic/](../classic/README.md)
+  - [core/](../core/README.md)
+  - [cv/](../cv/README.md)
+  - [edit/](../edit/README.md)
+  - [pdf/](../pdf/README.md)
+  - [profile/](../profile/README.md)
+  - [read/](../read/README.md)
+  - [terminal/](../terminal/README.md)
 - **Used by:**
-  - [bin/](../bin/README.md): imports `oriko.ts`
+  - [bin/](../bin/README.md)
 
 ---
 

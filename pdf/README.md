@@ -26,9 +26,9 @@ A file name that ends in `.pdf` sends the Word file through this folder.
 ## Connections
 
 - **Uses:**
-  - [core/](../core/README.md): imports `home.ts`
+  - [core/](../core/README.md)
 - **Used by:**
-  - [cli/](../cli/README.md): imports `convert.ts`, `limits.ts`
+  - [cli/](../cli/README.md)
 
 ---
 

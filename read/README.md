@@ -44,10 +44,9 @@ Each call answers the text as JSON; [the command list](../docs/cli.md) says wher
 ## Connections
 
 - **Uses:**
-  - [core/](../core/README.md): imports `cv.schema.ts`, `files.limits.ts`, `home.ts`, `issues.ts`,
-    `load.ts`, `options.ts`, `sources.ts`
+  - [core/](../core/README.md)
 - **Used by:**
-  - [cli/](../cli/README.md): imports `documents.ts`, `sources.ts`
+  - [cli/](../cli/README.md)
 
 ---
 

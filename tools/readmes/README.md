@@ -23,8 +23,8 @@ In a folder README the tool writes two things and leaves everything else alone:
 
 - **The file names in `## Modules`.** A new file gets a bullet without a sentence, a removed one
   loses its bullet, and every sentence stays as written.
-- **All of `## Connections`.** Which folders this one imports from, and which import from it,
-  each with the files the imports reach.
+- **All of `## Connections`.** Which folders this one imports from, and which import from it, by
+  name only, without the files the imports reach.
 
 A README also needs `## Example`. The tool checks that the section is there, not what it shows.
 

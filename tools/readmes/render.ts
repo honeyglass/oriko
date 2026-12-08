@@ -1,7 +1,7 @@
 /**
  * A README as it should be: its own sentences kept, the facts from the code written in.
  *
- * Facts, Link, rendered: what the code says about a folder, and the README with it written in.
+ * Facts, rendered: what the code says about a folder, and the README with it written in.
  *
  * The tool owns the file names of "## Modules" and all of "## Connections"; the sentence after
  * each name, and every other part of the README, belong to whoever writes the text.
@@ -12,14 +12,11 @@ import * as issue from './issues.ts';
 import type { Issue } from './issues.ts';
 import type { Item, Page, Section } from './markdown.ts';
 
-/** Another folder, and the files of the folder the import lands in. */
-export type Link = { folder: string; files: string[] };
-
-export type Facts = { modules: string[]; uses: Link[]; usedBy: Link[] };
+/** The files of a folder, and the other folders it imports and that import it. */
+export type Facts = { modules: string[]; uses: string[]; usedBy: string[] };
 
 /** The sections every README of a folder with code has. */
 const SECTIONS = ['Modules', 'Example', 'Connections'];
-const WIDTH = 100;
 
 /**
  * @param path - the README's path from the root, for the issues
@@ -70,24 +67,8 @@ function connectionLines(facts: Facts) {
   ];
 }
 
-function linkLines(name: string, none: string, links: Link[]) {
-  if (links.length === 0) return [`- **${name}:** ${none}`];
-  const lines = links.map(link => {
-    const files = link.files.map(file => `\`${file}\``).join(', ');
-    return wrapped(`  - [${link.folder}/](../${link.folder}/README.md): imports ${files}`);
-  });
-  return [`- **${name}:**`, ...lines];
-}
-
-// A generated line broken at spaces before the width, continued under the text of its bullet.
-function wrapped(line: string) {
-  const [first = '', ...words] = line.trim().split(' ');
-  const lines: string[] = [];
-  let current = `  ${first}`;
-  for (const word of words) {
-    const fits = current.length + 1 + word.length <= WIDTH;
-    if (fits === false) lines.push(current);
-    current = fits ? `${current} ${word}` : `    ${word}`;
-  }
-  return [...lines, current].join('\n');
+// Each other folder by its name only, without the files the imports reach.
+function linkLines(name: string, none: string, folders: string[]) {
+  if (folders.length === 0) return [`- **${name}:** ${none}`];
+  return [`- **${name}:**`, ...folders.map(folder => `  - [${folder}/](../${folder}/README.md)`)];
 }

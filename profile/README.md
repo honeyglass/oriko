@@ -36,10 +36,9 @@ oriko profiles
 ## Connections
 
 - **Uses:**
-  - [core/](../core/README.md): imports `check.ts`, `cv.schema.ts`, `files.limits.ts`, `home.ts`,
-    `issues.ts`, `load.ts`, `options.ts`, `place.ts`, `sources.ts`
+  - [core/](../core/README.md)
 - **Used by:**
-  - [cli/](../cli/README.md): imports `list.ts`, `set.ts`, `show.ts`
+  - [cli/](../cli/README.md)
 
 ---
 

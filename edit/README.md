@@ -44,10 +44,9 @@ lists them all.
 ## Connections
 
 - **Uses:**
-  - [core/](../core/README.md): imports `check.ts`, `cv.limits.ts`, `cv.schema.ts`,
-    `files.limits.ts`, `home.ts`, `issues.ts`, `load.ts`, `options.ts`, `place.ts`
+  - [core/](../core/README.md)
 - **Used by:**
-  - [cli/](../cli/README.md): imports `commands.ts`
+  - [cli/](../cli/README.md)
 
 ---
 

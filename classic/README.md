@@ -39,11 +39,9 @@ stored photo and makes it round in the file.
 ## Connections
 
 - **Uses:**
-  - [core/](../core/README.md): imports `cv.limits.ts`, `cv.schema.ts`, `files.limits.ts`,
-    `home.ts`, `issues.ts`, `load.ts`, `measure.ts`, `metrics.ts`, `options.ts`, `place.ts`,
-    `zip.ts`
+  - [core/](../core/README.md)
 - **Used by:**
-  - [cli/](../cli/README.md): imports `docx.ts`, `photo.ts`
+  - [cli/](../cli/README.md)
 
 ---
 

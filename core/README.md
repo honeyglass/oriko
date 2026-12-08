@@ -67,22 +67,14 @@ field that names the file. An edit answers what does not fit as data, read back 
 
 - **Uses:** nothing outside itself.
 - **Used by:**
-  - [classic/](../classic/README.md): imports `cv.limits.ts`, `cv.schema.ts`, `files.limits.ts`,
-    `home.ts`, `issues.ts`, `load.ts`, `measure.ts`, `metrics.ts`, `options.ts`, `place.ts`,
-    `zip.ts`
-  - [cli/](../cli/README.md): imports `cv.schema.ts`, `files.limits.ts`, `home.ts`, `issues.ts`,
-    `load.ts`, `options.ts`, `place.ts`
-  - [cv/](../cv/README.md): imports `check.ts`, `cv.limits.ts`, `cv.schema.ts`, `files.limits.ts`,
-    `home.ts`, `issues.ts`, `load.ts`, `options.ts`, `place.ts`, `sources.ts`
-  - [edit/](../edit/README.md): imports `check.ts`, `cv.limits.ts`, `cv.schema.ts`,
-    `files.limits.ts`, `home.ts`, `issues.ts`, `load.ts`, `options.ts`, `place.ts`
-  - [pdf/](../pdf/README.md): imports `home.ts`
-  - [profile/](../profile/README.md): imports `check.ts`, `cv.schema.ts`, `files.limits.ts`,
-    `home.ts`, `issues.ts`, `load.ts`, `options.ts`, `place.ts`, `sources.ts`
-  - [read/](../read/README.md): imports `cv.schema.ts`, `files.limits.ts`, `home.ts`, `issues.ts`,
-    `load.ts`, `options.ts`, `sources.ts`
-  - [terminal/](../terminal/README.md): imports `cv.limits.ts`, `cv.schema.ts`, `metrics.ts`,
-    `place.ts`, `zip.ts`
+  - [classic/](../classic/README.md)
+  - [cli/](../cli/README.md)
+  - [cv/](../cv/README.md)
+  - [edit/](../edit/README.md)
+  - [pdf/](../pdf/README.md)
+  - [profile/](../profile/README.md)
+  - [read/](../read/README.md)
+  - [terminal/](../terminal/README.md)
 
 ---
 

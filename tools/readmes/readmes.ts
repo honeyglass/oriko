@@ -20,7 +20,7 @@ import type { Issue } from './issues.ts';
 import { pageOf } from './markdown.ts';
 import type { Page } from './markdown.ts';
 import { rendered } from './render.ts';
-import type { Facts, Link } from './render.ts';
+import type { Facts } from './render.ts';
 
 export type Gap = Docs & { readme: string; file: string; imports: string[] };
 
@@ -92,21 +92,9 @@ function factsOf(code: Code, folder: string, shown: Set<string>): Facts {
   const incoming = code.edges.filter(edge => edge.to === folder && shown.has(edge.from));
   return {
     modules: code.files.get(folder) ?? [],
-    uses: linksOf(outgoing, edge => edge.to),
-    usedBy: linksOf(incoming, edge => edge.from),
+    uses: [...new Set(outgoing.map(edge => edge.to))].sort(),
+    usedBy: [...new Set(incoming.map(edge => edge.from))].sort(),
   };
-}
-
-function linksOf(edges: Code['edges'], other: (edge: Code['edges'][number]) => string): Link[] {
-  const files = new Map<string, Set<string>>();
-  for (const edge of edges) {
-    const inside = edge.target.slice(edge.to.length + 1);
-    files.set(other(edge), (files.get(other(edge)) ?? new Set()).add(inside));
-  }
-  return [...files.keys()].sort().map(folder => ({
-    folder,
-    files: [...(files.get(folder) ?? [])].sort(),
-  }));
 }
 
 // Each module whose bullet has no sentence yet, with what the code says about it.
