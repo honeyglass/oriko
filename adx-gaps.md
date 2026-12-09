@@ -61,11 +61,11 @@ whole address. `read/web.ts`, `read/address.ts`, `NODE_WEB`, `core/issues.data.t
 `read/issues.data.ts`, `core/errors.ts`, `raised`, `turnedEach` and `issueAt` are gone, and so
 are seven codes of `read`; the pure code raises issues of adx, which `atField` places. The log
 closes W41 and W48, and logs W76 to W84, what adx's read of an address and `issueAnswer` answer
-otherwise than oriko's code did. A source that is a file stays on `readBounded`, now in
-`read/files.ts`, with its four codes: adx has no field that takes a path or an address (adx
-`TODO.md` #27), so W45, W46, W49, W54 and W72, and the read part of W71, stay open for the
-file (the coordinator, variant C). W57 is closed without #27: the probe of the program finds the
-posting of the example in the seed of `here` (gap 13).
+otherwise than oriko's code did. A source that is a file stayed on `readBounded`, in
+`read/files.ts`, with its four codes, until adx dc9509d built a field that takes a path or an
+address (adx `TODO.md` #27); oriko runs on it, `read` reads both through `inFile` with `remote`,
+and the log closes W45, W46, W49, W54 and W72, and the read part of W71. W57 is closed without
+#27: the probe of the program finds the posting of the example in the seed of `here` (gap 13).
 
 oriko runs on adx c372ad0 since: adx refuses an answer in an encoding it does not read,
 `REMOTE_REFUSED`, where it read the bytes as they came, and every request names the tool,
@@ -146,8 +146,10 @@ the example of `read` from the seed (13b); `cv` and `profile` became global inpu
   With 99 in adx 369879b adx reads an address of `read`: `ADDRESS_NOT_ALLOWED`,
   `PRIVATE_ADDRESS`, `DOWNLOAD_FAILED`, `SITE_BUSY`, `TOO_MANY_REDIRECTS`,
   `ENCODING_NOT_ALLOWED` and `HTTP_STATUS` are gone. `SOURCE_NOT_FOUND`, `SOURCE_NOT_A_FILE`,
-  `SOURCE_TOO_LARGE` and `SOURCE_REFUSED` stay for a file, and `NOTHING_TO_READ`, so W46, W54
-  and W72 stay open until adx `TODO.md` #27, and the read part of W71 (gap 4) with them. W1 (only
+  `SOURCE_TOO_LARGE` and `SOURCE_REFUSED` stayed for a file, and `NOTHING_TO_READ`, until adx
+  `TODO.md` #27 in adx dc9509d: adx reads the file too, the first two and `SOURCE_REFUSED` are
+  gone, and W46, W54 and W72 end, with the read part of W71 (gap 4); `SOURCE_TOO_LARGE` stays for
+  the two limits adx does not check, and `NOTHING_TO_READ`. W1 (only
   `check()` raises `SCHEMA`) and W31 (`NOTHING_TO_STORE` at no field) stay open as taken losses of
   decision 95. W76 to W80 log what adx's codes say otherwise.
 - Capability: a tool can raise one of adx's codes for a check only its own code can run, at a
@@ -198,9 +200,10 @@ the example of `read` from the seed (13b); `cv` and `profile` became global inpu
   With 99 in adx 369879b `read` reads an address through the remote `web`: `read/web.ts`,
   `read/address.ts` and the download half of `read/sources.ts` fall away, and W48 ends. A dry
   run of `read` with an address sends the one GET of the page, as the real run does, through
-  adx, which the kit counts. One field still takes a path or an address, so a file stays on
-  `readBounded`, now in `read/files.ts`, and W45 stays open for it until adx `TODO.md` #27, with
-  W54 and the read part of W71; W76 to W80 log what adx's read of an address answers otherwise.
+  adx, which the kit counts. A file stayed on `readBounded`, in `read/files.ts`, until adx
+  `TODO.md` #27 in adx dc9509d gave one field a path or an address: `read` reads its files from
+  the working directory or below `~` or `--files`, and W45 ends, with W54 and the read part of
+  W71; W76 to W80 log what adx's read of an address answers otherwise.
 
 ## 6. The files a package ships lie in no root
 
@@ -310,8 +313,9 @@ the example of `read` from the seed (13b); `cv` and `profile` became global inpu
   probes of the program wait with the file part of `read` for 99 (W49, W57).
   On adx 369879b nothing changes for them: the file of `read` stays on oriko's own code, so its
   example names a file of the package, and 13 of the 15 probes of the program pass (measured);
-  W49 waits for adx `TODO.md` #27. On adx 81379b8 the test copies that posting into the seed of
-  `here`, the working directory the kit starts the program in, so all 15 probes of the program
+  W49 waited for adx `TODO.md` #27, and ends with adx dc9509d, where `read` takes the posting of
+  its example from the seed of `here`. On adx 81379b8 the test copies that posting into the seed
+  of `here`, the working directory the kit starts the program in, so all 15 probes of the program
   pass (measured, 80 to 100 s) and W57 ends without #27. W81 logs that the kit refuses a fake of
   a public remote for a program it starts, so the probe of the program counts no send of a dry
   run, which no adx `TODO.md` item covers.
