@@ -1636,6 +1636,10 @@ test('only node/, tests and tools import a module of Node, and only tests and to
   assert.deepEqual(builtinLoads(project, ROOT), []);
 });
 
+test('only node/, tests and tools use a name that only Node has, but a common global and its members', () => {
+  assert.deepEqual(nodeNamesOf(project, ROOT), []);
+});
+
 test('every folder of code has an index.ts', () => {
   assert.deepEqual(withoutIndex(code), []);
 });

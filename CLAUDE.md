@@ -28,7 +28,9 @@ library type; a `*.schema.ts` file may name a type of zod in a type alias or an 
 exports. zod stands only in `*.schema.ts` files, @honeyglass/adx only in core/adx.ts, which
 re-exports what the code uses of it, and @honeyglass/utils/ts in any file. Of the code, only
 node/ imports a module of Node, as `node:<name>`, and none loads one with process.getBuiltinModule;
-tests/ and tools/ do both as they need.
+tests/ and tools/ do both as they need. Of the code, only node/ uses a name only Node's types
+declare, such as Buffer, process or import.meta.dirname; the globals of the WinterTC Minimum
+Common Web Platform API stay open to every folder, as do import.meta.url and import.meta.resolve.
 
 The code is TypeScript in `.ts` files, at the root too. tests/api/layout.api.spec.ts reads each of
 them, counts a call of Node's require as an import, refuses every other module file Node runs, such
