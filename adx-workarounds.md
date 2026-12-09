@@ -199,7 +199,7 @@ adx's sketch of oriko.
   `causeText`, `tests/utils/soffice.ts` and the `mock.method` are gone. A test stands in with
   `fake(soffice, …)`: `{ 'cv.pdf': bytes }`, `exit(1, text)`, `'missing'` and `'timeout'` (the
   test "build writes a .pdf through LibreOffice, and asks the person when it fails"), and
-  `tests/api/pdf.api.spec.ts` lets the real one run with `programs: [soffice]`. Of the three uses
+  `tests/api/convert.api.spec.ts` lets the real one run with `programs: [soffice]`. Of the three uses
   of the environment: LibreOffice gets no variable of the person, only the two of fontconfig
   (W89); `PROGRAMFILES` is read no more (W87); the folder of a run lies in the real temp folder,
   which follows `TMPDIR` and must hold only unreserved characters (W88). adx writes the messages
@@ -1577,10 +1577,10 @@ adx's sketch of oriko.
   from `realpath(soffice)` and wrote into `fonts.conf`. oriko no longer names that folder:
   LibreOffice adds its own font folder to fontconfig itself, so no `soffice.dir` is linked in
   (measured on macOS by the review and the coordinator: without it the six tests of
-  `pdf.api.spec.ts` pass and the PDF of go-e embeds the same fonts at the same size; Linux not
+  `convert.api.spec.ts` pass and the PDF of go-e embeds the same fonts at the same size; Linux not
   measured). A link would refuse every PDF of a LibreOffice without that folder beside its
   program, `CONVERSION_FAILED`, where fontconfig skipped a missing folder. Measured: the six
-  tests of `tests/api/pdf.api.spec.ts` run the real LibreOffice through `run` and match the PDFs
+  tests of `tests/api/convert.api.spec.ts` run the real LibreOffice through `run` and match the PDFs
   of Google Docs, and the first of them fails with `fonts` taken out of `put`.
   The root `assets` says it holds the fonts too (golden call 2)
 - W75 core/home.ts:33
@@ -1884,7 +1884,7 @@ adx's sketch of oriko.
   today: LibreOffice got the whole environment of the call plus `FONTCONFIG_FILE`
   now: it gets `FONTCONFIG_PATH` and `FONTCONFIG_FILE`, both at the folder of the run, and no
   other variable: no `HOME`, `PATH` or `LANG`. Measured on macOS: the six tests of
-  `tests/api/pdf.api.spec.ts` match the PDFs of Google Docs, and a build through `bin/oriko.ts`
+  `tests/api/convert.api.spec.ts` match the PDFs of Google Docs, and a build through `bin/oriko.ts`
   leaves no folder in `TMPDIR`, no process and no socket in `/tmp`. Not measured on Linux, where
   `/usr/bin/soffice` may be a shell script that needs `PATH`
   proposal: none; `PATH` as fixed text in `env`, which adx's guide names for such a script, waits

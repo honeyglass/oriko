@@ -531,7 +531,7 @@ tool must do is enforced by adx, not left to the author (`~/.claude/rules/no-ass
   `failed`. The read had no limit in gap 7b.
 - Gap 7 after the reviews, B2: under the test kit a program stays closed by default, and a
   test may name the programs that really run, `run(tool, argv, { programs: [soffice] })`, the
-  word of `tool({ programs })` with the same meaning. oriko's `tests/api/pdf.api.spec.ts`
+  word of `tool({ programs })` with the same meaning. oriko's `tests/api/convert.api.spec.ts`
   needs it: it runs the real LibreOffice and compares with Google Docs. The probes of
   `conformance` do not use it.
 - Gap 7 after the reviews, B3: `run` links in a folder only from a root that only reads

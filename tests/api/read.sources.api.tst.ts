@@ -5,7 +5,7 @@
  * same call, so the refusal cannot pass for an unrelated reason. Run with `pnpm test`, through
  * TSTyche.
  *
- * @example pnpm exec tstyche tests/api/sources.api.tst.ts
+ * @example pnpm exec tstyche tests/api/read.sources.api.tst.ts
  */
 import { z } from 'zod';
 import { describe, expect, test } from 'tstyche';

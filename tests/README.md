@@ -15,12 +15,14 @@ every other test calls the tool in its own process, through the test kit of adx.
 
 ## Modules
 
-- `api/`: one spec file per topic, named `*.api.spec.ts`, and one type test per topic, named
-  `*.api.tst.ts`, which [TSTyche](https://tstyche.org) runs against oriko's real modules. Each case
-  is an `expect(...).type` assertion, such as `.not.toBeCallableWith(...)`, and a refused call
-  stands beside a valid form of the same call, so it cannot pass for an unrelated reason. The ones
-  to know first:
-  - `layout.api.spec.ts`: fails when a folder imports from a folder it must not.
+- `api/`: the spec files, named `*.api.spec.ts`, and the type tests, named `*.api.tst.ts`, which
+  [TSTyche](https://tstyche.org) runs against oriko's real modules. Each case is an
+  `expect(...).type` assertion, such as `.not.toBeCallableWith(...)`, and a refused call stands
+  beside a valid form of the same call, so it cannot pass for an unrelated reason. The ones to know
+  first:
+  - `layout.api.spec.ts`: fails when the code breaks a rule of the layout that
+    [CLAUDE.md](../CLAUDE.md) sets, such as an import past a door or a constant outside
+    `limits.ts`.
   - `run.api.spec.ts`: runs the commands, and checks that each example builds the showcase .docx
     byte for byte.
   - `behavior.api.spec.ts`: starts `bin/oriko.ts` for every call in `utils/behavior.ts`, in a
@@ -30,20 +32,28 @@ every other test calls the tool in its own process, through the test kit of adx.
     `bin/oriko.ts`, such as a value outside a list, an option given without a value, or a skill
     file without its frontmatter. The tool runs in the repository's root, where the example of
     `read` finds its file; the program finds it in the seed of `here`, and takes about 80 s.
-  - `pdf.api.spec.ts`: checks that the PDF through LibreOffice shows the lines of the Google PDF;
-    it is skipped without LibreOffice.
+  - `convert.api.spec.ts`: checks that the PDF through LibreOffice shows the lines of the Google
+    PDF; it is skipped without LibreOffice.
   - `stale.api.spec.ts`: fails when a showcase .docx no longer matches the sha256 in its
     `google.json`.
-  - `commands.api.tst.ts`, `sources.api.tst.ts`, `docx.api.tst.ts` and `render.api.tst.ts`: the
-    paths of a refusal, --page, replace, the steps of a hint and an after, the public remote `web`
-    that sends nothing, the two engines of the classic .docx, and the parts of a .docx, which hold
-    only fields docx knows.
+  - `contract.api.tst.ts`, `read.sources.api.tst.ts`, `classic.render.api.tst.ts`,
+    `classic.render.types.api.tst.ts` and `terminal.render.types.api.tst.ts`: the paths of a
+    refusal, --page, replace, the steps of a hint and an after, the public remote `web` that sends
+    nothing, the two engines of the classic .docx, and the parts of each .docx, which hold only
+    fields docx knows.
 - `internals/`: checks that line estimate against measured widths.
 - `e2e/`: `install.e2e.sh` runs `install.sh` in empty home directories; `pnpm test` leaves it out.
 - `fixtures/`: `cv.json`, the reference CV most tests start from, and `behavior.json`, the
   recorded answers of the program.
-- `utils/`: helpers that run oriko in a temporary data directory, build test documents and read the
-  lines of a PDF; adx's test kit stands in for LibreOffice.
+- `utils/`: helpers that run oriko in a temporary data directory, build test documents, read the
+  lines of a PDF and name the fields of a part docx does not know; adx's test kit stands in for
+  LibreOffice.
+
+A test that checks one source file takes its name: `convert.api.spec.ts` checks `pdf/convert.ts`,
+and `measure.internals.spec.ts` checks `core/measure.ts`. Where two sources share a name, the folder
+comes first, as in `classic.render.api.spec.ts`. A test of the whole program or the repository is
+named after what it checks, such as `behavior`, `conformance`, `layout` or `contract`, which
+checks oriko's commands against the types of adx.
 
 ## Example
 
@@ -63,7 +73,7 @@ alone. A change of the answer's shape for every call is best a commit of its own
 > [!WARNING]
 > The golden sees no answer at a terminal, since the calls run without one, no PDF through
 > LibreOffice, no download from the network, and no crash with exit code 2. Other tests cover the
-> first three: `next.api.spec.ts`, `pdf.api.spec.ts` and the tests of `read` in
+> first three: `oriko.next.api.spec.ts`, `convert.api.spec.ts` and the tests of `read` in
 > `run.api.spec.ts`, which answer a download from a mock of adx's test kit.
 
 After a change to a style, `run.api.spec.ts` fails until the showcase .docx files are built

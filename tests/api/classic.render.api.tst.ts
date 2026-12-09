@@ -5,7 +5,7 @@
  * same call, so the refusal cannot pass for an unrelated reason. Run with `pnpm test`, through
  * TSTyche.
  *
- * @example pnpm exec tstyche tests/api/docx.api.tst.ts
+ * @example pnpm exec tstyche tests/api/classic.render.api.tst.ts
  */
 import { describe, expect, test } from 'tstyche';
 import { render } from '#classic';
