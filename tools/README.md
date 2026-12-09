@@ -28,7 +28,7 @@ no longer matches the code. How it works: [readmes/](readmes/README.md).
   new Doc.
 - `baselines/images.swift`: draws the page images of a PDF, and the excerpt the main README shows.
 - `readmes/code.ts`: lists the top-level folders, their files, and every import from one folder
-  to another.
+  to another; the layout test reads every import of a file through it too.
 - `readmes/issues.ts`: the problems the reading of the code finds, such as an `import()` without
   a fixed path.
 - `readmes/markdown.ts`: reads a README with micromark: its sections, the file bullets, the links

@@ -44,10 +44,6 @@ Open work on oriko, the CLI and its skill.
 
 ## Structure
 
-- [ ] #35 Bring oriko in line with the new layout rule '~/.claude/rules/ecmascript/layout.md' (rewritten 2026-12-07 with oriko as its base): an `index.ts` per folder, imported as `#<folder>` through `"imports": { "#*": "./*/index.ts" }` in 'package.json', in place of the file imports across folders; check 'core/errors.ts' against "one `issues.ts` per folder". The restructuring may later be done by a skill that takes layout.md as its base, so wait for that skill or ask the person before moving files by hand. Order (the person, 2026-12-07): after the migration to the renamed adx and its follow-up work, together with adx TODO #37, and only where oriko still differs from layout.md (added 2026-12-07)
-      Plan: 'plannings/architecture/layout-merge.md' in the person's private planning repository, section "Decided by the person"
-      'package.json', 'core/errors.ts', 'tests/api/layout.api.spec.ts'
-
 ## CV score
 
 - [ ] #1 Check the classic CV with Resume-Matcher after a build: run its ATS parse check on the PDF, add an export of a version to Resume-Matcher's resume format for its keyword score, and add a Score step to the skill that goes back to Draft at most three times, using only facts of the master CV (added 2026-11-16)

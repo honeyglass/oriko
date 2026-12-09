@@ -7,9 +7,10 @@ writes the sentences, and `pnpm readmes --check` fails as soon as the two drift 
 
 Three parts work together, and only the last one writes prose.
 
-1. **The code.** The TypeScript compiler reads every `.ts` file: which files a folder holds, and
-   which other folders it imports, by a relative path or as `#<folder>`, which lands in the
-   folder's `index.ts`. It reads the code as the compiler does, so no form of import slips past it.
+1. **The code.** The TypeScript compiler reads every `.ts` file of the top-level folders: which
+   files a folder holds, and which other folders it imports, by a relative path or as `#<folder>`,
+   which lands in the folder's `index.ts`. It reads each file as the compiler does, so no form of
+   import in it slips past it.
 2. **The README.** micromark, the reference parser of CommonMark, reads each folder README as
    GitHub shows it: its sections, its file bullets, its links and the anchors of its headings.
 3. **The writer.** A file without a sentence is a gap. The tool prints each gap as JSON, with the
@@ -47,6 +48,8 @@ A README also needs `## Example`. The tool checks that the section is there, not
 - whether a sentence is true; that needs a review
 - code that is not TypeScript, such as `install.sh` or `images.swift`; what they connect stands
   as prose in the README of the folder
+- a module file Node runs that is no `.ts`, such as `.mjs`, and a file at the root, which belongs
+  to no folder; the layout test covers both, as [CLAUDE.md](../../CLAUDE.md) says
 - a file read by its path instead of imported, such as the pictures in `assets/`
 - a link inside HTML on another page, such as the icons of the root README
 

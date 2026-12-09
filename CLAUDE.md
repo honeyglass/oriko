@@ -11,14 +11,44 @@ bin/oriko.ts never moves: install.sh links to it. tools/ holds maintainer tools,
 
 A feature folder (cv, profile, edit, read, classic, terminal, pdf) imports only from core/ and from
 itself, and core/ only from core/, so features stay independent and core stays a base. cli/ is the
-shell and the only folder that combines several features. tests/api/layout.api.spec.ts checks these
-rules and fails on a forbidden import; every new top-level folder with code counts as a feature.
+shell and the only folder that combines several features.
+
+Each folder of code (core/, cli/ and every feature) has an index.ts, its door, which exports what
+the other folders may use. Every file outside the folder, a file at the root too, imports it as
+`#<folder>`, through the one "imports" line of package.json; the files of a folder import each
+other by relative path, never through their own `#<folder>`. The tests import through the doors
+too, except an internals test, which imports by path the one file it is named after; tools/ has no
+door, and the tests import it by relative path.
+
+A library enters a folder through one file, by its name, and no file passes a library on by an
+export but core/adx.ts. zod stands only in `*.schema.ts` files, @honeyglass/adx only in
+core/adx.ts, which re-exports what the code uses of it, and @honeyglass/utils/ts in any file. No
+code imports a module of Node or loads one with process.getBuiltinModule; only tests/ and tools/ do,
+as `node:<name>`.
+
+The code is TypeScript in `.ts` files, at the root too. tests/api/layout.api.spec.ts reads each of
+them, refuses every other module file Node runs, such as `.mjs` or `.js`, checks these rules, the
+jobs of each folder and where its constants stand, and fails on each break; every new top-level
+folder with code counts as a feature.
 
 ## Adding something
 
-- A new feature is a new folder; add it to "include" in tsconfig.json.
+- A new feature is a new folder with an index.ts; add it to "include" in tsconfig.json.
 - A file two features need moves to core/.
-- A folder's constants sit in its limits.ts.
+- A file holds one job and is named by it, `<job>.ts`. A part of a job sits beside it as
+  `<job>.<kind>.ts`, such as `photo.schema.ts`; a file whose only importer is one other file
+  beside it, not index.ts, is such a part. An option the caller switches on is `with.<option>.ts`.
+- A file that only translates a library for a job is the part `<job>.<library>.ts`, such as
+  `images.png.ts`; the job decides and imports no library.
+- A folder holds at most 15 jobs; index.ts, issues.ts and limits.ts count as none, and all
+  `with.<option>.ts` files as one.
+- A folder's constants sit in its limits.ts: each module-level value, whatever its keyword, made
+  only of literals, other constants and the pure built-ins the layout test lists, each with
+  constant arguments: Math.max and every other member of Math but Math.random, Date.UTC,
+  Object.freeze, `new Date(...)` and `new Set([...])`. A binding the code changes after it is
+  none: assigned again, a member written or deleted, or a method such as push or add called on
+  it. A value a function of oriko, a library or Node makes stays in its file, and so does one of
+  any other built-in, such as Date.now().
 - A folder's issues sit in its issues.ts; callers import it as a namespace and call issue.name(). An issue two folders raise goes to core/issues.ts.
 
 ## Folder READMEs

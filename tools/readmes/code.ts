@@ -2,6 +2,7 @@
  * The facts a folder README states, read from the code by the TypeScript compiler.
  *
  * Code, Edge, codeOf: the top-level folders, their files, and the imports between them.
+ * specsOf: every path one file imports, for the layout test, which checks each one.
  * Docs, docsOf: the doc comments of one file, as material for whoever writes its sentence.
  *
  * Only the compiler reads the code, never a pattern, so every import form it parses is seen.
@@ -44,6 +45,19 @@ export function codeOf(root: string): Code {
       .flatMap(file => edgesOf(root, folders, folder, file, issues)),
   );
   return { folders, files, edges, issues };
+}
+
+/**
+ * Every path one file loads code from, as written: a path, a #, a library or a module of Node.
+ *
+ * @param path - the path of a .ts file
+ * @returns each path in the order of the file, and null for an import() whose path is no literal
+ */
+export function specsOf(path: string) {
+  const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest);
+  const specs: (string | null)[] = [];
+  collect(source, specs);
+  return specs;
 }
 
 /**
@@ -90,11 +104,12 @@ function edgesOf(
   file: string,
   issues: Issue[],
 ): Edge[] {
-  const path = join(root, folder, file);
-  const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest);
-  const specs: string[] = [];
-  collect(source, specs, () => issues.push(issue.dynamicImport(`${folder}/${file}`)));
-  const local = specs.filter(spec => spec.startsWith('.') || spec.startsWith('#'));
+  const specs = specsOf(join(root, folder, file));
+  const unreadable = specs.filter(spec => spec === null);
+  issues.push(...unreadable.map(() => issue.dynamicImport(`${folder}/${file}`)));
+  const local = specs
+    .filter(spec => spec !== null)
+    .filter(spec => spec.startsWith('.') || spec.startsWith('#'));
   const unknown = local.filter(
     spec => spec.startsWith('#') && folders.includes(spec.slice(1)) === false,
   );
@@ -121,14 +136,12 @@ function edgeOf(root: string, folder: string, file: string, spec: string): Edge 
  * Covers import and export declarations, import() calls and import('…').Type references.
  *
  * @param node - the node to search, the whole file at first
- * @param specs - collects each path as written
- * @param unreadable - called for an import() whose path is no literal
+ * @param specs - collects each path as written, and null for an import() no tool can follow
  */
-function collect(node: ts.Node, specs: string[], unreadable: () => void) {
+function collect(node: ts.Node, specs: (string | null)[]) {
   const spec = specOf(node);
-  if (spec === null) unreadable();
-  if (typeof spec === 'string') specs.push(spec);
-  ts.forEachChild(node, child => collect(child, specs, unreadable));
+  if (spec !== undefined) specs.push(spec);
+  ts.forEachChild(node, child => collect(child, specs));
 }
 
 // A path as written, null for an import() no tool can follow, undefined for any other node.
