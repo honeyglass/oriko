@@ -6,25 +6,23 @@
  * The docx library stamps the build time, numbers drawings with a counter that outlives a
  * build, and gives each link a random id. All three are replaced by values the input fixes.
  *
+ * This file decides what changes in the .docx; zip.jszip.ts only unzips its entries and zips
+ * them again.
+ *
  * @example const bytes = await stable(await Packer.toBuffer(document));
  */
-import JSZip from 'jszip';
 import { DOCUMENT, EPOCH, PROPERTIES, RELATIONS } from './limits.ts';
+import { unzipped, zipped } from './zip.jszip.ts';
 
 /**
  * @param docx - the bytes the docx library wrote
  * @returns the bytes of the final file
  */
 export async function stable(docx: Uint8Array) {
-  const source = await JSZip.loadAsync(docx);
-  const links = linkIds((await source.file(DOCUMENT)?.async('string')) ?? '');
-  const target = new JSZip();
-  for (const [name, entry] of Object.entries(source.files)) {
-    if (entry.dir) continue;
-    const bytes = await entry.async('uint8array');
-    target.file(name, rewritten(name, bytes, links), { date: EPOCH, createFolders: false });
-  }
-  return target.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+  const entries = await unzipped(docx);
+  const links = linkIds(new TextDecoder().decode(entries.get(DOCUMENT)));
+  for (const [name, bytes] of entries) entries.set(name, rewritten(name, bytes, links));
+  return zipped(entries, EPOCH);
 }
 
 // The ids of the links, in the order the document uses them.
@@ -32,12 +30,16 @@ const linkIds = (xml: string) =>
   [...xml.matchAll(/<w:hyperlink[^>]*r:id="([^"]+)"/g)].flatMap(match => match[1] ?? []);
 
 function rewritten(name: string, bytes: Uint8Array, links: string[]) {
-  const text = () => new TextDecoder().decode(bytes);
-  if (name === DOCUMENT) return renumberDrawings(renameLinks(shrinkPhotoRun(text()), links));
-  if (name === RELATIONS) return renameLinks(text(), links);
-  if (name === PROPERTIES) return fixDates(text());
+  if (name === DOCUMENT)
+    return edited(bytes, xml => renumberDrawings(renameLinks(shrinkPhotoRun(xml), links)));
+  if (name === RELATIONS) return edited(bytes, xml => renameLinks(xml, links));
+  if (name === PROPERTIES) return edited(bytes, fixDates);
   return bytes;
 }
+
+// The parts the pass rewrites are XML, read and written back as UTF-8.
+const edited = (bytes: Uint8Array, edit: (xml: string) => string) =>
+  new TextEncoder().encode(edit(new TextDecoder().decode(bytes)));
 
 // Google Docs sizes a line by the font of its runs. With a 1 pt font on the photo run, the
 // timeline below starts right at the photo, not one text descent lower. The photo is the first drawing.

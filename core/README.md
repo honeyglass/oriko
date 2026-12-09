@@ -22,6 +22,8 @@ nothing from the other folders, so every feature can rely on it.
 - `measure.ts`: estimates how tall a block is from its text alone.
 - `zip.ts`: makes a finished .docx the same bytes for the same input, and sets the photo line so
   Google Docs lays it out right.
+- `zip.jszip.ts`: unzips the entries of a ZIP archive and zips them into a new one with one date,
+  with the library jszip.
 - `home.ts`: names the directories oriko uses for adx, with what each holds: the data directory, the
   working directory, the directories of the files a person names, which oriko only reads, and
   `assets/` of the package; and the CV, profile and posting files in the data directory, each with
