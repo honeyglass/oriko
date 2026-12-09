@@ -211,7 +211,7 @@ the example of `read` from the seed (13b); `cv` and `profile` became global inpu
 - Capability: a tool can read the files it ships through adx.
 - API form: `root.shipped('assets', import.meta.dirname)`, read-only.
 - Probe: passes. A scaffolding tool reads its templates this way.
-- Falls away: the `node:fs` reads of `assets/` in `classic/docx.ts` and `cv/init.ts`.
+- Falls away: the `node:fs` reads of `assets/` in `classic/render.ts` and `cv/init.ts`.
   Closed by 96 in adx 91224dc, a root at a fixed absolute path that only reads, as the person
   decided (2026-11-29): `root('assets', join(import.meta.dirname, '..', 'assets'), { does,
   readOnly: true })`. Both reads fall away; the fonts stay a path for LibreOffice (gap 7, W74).

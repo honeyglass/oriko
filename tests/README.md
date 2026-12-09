@@ -34,9 +34,10 @@ every other test calls the tool in its own process, through the test kit of adx.
     it is skipped without LibreOffice.
   - `stale.api.spec.ts`: fails when a showcase .docx no longer matches the sha256 in its
     `google.json`.
-  - `commands.api.tst.ts`, `sources.api.tst.ts` and `docx.api.tst.ts`: the paths of a refusal,
-    --page, replace, the steps of a hint and an after, the public remote `web` that sends nothing,
-    and the two engines of the classic .docx.
+  - `commands.api.tst.ts`, `sources.api.tst.ts`, `docx.api.tst.ts` and `render.api.tst.ts`: the
+    paths of a refusal, --page, replace, the steps of a hint and an after, the public remote `web`
+    that sends nothing, the two engines of the classic .docx, and the parts of a .docx, which hold
+    only fields docx knows.
 - `internals/`: checks that line estimate against measured widths.
 - `e2e/`: `install.e2e.sh` runs `install.sh` in empty home directories; `pnpm test` leaves it out.
 - `fixtures/`: `cv.json`, the reference CV most tests start from, and `behavior.json`, the

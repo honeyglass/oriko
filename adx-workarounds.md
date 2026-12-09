@@ -206,7 +206,7 @@ adx's sketch of oriko.
   (W85, W86). A second case of the same cause: the children of LibreOffice, which `execFile`
   left running past its timeout, end with its process group now, and an interrupt removes the
   folder of the run
-- W11 classic/docx.ts:68
+- W11 classic/render.ts:51
   gap: a root is a folder of the person; the files a package ships lie in none (proto/oriko README
   "Two files of the package lie in no root")
   call: `oriko build --out cv.docx`, and `oriko build --out cv.pdf` for the fonts
@@ -223,7 +223,7 @@ adx's sketch of oriko.
   not cover (gap 7, B4)
   closed: adx decision 96 (adx 91224dc), a root at a fixed absolute path that only reads:
   `assets` of `core/home.ts`, `root('assets', join(import.meta.dirname, '..', 'assets'), { does,
-  readOnly: true })`. `shippedIcons` of `classic/docx.ts` reads the six icons through it with the
+  readOnly: true })`. `shippedIcons` of `classic/render.ts` reads the six icons through it with the
   photo byte limit, inside the call, and `cli/build.ts` hands them to `render`, since adx refuses a
   read of a root outside a call (`DECLARATION`, measured). The root takes no option and `schema`
   shows no place. This closes the icons and the placeholder (W39) only: the fonts stay a path in
@@ -263,7 +263,7 @@ adx's sketch of oriko.
   --cv jane --out cv.docx --dry-run --home …/h` without `photo.png`, `FILE_NOT_FOUND` at `cv`, "The
   photo photo.png is not in the root home" (measured). The issue stands at the top field, not
   below it at `person.photo`, since `at` takes a top field or a root (93). The byte limit stays
-- W13 classic/docx.ts:101
+- W13 classic/render.ts:94
   gap: adx fills the command of an issue below a field from the source of that field (decision 69,
   "adx fills `command` from the source of the first part")
   call: `oriko build --profile bad --out p.docx`, whose profile names a photo that is no picture

@@ -1,5 +1,5 @@
 /**
- * What must not compile of the engines in classic/docx.ts: an engine render does not know.
+ * What must not compile of the engines in classic/render.ts: an engine render does not know.
  *
  * Each case is an `expect(...).type` assertion. A refused call stands beside a valid form of the
  * same call, so the refusal cannot pass for an unrelated reason. Run with `pnpm test`, through

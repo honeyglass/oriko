@@ -18,8 +18,12 @@ not one step, and when the second fails, the answer says that the photo is alrea
 
 ## Modules
 
-- `docx.ts`: writes the classic CV as a Word file, one table per page, for Google Docs or for
-  LibreOffice.
+- `render.ts`: lays out the classic CV as a Word file, one table per page, for Google Docs or for
+  LibreOffice; `core/zip.ts` then makes the photo run 1 pt high and fixes dates and ids.
+- `render.docx.ts`: writes that layout as a Word file with the docx library, and chooses nothing
+  itself.
+- `render.types.ts`: the parts of the Word file `render.ts` lays out and `render.docx.ts` writes:
+  the document, its paragraphs, runs, drawings, hyperlinks and tables, with their rows and cells.
 - `photo.ts`: runs `oriko photo set` on adx, which stores a picture as the photo of a CV or of one
   profile.
 - `photo.schema.ts`: the input of `photo set`: the picture, read from the working directory or
@@ -32,7 +36,7 @@ not one step, and when the second fails, the answer says that the photo is alrea
   where Google Docs and LibreOffice set it apart; the message for a photo that is no picture; and
   the size of a stored photo.
 - `index.ts`: the door of the folder, which `cli/` imports as `#classic`: the classic file, its
-  icons and `photo set`, and for the tests the square photo.
+  icons and `photo set`, and for the tests the square photo and the parts of the file.
 
 ## Example
 

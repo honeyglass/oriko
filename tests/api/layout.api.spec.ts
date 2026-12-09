@@ -54,14 +54,14 @@ test('only tests import from tools', () => {
 test('names a feature that imports another feature, and counts a new folder as a feature', () => {
   const root = repository({
     'core/errors.ts': 'export const x = 1;\n',
-    'classic/docx.ts': "import { x } from '../core/errors.ts';\nimport { w } from '#core';\n",
-    'brand-new/a.ts': "import { y } from '../classic/docx.ts';\n",
+    'classic/render.ts': "import { x } from '../core/errors.ts';\nimport { w } from '#core';\n",
+    'brand-new/a.ts': "import { y } from '../classic/render.ts';\n",
     'brand-new/b.ts': "import { z } from '#classic';\n",
   });
   const found = codeOf(root);
   assert.deepEqual(features(found), ['brand-new', 'classic']);
   assert.deepEqual(crossings(found, 'brand-new', new Set(['core', 'brand-new'])), [
-    'brand-new/a.ts imports ../classic/docx.ts',
+    'brand-new/a.ts imports ../classic/render.ts',
     'brand-new/b.ts imports #classic',
   ]);
   assert.deepEqual(crossings(found, 'classic', new Set(['core', 'classic'])), []);

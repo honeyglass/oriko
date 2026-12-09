@@ -12,7 +12,7 @@
  * UNREADABLE: the message for a photo that is no picture.
  * PHOTO_SIDE, SAMPLES: the edge of a stored photo, and the samples that smooth its circle.
  *
- * @example new TextRun({ text, font: FONT.sans, size: 20, color: COLOR.text });
+ * @example const run: Run = { kind: 'run', text, font: FONT.sans, size: 20, color: COLOR.text };
  */
 import { WIDTH } from '#core';
 
