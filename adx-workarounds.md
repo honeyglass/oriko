@@ -89,7 +89,7 @@ adx's sketch of oriko.
   jane on adx 0103ea0 (measured)
 - W6 core/home.ts:21
   gap: `root.list()` answers regular files only, and a walk and a list follow no link (adx
-  `src/files/handle.ts:12`, guide "A command that changes something"); everything in the data
+  `files/handle.ts:13`, guide "A command that changes something"); everything in the data
   folder that is no regular file is passed over
   call: `oriko plan --home …/inlink`, where `cvs/jane.json` is a link to `store/jane.json`
   inside the data folder
@@ -280,7 +280,7 @@ adx's sketch of oriko.
   `profile.person.photo`, kind fix, with no command (measured)
 - W14 cli/build.schema.ts:26
   gap: a path field of a root takes a path relative to the root only; an absolute path is
-  `PATH_OUTSIDE` also when it leads inside the root (adx `src/files/paths.ts`, `partsOf`; guide
+  `PATH_OUTSIDE` also when it leads inside the root (adx `files/paths.ts`, `partsOf`; guide
   "Files the call names")
   call: `oriko build --out "$PWD/cv.docx"`
   today: writes `cv.docx` into the working directory and answers `out: "cv.docx"`
@@ -316,7 +316,7 @@ adx's sketch of oriko.
   error at a stored file stays `SYSTEM_REFUSED`, kind ask (W27, W43, W44, W60)
 - W16 cli/build.schema.ts:26
   gap: adx resolves the target of a write before it stages the file, and a link at the target that
-  leads nowhere fails there (adx `src/files/paths.ts`, `target`)
+  leads nowhere fails there (adx `files/paths.ts`, `target`)
   call: `oriko build --out loop.docx --dry-run`, where `loop.docx` is a link to itself
   today: exit 0; the real run replaces the link with the file, as it replaces any link at `--out`
   now: `SYSTEM_REFUSED`, kind ask, no path, "realpath of …/loop.docx failed with ELOOP"
@@ -344,7 +344,7 @@ adx's sketch of oriko.
 - W18 cli/build.ts:93
   gap: a write follows a link at its target to a file inside the root and writes through it, while
   the guide says a link at the target is replaced and adx never writes through a link (guide "Files
-  the call names"; adx `src/files/paths.ts`, `linkedFile`)
+  the call names"; adx `files/paths.ts`, `linkedFile`)
   call: `oriko build --style terminal --out link.docx`, where `link.docx` is a link to `real.docx`
   of the working directory, 8 bytes with mode 600
   today: the rename replaces the link with the built file; `real.docx` stays as it was
@@ -410,8 +410,8 @@ adx's sketch of oriko.
   the list of `core/files.ts` that the caller fixes, such as EIO
   today: `SYSTEM_REFUSED` at `file`, kind ask, "The system refused …/me.png: EIO"
   now: the system error goes to adx with `failed`: `SYSTEM_REFUSED`, kind ask, no path, "open of
-  …/me.png failed with EIO", adx's hint. Read in adx `src/core/unmapped.ts`, not measured: no test
-  can make a read fail with EIO
+  …/me.png failed with EIO", adx's hint. Read in adx `core/refused.unmapped.ts`, not measured: no
+  test can make a read fail with EIO
   proposal: a tool can raise one of adx's codes for a file the tool's own code read, at the field that
   named the file
   kind: loss
@@ -419,7 +419,7 @@ adx's sketch of oriko.
   same gap as: W2
   closed: adx decision 96 (adx 91224dc): adx reads the picture through a path field, so a system error
   outside the list of 94 is `SYSTEM_REFUSED` at `file`, kind ask (93). Read in adx
-  `src/files/system.ts`, not measured: no test can make a read fail with EIO
+  `files/handle.system.ts`, not measured: no test can make a read fail with EIO
 - W22 classic/photo.ts:98
   gap: a stored file read through a root answers adx's refusals, which stand at no field (guide
   "Reading a file")
@@ -474,7 +474,7 @@ adx's sketch of oriko.
 - W25 classic/photo.ts:55
   gap: a write follows a link at its target to a file inside the root and writes through it, while
   the guide says a link at the target is replaced (guide "Files the call names"; adx
-  `src/files/paths.ts`, `linkedFile`)
+  `files/paths.ts`, `linkedFile`)
   call: `oriko photo set --file me.png --replace`, where `cvs/jane.png` is a link to
   `store/jane.png` of the data folder
   today: the rename replaces the link with the photo; `store/jane.png` stays as it was
@@ -635,7 +635,7 @@ adx's sketch of oriko.
 - W34 profile/set.ts:56
   gap: a write follows a link at its target to a file inside the root and writes through it, while
   the guide says a link at the target is replaced (guide "Files the call names"; adx
-  `src/files/paths.ts`, `linkedFile`)
+  `files/paths.ts`, `linkedFile`)
   call: `oriko profile set --profile evil --json '{"cv":"jane"}' --replace`, where
   `profiles/evil.json` is a link to `../cvs/jane.json`
   today: the link is replaced by the profile, and `cvs/jane.json` stays as it was
@@ -678,10 +678,10 @@ adx's sketch of oriko.
   open: taken: decision 103, a tool's own input limit below adx's stays the tool's code, `oversized`
 - W36 core/sources.ts:32
   gap: a source answers choices or `needs()`, and nothing else; it cannot refuse the call for what
-  keeps it from listing (guide "Options and their values"; adx `src/values/ask.ts`). That adx answers
+  keeps it from listing (guide "Options and their values"; adx `values/ask.ts`). That adx answers
   a `Refused` a source throws as the refusal of the call is no promise of the guide: it holds because
-  `refusedOf` of adx `src/core/failed.ts` keeps a `Refused` with its issues as it comes, wherever it
-  was thrown
+  `refusedOf` of adx `core/refused.failed.ts` keeps a `Refused` with its issues as it comes,
+  wherever it was thrown
   call: `oriko show --block` and `oriko show --block awards` on a data folder without a CV
   today: `NO_CV` at `home`, from the list of `--block` and from `show` alike; with several CVs and
   no `--cv` `CV_REQUIRED`, and a CV that fails its shape `SCHEMA`
@@ -725,7 +725,7 @@ adx's sketch of oriko.
   gap: a write follows a link at its target to a file inside the root and writes through it, or
   writes nothing when that file holds the same bytes; and a write with `replace: false` refuses any
   other thing at its target with `ALREADY_EXISTS` or `NOT_A_FILE` at no field (guide "Files the call
-  names"; adx `src/files/paths.ts`, `linkedFile`)
+  names"; adx `files/paths.ts`, `linkedFile`)
   call: `oriko init --cv linked --json '{"language":"de","firstName":"Erika","lastName":"Muster","role":"Entwicklerin"}'`,
   where `cvs/linked.json` is a link to `cvs/jane.json`; the same for a link that leads nowhere, a
   link out of the data folder and a folder at `cvs/NAME.json`, each also with `--dry-run`
@@ -819,7 +819,7 @@ adx's sketch of oriko.
 - W42 core/sources.ts:30
   gap: a step of a hint carries each value checked alone against its source, beside the other
   fields of the refused call, not the carried values together as one call of the target (adx
-  `src/values/accepts.ts`, decision 79)
+  `values/accepts.ts`, decision 79)
   call: `oriko profile set --profile acme --json '{"cv":"erika","blocks":{"nobody":{}}}'`, with or
   without `--replace`, and `oriko profile set --profile acme --cv erika --order nobody --replace
   --dry-run`, where the CVs erika and jane are stored and `profiles/acme.json` holds
@@ -1034,7 +1034,7 @@ adx's sketch of oriko.
 - W50 read/documents.ts:108
   gap: a write follows a link at its target to a file inside the root and writes through it, while
   the guide says a link at the target is replaced (guide "Files the call names"; adx
-  `src/files/paths.ts`, `linkedFile`)
+  `files/paths.ts`, `linkedFile`)
   call: `oriko read --posting job.txt --profile linked`, where `profiles/linked.posting.md` is a link
   to `../cvs/jane.json`, and `oriko read --notes a.md --cv jane`, where `cvs/jane.notes.md` is a link
   to `jane.json`; the same with `--replace`, with a link that leads nowhere, a link out of the data
@@ -1114,8 +1114,8 @@ adx's sketch of oriko.
   today: `SYSTEM_REFUSED` at `resume`, kind ask, "old.docx: The system refused …/old.docx: EIO"
   now: `turned` of `read/sources.ts` throws the system error on with `failed`: `SYSTEM_REFUSED`, kind
   ask, no path, "open of …/old.docx failed with EIO", adx's hint, and the message no longer names
-  the option. Read in adx `src/core/unmapped.ts` and in `read/sources.ts`, not measured: no test can
-  make a read fail with EIO
+  the option. Read in adx `core/refused.unmapped.ts` and in `read/sources.ts`, not measured: no test
+  can make a read fail with EIO
   proposal: a tool can raise one of adx's codes for a file the tool's own code read, at the field
   that named the file
   kind: loss
@@ -1126,7 +1126,7 @@ adx's sketch of oriko.
   #27 closes it, with W45
   closed: adx dc9509d (W45): adx reads the file through a path field, so a system error outside
   the list of 94 is `SYSTEM_REFUSED` at the place of the value, kind ask (93), as for `photo set`
-  (W21). Read in adx `src/files/handle.ts` and in `read/sources.ts`, not measured: no test can
+  (W21). Read in adx `files/handle.ts` and in `read/sources.ts`, not measured: no test can
   make a read fail with EIO
 - W55 cli/oriko.ts:65
   gap: the tool called alone, a group alone and `schema` take `--output` and no other option, so
@@ -1195,7 +1195,7 @@ adx's sketch of oriko.
 - W57 tests/api/conformance.api.spec.ts:41
   gap: the test kit can give a probe of a program no file outside every root: it starts the
   program in a fresh, empty working directory and copies only the seed into the data folder, and
-  its samples hold no files for the working directory (adx `src/test/program.ts`, guide "Testing
+  its samples hold no files for the working directory (adx `kit/program.ts`, guide "Testing
   your tool")
   call: `conformance(t, ['node', 'bin/oriko.ts'], { seed, skillFile: '.claude/skills/oriko/SKILL.md' })`
   today: no conformance; the old shell has no example
@@ -1250,7 +1250,7 @@ adx's sketch of oriko.
   `schema` alone
 - W59 cli/oriko.ts:74
   gap: `root.list()` answers regular files only, and a folder of a root that is no folder counts as
-  empty (adx `src/files/handle.ts:12`, guide "A command that changes something")
+  empty (adx `files/handle.ts:13`, guide "A command that changes something")
   call: `ORIKO_HOME=…/flat oriko`, where `cvs` of the data folder is a regular file
   today: `oriko --home …/flat` is `PATH_REFUSED` at `home`, kind fix, "The system refused
   …/flat/cvs: ENOTDIR" (measured on 7294215)
@@ -1385,7 +1385,7 @@ adx's sketch of oriko.
   gap: the tool called alone takes the option of a root (adx decision 98), so its answer depends
   on the folder, but a step a refusal names for the tool alone carries no moved folder (decision
   13 carries it into every other named command); and `--version` and `--help` are read as one
-  token on their own: beside any other option they need a command (adx `src/tool/version.ts:20`,
+  token on their own: beside any other option they need a command (adx `tool/call.version.ts:21`,
   worker report of adx decision 98, N4)
   call: `oriko --home …/h --version`, `oriko --home …/h --help`, `oriko paint --home …/h` and
   `oriko --home …/h --color`
@@ -1634,7 +1634,7 @@ adx's sketch of oriko.
   now: 429 and 503 are `SERVER_BUSY`, and no answer is `NETWORK_FAILED`, kind retry, hint "Call
   again in a minute", after adx tried again up to three times, 0.2, 0.4 and 0.8 seconds apart,
   four tries in all; 408, 502 and 504 are `SERVER_BUSY` too, after one try (adx
-  `src/remote/exchange.ts`, `AGAIN`). 401 and 403 are `ACCESS_REFUSED`, kind ask; every other
+  `remote/limits.ts`, `RETRY_STATUSES`). 401 and 403 are `ACCESS_REFUSED`, kind ask; every other
   status, a 404 and a 500 too, is `REMOTE_REFUSED`, kind ask, hint "Ask the person: the server
   refused the request" (measured for 403, 404, 429, 500 and 503). A wrong address of a page is no
   longer the agent's to fix: kind ask stops it. The kind of an answer is the kind of its first
@@ -1685,7 +1685,7 @@ adx's sketch of oriko.
   answer that can hold no body (204, 304, `content-length: 0`) is empty whatever its encoding.
   A body that does not unpack is adx's `NETWORK_FAILED`, kind retry, tried again. What stays a
   loss: kind ask where it was fix, and the hint no longer says to save the page and pass the
-  file. Read in adx `src/node/network.ts` and `src/remote/exchange.ts`, and tested there
+  file. Read in adx `node/network.ts` and `remote/exchange.ts`, and tested there
   (tests/api/remote.api.spec.ts, tests/api/network.api.spec.ts); not measured in oriko, since a
   fake of the kit passes by the network: `reply(200, text, { 'content-encoding': 'zstd' })`
   answers the text (measured, W81). oriko's code does nothing of its own with the refusal: it
@@ -1993,8 +1993,8 @@ Every record that differs from the golden before the move, by its call number in
 | 61 | `block frobnicate` | refusal shape; adx's `UNKNOWN_COMMAND` wording, "oriko block has no command frobnicate", no path; the command `oriko block` stays | adx's own: guide "The answer", "How adx reads a call" (an unknown command) |
 | 62 | `plna --nmae x again` | refusal shape; `UNKNOWN_COMMAND` alone, "oriko has no command plna", no path, with the command `oriko` in place of `oriko schema`; the issue `UNKNOWN_OPTION` at `nmae` is gone | adx's own: guide "The answer", "How adx reads a call" (an unknown command), "Refusing bad input with a hint" (the layers) |
 | 127 | `--version` | exit 0 with `{ ok, result: "0.1.0" }` in place of `UNKNOWN_OPTION` | adx's own: guide "What every tool gets" (`tool --version`) |
-| 2 | `schema` | `NOT_A_FILE` and `NOT_A_FOLDER` hold adx's new hints, `--replace` says "lets a write replace a file that holds other bytes, or a link", and `TARGET_NOT_A_FILE` is gone from `codes` | listed: adx decision 92 (gaps 1 and 15; `TARGET_NOT_A_FILE` falls away, adx-gaps.md gap 1); adx's own: the hints of `src/core/codes.ts` and the help of `--replace` in `src/command/runner.ts`, adx 20bf3d9 |
-| 11, 12, 14 | `schema read`, `schema profile set`, `schema photo set` | the option `--replace` says "lets a write replace a file that holds other bytes, or a link" | adx's own: the help of `--replace` in `src/command/runner.ts`, adx 20bf3d9 (decision 92) |
+| 2 | `schema` | `NOT_A_FILE` and `NOT_A_FOLDER` hold adx's new hints, `--replace` says "lets a write replace a file that holds other bytes, or a link", and `TARGET_NOT_A_FILE` is gone from `codes` | listed: adx decision 92 (gaps 1 and 15; `TARGET_NOT_A_FILE` falls away, adx-gaps.md gap 1); adx's own: the hints of `files/issues.ts` and the help of `--replace` in `command/runner.ts`, adx 20bf3d9 |
+| 11, 12, 14 | `schema read`, `schema profile set`, `schema photo set` | the option `--replace` says "lets a write replace a file that holds other bytes, or a link" | adx's own: the help of `--replace` in `command/runner.ts`, adx 20bf3d9 (decision 92) |
 | 2 | `schema` | `roots` names what each root holds, `does`, and where it lies by default, `place`: home "holds the CVs, profiles and photos" at `~/.oriko`, work "takes the documents build writes" at "the working directory" | listed: adx decision 97 (gap 12), adx b2894e5; ends the loss W58 |
 | 55 | `build --out ../cv.docx` | `PATH_OUTSIDE` names the word of `--out`: "The output ../cv.docx leads out of the root work" | listed: adx decision 93 (`outFile(work, { as: 'output' })`), adx b2894e5 |
 | 108 | `read --posting other.txt --profile globex` | `ALREADY_EXISTS` stands at `profile`, "The posting profiles/globex.posting.md exists and holds other bytes"; hint and command are the same | listed: adx decision 93 (`postingFile` at `profile`, as `posting`), adx b2894e5 |
@@ -2230,7 +2230,7 @@ work stops only when an approach cannot work at all, and everything else is deci
   reason: (b) would make a test load from the network, and (c) leaves the schema without a
   call an agent can copy. (a) cannot pass: the test kit of adx calls the example of every
   command that writes with `--replace`, and a call that stages no write refuses that option
-  (adx `src/test/probes.ts`, measured). (d) writes only in the scratch folder of the kit and
+  (adx `kit/checks.probes.ts`, measured). (d) writes only in the scratch folder of the kit and
   passes while the test runs in the root of the repository (W49); the test of the whole
   program is decided in package 9
 - D23, package 8
@@ -2297,7 +2297,7 @@ work stops only when an approach cannot work at all, and everything else is deci
   before the gaps are built. What did they show, and what follows
   variants: none; a measurement holds or fails, and a failed one goes back to the person
   choice: 97 holds: adx refuses a field with the name of a root at load today (`DECLARATION`,
-  `clashes()` in adx `src/command/runner.ts`), so 97 needs no new code for it. 102 holds:
+  `clashes()` in adx `command/runner.ts`), so 97 needs no new code for it. 102 holds:
   `atField` places an issue below its field with the full path, its message and its hint;
   the exported form must keep a path array, since a dotted text breaks at run time. 103
   holds: a command with `global: false` declares its own field of a global name, and the
@@ -2436,7 +2436,7 @@ work stops only when an approach cannot work at all, and everything else is deci
   reason: names in many scripts and decomposed accents stay readable; the risk is what a reader
   sees, a mark lying on the opening quote, never what runs
 - D42, the order of the packages that remain in adx
-  question: 93, 94, 96, 97 and 104 all change `src/files/`; how to cut them without two workers
+  question: 93, 94, 96, 97 and 104 all change `files/`; how to cut them without two workers
   at the same files
   variants: (a) package 4 holds 93 and 97, package 5 holds 94, 96 and 104, one after the other;
   (b) one package per decision

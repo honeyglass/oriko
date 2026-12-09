@@ -458,7 +458,7 @@ tool must do is enforced by adx, not left to the author (`~/.claude/rules/no-ass
   hint. Edge cases adx covers: exit code 0 and no file `take` is `failed`; error text on the
   plain output is read too, the error output first; a stop by a signal names the signal; a
   timeout shows the text up to then; no text is said as such; children of the program end
-  with it. A remote shows only its status today (`src/core/unmapped.ts`); it gets the same
+  with it. A remote shows only its status today (adx `core/refused.unmapped.ts`); it gets the same
   rule, which goes beyond the 15 gaps.
 - Gap 7e: the test kit stands in for a program with the word it has for a server:
   `fake(soffice, run => ({ take: PDF }))`, `fake(soffice, () => exit(1, 'text'))`,

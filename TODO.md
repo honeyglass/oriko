@@ -1,7 +1,7 @@
 # TODO
 
 Open work on oriko, the CLI and its skill.
-<!-- last item number: 35 -->
+<!-- last item number: 36 -->
 
 ## Next
 
@@ -25,6 +25,9 @@ Open work on oriko, the CLI and its skill.
       'core/sources.ts'
 - [ ] #32 Give SOURCE_TOO_LARGE a hint per limit, notes that would grow past 10,000,000 bytes and a Word file that unpacks to over 5,000,000 bytes, by a code of its own per limit, since adx gives a code one fixed hint (decision 102, adx-workarounds.md W47) (added 2026-11-30)
       'read/issues.ts', 'read/limits.ts'
+- [x] #36 Re-pin @honeyglass/adx from 2f403f4 to the commit that ends adx's layout move (adx A9, adx TODO #37), and update the adx paths in oriko's notes that the move made stale, such as src/core/failed.ts, now core/refused.failed.ts (the stale path in ~/.claude/lab/TODO.md, item #112, is the person's to change); a package of its own after adx A9 is pushed: a worker, one review round, the coordinator's checks, and the person's word before commit and push (added 2026-12-09, done 2026-12-09)
+      Plan: '~/.claude/notes/honeyglass-layout/oriko-repin-plan.md'
+      'package.json', 'pnpm-lock.yaml', 'adx-workarounds.md', 'adx-gaps.md'
 
 ## Community
 
