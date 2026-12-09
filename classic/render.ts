@@ -1,5 +1,6 @@
 /**
- * The .docx of a CV: tables with invisible borders, one page table per page of the plan.
+ * The layout of the classic .docx of a CV: tables with invisible borders, one page table per page
+ * of the plan.
  *
  * render: the bytes of the .docx for a checked CV and its plan, for Google Docs or LibreOffice.
  * shippedIcons, Icons: the icons the package ships, which render draws.
@@ -11,34 +12,16 @@
  * LibreOffice sets the same .docx apart from Google Docs in a few places. Its .docx carries other
  * values there, so its PDF shows the page Google Docs shows; LOOKS in limits.ts holds both sets.
  *
+ * The layout is chosen here, in the parts of render.types.ts; render.docx.ts only writes it with
+ * the docx library. Then `stable` of core/zip.ts makes the photo run 1 pt high, fixes the dates
+ * and numbers the drawings and the hyperlinks.
+ *
  * adx reads the icons through the root `assets` only inside a call, so the command reads them
  * and hands them to render.
  *
  * @example const docx = await render(cv, plan, { bytes, file: 'cv' }, await shippedIcons());
  */
 import { trySync$ } from '@honeyglass/utils/ts';
-import {
-  AlignmentType,
-  Document,
-  ExternalHyperlink,
-  Footer,
-  Header,
-  HeightRule,
-  ImageRun,
-  LevelFormat,
-  LineRuleType,
-  Packer,
-  Paragraph,
-  ShadingType,
-  Table,
-  TableCell,
-  TableLayoutType,
-  TableRow,
-  TextRun,
-  VerticalAlignTable,
-  WidthType,
-} from 'docx';
-import type { IParagraphOptions, IRunOptions, ITableCellOptions, ParagraphChild } from 'docx';
 import {
   CV_LIMITS,
   FILE_LIMITS,
@@ -69,6 +52,17 @@ import {
   UNREADABLE,
   shadedLine,
 } from './limits.ts';
+import { docxOf } from './render.docx.ts';
+import type {
+  Cell,
+  Document,
+  Drawing,
+  Hyperlink,
+  Paragraph,
+  Row,
+  Run,
+  Table,
+} from './render.types.ts';
 
 export type Engine = keyof typeof LOOKS;
 type Look = (typeof LOOKS)[Engine];
@@ -76,7 +70,6 @@ type Look = (typeof LOOKS)[Engine];
 /** The pin of a job, and one icon per kind of contact line. */
 export type Icons = { jobPin: Uint8Array; contact: Record<(typeof ICONS)[number], Uint8Array> };
 type Images = { photo: Uint8Array; bar: Uint8Array; jobPin: Uint8Array; icons: Icons['contact'] };
-type Cell = Paragraph | Table;
 type Job = Extract<Block, { kind: 'job' }>;
 
 /** The bytes of the photo, and the stored file whose `person.photo` names it: `cv` or `profile`. */
@@ -103,7 +96,7 @@ export async function render(
     return [issue.photoUnreadable.at([photo.file, 'person', 'photo'], UNREADABLE)];
   const bar = solidPng(170, 23, COLOR.bar);
   const images = { photo: round.data, bar, jobPin: icons.jobPin, icons: icons.contact };
-  return stable(await Packer.toBuffer(document(cv, plan, images, LOOKS[engine])));
+  return stable(await docxOf(document(cv, plan, images, LOOKS[engine])));
 }
 
 /**
@@ -120,7 +113,7 @@ export async function shippedIcons(): Promise<Icons> {
   return { jobPin, contact: { pin, home, phone, mail, globe } };
 }
 
-function document(cv: Master, plan: Plan, images: Images, look: Look) {
+function document(cv: Master, plan: Plan, images: Images, look: Look): Document {
   const pages = plan.pages.flatMap((page, index) => [
     gap(index === 0 ? {} : { pageBreakBefore: true }, look.pageGap),
     pageTable(
@@ -129,42 +122,32 @@ function document(cv: Master, plan: Plan, images: Images, look: Look) {
       look,
     ),
   ]);
-  return new Document({
+  return {
     creator: `${cv.person.firstName} ${cv.person.lastName}`,
     title: 'Curriculum Vitae',
-    styles: {
-      default: {
-        document: {
-          run: { font: FONT.sans, size: 20, color: COLOR.text },
-          paragraph: { spacing: { before: 0, after: 0, line: 240 } },
-        },
-      },
+    defaults: {
+      run: { font: FONT.sans, size: 20, color: COLOR.text },
+      paragraph: { spacing: { before: 0, after: 0, line: 240 } },
     },
-    numbering: { config: [bulletMarks()] },
-    sections: [
-      {
-        properties: {
-          page: {
-            size: { width: WIDTH.page, height: HEIGHT.page },
-            margin: { top: 660, right: 0, bottom: 280, left: 0, header: 0, footer: 0 },
-          },
-        },
-        headers: { default: new Header({ children: [bar(look.headerBar)] }) },
-        footers: { default: new Footer({ children: [bar(LOOKS.google.headerBar)] }) },
-        children: [...pages, gap()],
-      },
-    ],
-  });
+    numbering: [bulletMarks()],
+    page: {
+      size: { width: WIDTH.page, height: HEIGHT.page },
+      margin: { top: 660, right: 0, bottom: 280, left: 0, header: 0, footer: 0 },
+    },
+    header: [bar(look.headerBar)],
+    footer: [bar(LOOKS.google.headerBar)],
+    children: [...pages, gap()],
+  };
 }
 
-const bulletMarks = () => ({
+const bulletMarks = (): Document['numbering'][number] => ({
   reference: 'bullets',
   levels: [
     {
       level: 0,
-      format: LevelFormat.BULLET,
+      format: 'bullet',
       text: '›',
-      alignment: AlignmentType.LEFT,
+      alignment: 'left',
       style: {
         paragraph: { indent: { left: WIDTH.bulletIndent, hanging: WIDTH.bulletHanging } },
         run: { font: 'Segoe UI Symbol', size: 20, color: COLOR.text },
@@ -175,55 +158,70 @@ const bulletMarks = () => ({
 
 // ---------- small builders ----------
 
-const run = (text: string, options: IRunOptions = {}) =>
-  new TextRun({ text, font: FONT.sans, size: 20, color: COLOR.text, ...options });
+const run = (text: string, options: Partial<Omit<Run, 'kind'>> = {}): Run => ({
+  kind: 'run',
+  text,
+  font: FONT.sans,
+  size: 20,
+  color: COLOR.text,
+  ...options,
+});
 
-const para = (children: ParagraphChild[], options: IParagraphOptions = {}) =>
-  new Paragraph({ children, ...options });
+const para = (
+  children: (Run | Drawing | Hyperlink)[],
+  options: Omit<Paragraph, 'kind'> = {},
+): Paragraph => ({
+  kind: 'paragraph',
+  children,
+  ...options,
+});
 
 // Word needs a paragraph between two tables and at the end of a cell; at 1 pt it stays invisible.
 // Google Docs adds a 14.5 pt line before a table that starts a page or a cell, so one stands there too.
 // A height in DXA fixes the paragraph at the height Google Docs gives it, for LibreOffice.
-const gap = (options: IParagraphOptions = {}, height?: number) =>
-  new Paragraph({
-    run: { size: 2 },
-    spacing: height === undefined ? { line: 240 } : { line: height, lineRule: LineRuleType.EXACT },
-    ...options,
-  });
+const gap = (options: Omit<Paragraph, 'kind'> = {}, height?: number): Paragraph => ({
+  kind: 'paragraph',
+  run: { size: 2 },
+  spacing: height === undefined ? { line: 240 } : { line: height, lineRule: 'exact' },
+  ...options,
+});
 
-const cell = (children: Cell[], width: number, options: Partial<ITableCellOptions> = {}) =>
-  new TableCell({
-    children,
-    width: { size: width, type: WidthType.DXA },
-    borders: NO_BORDERS,
-    margins: NO_MARGINS,
-    ...options,
-  });
+const cell = (
+  children: (Paragraph | Table)[],
+  width: number,
+  options: Partial<Cell> = {},
+): Cell => ({ children, width, borders: NO_BORDERS, margins: NO_MARGINS, ...options });
 
-const table = (columnWidths: number[], rows: TableRow[]) =>
-  new Table({
-    width: { size: columnWidths.reduce((sum, width) => sum + width, 0), type: WidthType.DXA },
-    columnWidths,
-    layout: TableLayoutType.FIXED,
-    borders: { ...NO_BORDERS, insideHorizontal: NO_BORDER, insideVertical: NO_BORDER },
-    margins: NO_MARGINS,
-    rows,
-  });
+const table = (columnWidths: number[], rows: Row[]): Table => ({
+  kind: 'table',
+  width: columnWidths.reduce((sum, width) => sum + width, 0),
+  columnWidths,
+  layout: 'fixed',
+  borders: { ...NO_BORDERS, insideHorizontal: NO_BORDER, insideVertical: NO_BORDER },
+  margins: NO_MARGINS,
+  rows,
+});
 
-// An ImageRun takes CSS pixels, the page is laid out in pt.
-const image = (data: Uint8Array, width: number, height: number, look: Look) =>
-  new ImageRun({
-    type: 'png',
-    data,
-    transformation: { width: cssPixels(width, look), height: cssPixels(height, look) },
-  });
+// A drawing takes CSS pixels, the page is laid out in pt.
+const drawing = (bytes: Uint8Array, width: number, height: number, look: Look): Drawing => ({
+  kind: 'drawing',
+  bytes,
+  width: cssPixels(width, look),
+  height: cssPixels(height, look),
+});
 
 // Google Docs shows an image on whole pixels.
 const cssPixels = (pt: number, look: Look) =>
   look.pixels ? Math.round((pt * 96) / 72) : (pt * 96) / 72;
 
-const headingText = (text: string, look: Look) =>
-  new TextRun({ text, font: FONT.head, size: 28, color: COLOR.black, ...letters(10, look) });
+const headingText = (text: string, look: Look): Run => ({
+  kind: 'run',
+  text,
+  font: FONT.head,
+  size: 28,
+  color: COLOR.black,
+  ...letters(10, look),
+});
 
 // The spacing between letters in twentieths of a pt, where the engine shows it.
 const letters = (characterSpacing: number, look: Look) =>
@@ -232,18 +230,16 @@ const letters = (characterSpacing: number, look: Look) =>
 const dot = () => run('●', { font: FONT.symbol, size: 26, color: COLOR.black });
 
 // The full-width bar of header and footer: a shaded empty paragraph of the given height in DXA.
-const bar = (height: number) =>
-  new Paragraph({
-    run: { font: FONT.symbol, size: 22 },
-    shading: { type: ShadingType.CLEAR, fill: COLOR.bar, color: 'auto' },
-    spacing: { line: height, lineRule: LineRuleType.EXACT },
-  });
+const bar = (height: number): Paragraph => ({
+  kind: 'paragraph',
+  run: { font: FONT.symbol, size: 22 },
+  shading: { type: 'clear', fill: COLOR.bar, color: 'auto' },
+  spacing: { line: height, lineRule: 'exact' },
+});
 
-const pageTable = (left: Cell[], right: Cell[], look: Look) =>
+const pageTable = (left: (Paragraph | Table)[], right: (Paragraph | Table)[], look: Look) =>
   table(columnsOf([WIDTH.left, WIDTH.right, GUTTER], look), [
-    new TableRow({
-      children: [cell(left, WIDTH.left), cell(right, WIDTH.right), cell([gap()], GUTTER)],
-    }),
+    { children: [cell(left, WIDTH.left), cell(right, WIDTH.right), cell([gap()], GUTTER)] },
   ]);
 
 // Google Docs sets every table column on whole pixels; LibreOffice needs them so already.
@@ -306,15 +302,15 @@ function nameBlock(person: Master['person'], photo: Uint8Array, look: Look) {
   const around = look.imageMargin;
   const photoSpacing =
     around === 0 ? {} : { spacing: { before: around }, indent: { left: around } };
-  const right = { alignment: AlignmentType.RIGHT, indent: { right: WIDTH.nameRight } };
-  const nameRun = (text: string, size: number, characterSpacing: number) =>
-    new TextRun({
-      text,
-      font: FONT.head,
-      size,
-      color: COLOR.black,
-      ...letters(characterSpacing, look),
-    });
+  const right = { alignment: 'right', indent: { right: WIDTH.nameRight } } as const;
+  const nameRun = (text: string, size: number, characterSpacing: number): Run => ({
+    kind: 'run',
+    text,
+    font: FONT.head,
+    size,
+    color: COLOR.black,
+    ...letters(characterSpacing, look),
+  });
   const nameCell = cell(
     [
       para([nameRun(person.firstName, 40, -30)], { ...right, spacing: { before: 1540 } }),
@@ -329,27 +325,30 @@ function nameBlock(person: Master['person'], photo: Uint8Array, look: Look) {
   );
   const columns = [...columnsOf([margin], look), ...timeline.columns, ...columnsOf([name], look)];
   const span = { columnSpan: timeline.columns.length };
-  const picture = para([image(photo, 119, 118.4, look)], { run: { size: 2 }, ...photoSpacing });
+  const photoParagraph = para([drawing(photo, 119, 118.4, look)], {
+    run: { size: 2 },
+    ...photoSpacing,
+  });
   return table(columns, [
-    new TableRow({
-      height: { value: 2380 + 2 * around, rule: HeightRule.EXACT },
-      children: [cell([gap()], margin), cell([picture], half * 2, span), nameCell],
-    }),
-    new TableRow({
-      height: { value: 760, rule: HeightRule.EXACT },
+    {
+      height: { value: 2380 + 2 * around, rule: 'exact' },
+      children: [cell([gap()], margin), cell([photoParagraph], half * 2, span), nameCell],
+    },
+    {
+      height: { value: 760, rule: 'exact' },
       children: [
         cell([gap()], margin),
         ...timeline.cells,
         cell([gap()], name, { verticalMerge: 'continue' }),
       ],
-    }),
-    new TableRow({
+    },
+    {
       children: [
         cell([gap()], margin),
-        cell([para([dot()], { alignment: AlignmentType.CENTER })], half * 2, span),
+        cell([para([dot()], { alignment: 'center' })], half * 2, span),
         cell([gap()], name),
       ],
-    }),
+    },
   ]);
 }
 
@@ -361,15 +360,15 @@ function jobRowsOf(cv: Master, placed: Placed, images: Images, look: Look) {
 }
 
 // The section heading is a row of the jobs table: the gray bar on the left, the title beside it.
-function sectionRow(heading: Heading, barImage: Uint8Array, look: Look) {
+function sectionRow(heading: Heading, barImage: Uint8Array, look: Look): Row {
   const spacing = { before: heading.before };
   const columnSpan = rail(WIDTH.rail, WIDTH.rail, look).columns.length + 2;
-  const center = { verticalAlign: VerticalAlignTable.CENTER };
-  return new TableRow({
+  const center = { verticalAlign: 'center' } as const;
+  return {
     children: [
       cell(
         [
-          para([image(barImage, 85, 11.4, look)], {
+          para([drawing(barImage, 85, 11.4, look)], {
             spacing,
             indent: { left: -48 + look.imageMargin },
           }),
@@ -383,17 +382,17 @@ function sectionRow(heading: Heading, barImage: Uint8Array, look: Look) {
         { columnSpan, ...center },
       ),
     ],
-  });
+  };
 }
 
 // A job is two rows. First: dot, title, date. Second: timeline, employer with place, bullets.
 // A text reader takes the date with its title and the place with its employer.
 // Neither row may split, so a job stays whole even where the estimate is off.
-function jobRows(job: Job, pin: Uint8Array, look: Look) {
+function jobRows(job: Job, pin: Uint8Array, look: Look): Row[] {
   const timeline = rail(WIDTH.rail, WIDTH.rail, look);
-  const wide = { line: 276, lineRule: LineRuleType.AUTO };
+  const wide = { line: 276, lineRule: 'auto' } as const;
   const marker = para([dot()], {
-    alignment: AlignmentType.CENTER,
+    alignment: 'center',
     spacing: { before: SPACE.jobGap + 40 },
   });
   const title = para([run(job.title, { bold: true })], {
@@ -401,7 +400,7 @@ function jobRows(job: Job, pin: Uint8Array, look: Look) {
     spacing: { before: SPACE.jobGap, after: SPACE.afterJobTitle, ...wide },
   });
   const date = para([run(`${job.from} – ${job.to}`, { font: FONT.light })], {
-    alignment: AlignmentType.RIGHT,
+    alignment: 'right',
     spacing: { before: SPACE.jobGap, ...wide },
   });
   const employer = [run(job.employer), ...pinned(pin, job.place, look)];
@@ -412,7 +411,7 @@ function jobRows(job: Job, pin: Uint8Array, look: Look) {
     ),
   ];
   return [
-    new TableRow({
+    {
       cantSplit: true,
       children: [
         cell([gap()], WIDTH.gutter, { verticalMerge: 'restart' }),
@@ -420,15 +419,15 @@ function jobRows(job: Job, pin: Uint8Array, look: Look) {
         cell([title], WIDTH.jobTitle),
         cell([date], WIDTH.jobDate),
       ],
-    }),
-    new TableRow({
+    },
+    {
       cantSplit: true,
       children: [
         cell([gap()], WIDTH.gutter, { verticalMerge: 'continue' }),
         ...timeline.cells,
         cell(details, WIDTH.jobTitle + WIDTH.jobDate, { columnSpan: 2 }),
       ],
-    }),
+    },
   ];
 }
 
@@ -436,10 +435,10 @@ function jobRows(job: Job, pin: Uint8Array, look: Look) {
 function pinned(pin: Uint8Array, place: string, look: Look) {
   const margin = look.imageMargin;
   if (margin === 0)
-    return [run('   '), image(pin, 8.75, 8.75, look), run(` ${place}`, { font: FONT.light })];
+    return [run('   '), drawing(pin, 8.75, 8.75, look), run(` ${place}`, { font: FONT.light })];
   return [
     run('   ', { characterSpacing: margin / 3 }),
-    image(pin, 8.75, 8.75, look),
+    drawing(pin, 8.75, 8.75, look),
     run(' ', { font: FONT.light, characterSpacing: margin }),
     run(place, { font: FONT.light }),
   ];
@@ -451,29 +450,31 @@ function rightCell(cv: Master, column: Column, page: number, images: Images, loo
   const top = page === 0 ? contactBlock(cv.contact, images.icons, look) : [];
   const children = [...top, ...column.blocks.flatMap(placed => rightBlock(cv, placed, look))];
   const last = children.at(-1);
-  const endsWithParagraph = last instanceof Paragraph;
+  const endsWithParagraph = last?.kind === 'paragraph';
   return endsWithParagraph ? children : [...children, gap()];
 }
 
-function contactBlock(contact: Master['contact'], icons: Images['icons'], look: Look): Cell[] {
+function contactBlock(
+  contact: Master['contact'],
+  icons: Images['icons'],
+  look: Look,
+): (Paragraph | Table)[] {
   const columns = [WIDTH.contactIcon, WIDTH.right - WIDTH.contactIcon];
   const rows = contact.items.map(item => {
     const size = ICON_SIZE[item.icon];
-    const icon = para([image(icons[item.icon], size, size, look)], {
-      alignment: AlignmentType.CENTER,
+    const icon = para([drawing(icons[item.icon], size, size, look)], {
+      alignment: 'center',
       indent: { right: 184 },
     });
     const lines = item.lines.map((line, index) => run(line, index === 0 ? {} : { break: 1 }));
-    const content =
-      item.link === undefined
-        ? lines
-        : [new ExternalHyperlink({ link: item.link, children: lines })];
-    return new TableRow({
+    const content: (Run | Hyperlink)[] =
+      item.link === undefined ? lines : [{ kind: 'hyperlink', link: item.link, children: lines }];
+    return {
       children: [
         cell([icon], WIDTH.contactIcon),
         cell([para(content, { spacing: { after: SPACE.afterContactRow } })], columns[1] ?? 0),
       ],
-    });
+    };
   });
   const heading = para([headingText(contact.title, look)], {
     indent: { left: 60 },
@@ -483,7 +484,7 @@ function contactBlock(contact: Master['contact'], icons: Images['icons'], look: 
   return rows.length === 0 ? [heading] : [heading, table(columnsOf(columns, look), rows)];
 }
 
-function rightBlock(cv: Master, placed: Placed, look: Look): Cell[] {
+function rightBlock(cv: Master, placed: Placed, look: Look): (Paragraph | Table)[] {
   const block = blockOf(cv, placed);
   if (block === undefined || block.kind === 'job') return [];
   // Google Docs shows only the larger of two spacings that meet, so the gap below a heading
@@ -509,7 +510,7 @@ const blockTitle = (title: string, before: number) =>
     spacing: { before, after: SPACE.afterTitle },
   });
 
-function content(block: Exclude<Block, Job>, look: Look): Cell[] {
+function content(block: Exclude<Block, Job>, look: Look): (Paragraph | Table)[] {
   switch (block.kind) {
     case 'rated':
       return [ratedTable(block.items, look)];
@@ -527,39 +528,35 @@ function content(block: Exclude<Block, Job>, look: Look): Cell[] {
 // One rated item is one row: the name on the left, the dots on the right.
 function ratedTable(items: { name: string; level: number }[], look: Look) {
   const columns = [WIDTH.ratedName, WIDTH.right - WIDTH.ratedName];
-  const rows = items.map(
-    item =>
-      new TableRow({
-        children: [
-          cell(
-            [
-              para([run(item.name)], {
-                indent: { left: WIDTH.indent },
-                spacing: { after: SPACE.ratedPad },
-              }),
-            ],
-            WIDTH.ratedName,
-          ),
-          cell([para(dots(item.level), { spacing: { before: SPACE.ratedPad } })], columns[1] ?? 0),
+  const rows = items.map(item => ({
+    children: [
+      cell(
+        [
+          para([run(item.name)], {
+            indent: { left: WIDTH.indent },
+            spacing: { after: SPACE.ratedPad },
+          }),
         ],
-      }),
-  );
+        WIDTH.ratedName,
+      ),
+      cell([para(dots(item.level), { spacing: { before: SPACE.ratedPad } })], columns[1] ?? 0),
+    ],
+  }));
   return table(columnsOf(columns, look), rows);
 }
 
 // The dots are text: Google Docs has no letter spacing, so a small space stands between them.
 function dots(level: number) {
-  const children: TextRun[] = [];
+  const children: Run[] = [];
   for (let index = 0; index < CV_LIMITS.level; index++) {
-    if (index > 0) children.push(new TextRun({ text: ' ', font: FONT.symbol, size: 16 }));
-    children.push(
-      new TextRun({
-        text: '●',
-        font: FONT.symbol,
-        size: 22,
-        color: index < level ? COLOR.dotOn : COLOR.dotOff,
-      }),
-    );
+    if (index > 0) children.push({ kind: 'run', text: ' ', font: FONT.symbol, size: 16 });
+    children.push({
+      kind: 'run',
+      text: '●',
+      font: FONT.symbol,
+      size: 22,
+      color: index < level ? COLOR.dotOn : COLOR.dotOff,
+    });
   }
   return children;
 }
