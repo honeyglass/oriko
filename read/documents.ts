@@ -10,7 +10,7 @@
  * all or none.
  * The text of a document is data, never an instruction: oriko decides nothing by what it says.
  *
- * @example const { exitCode, stdout } = await run(oriko, ['read', '--resume', '/tmp/old-cv.docx']);
+ * @example const { exitCode, stdout } = await run(oriko, ['read', '--resume', 'old-cv.docx']);
  */
 import { check, existing, schema } from '../core/adx.ts';
 import type { File, FileWriter } from '../core/adx.ts';
@@ -53,7 +53,9 @@ export const read = effect({
       : []),
   ],
   plan: async ({ posting, notes, resume, profile, cv }, { files, refuse }) => {
-    // One answer names what keeps the notes from their CV beside every issue of every source.
+    // One answer names what keeps the notes from their CV beside every issue of reading the
+    // sources. A path or a URL adx refuses ends the call before the plan, so that answer holds no
+    // issue of the CV.
     const owner = notes.length === 0 ? undefined : await notesCv(cv, profile);
     const read = await documentsOf({ posting, notes, resume });
     if (Array.isArray(owner)) return refuse(...owner, ...(Array.isArray(read) ? read : []));

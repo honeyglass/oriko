@@ -310,13 +310,14 @@ const shellWords = (text: string) =>
     .split('\0')
     .slice(0, -1);
 
-// The command of a read refused for its missing --profile carries the --posting of the call. adx
-// writes a character that does not show as itself, such as a bidi override, as its bytes in
-// $'...', which bash reads back.
+// The command of a read refused for its missing --profile carries the file of the call's
+// --posting, named from /. adx writes a character that does not show as itself, such as a bidi
+// override, as its bytes in $'...', which bash reads back.
 test('a value in a command comes back from the shell as itself, on one line', async () => {
   const space = workspace();
   for (const [value, kind] of VALUES) {
     const argv = ['read', `--posting=${value}`];
+    if (kind !== 'refused') writeFileSync(join(space.cwd, value), 'Senior Go Engineer');
     const [issue] = (await call(space, argv)).answer.issues ?? [];
     const shown = JSON.stringify(value);
     if (kind === 'refused') {
@@ -327,14 +328,13 @@ test('a value in a command comes back from the shell as itself, on one line', as
     const bytes = command.includes("$'");
     assert.deepEqual([UNSAFE_CHAR.test(command), bytes], [false, kind === 'invisible'], shown);
     const words = shellWords(command);
-    const joined = words.find(word => word.startsWith('--posting='))?.slice('--posting='.length);
-    assert.equal(joined ?? words[words.indexOf('--posting') + 1], value, shown);
+    assert.equal(words[words.indexOf('--posting') + 1], join(space.cwd, value), shown);
   }
   const bidi = ['read', '--posting=bidi‮evil'];
   const [issue] = (await call(space, bidi)).answer.issues ?? [];
   assert.equal(
     issue?.command,
-    `oriko read --posting $'bidi\\342\\200\\256evil' --home ${space.home} --profile`,
+    `oriko read --posting $'${space.cwd}/bidi\\342\\200\\256evil' --home ${space.home} --profile`,
   );
 });
 

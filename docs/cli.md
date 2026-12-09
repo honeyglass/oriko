@@ -49,23 +49,27 @@ shows its schema.
 | `read` | reads a posting (`--posting`, with `--profile`), notes (`--notes`) or an old CV (`--resume`) |
 | `profile set`, `profile show` | stores the version for one posting, checked against its CV, and shows it with its posting |
 
-`read` takes a file or an `https://` URL and answers its text. By design the file may sit at
-any path oriko can read, inside the working directory or not; a relative path starts at the
-working directory. The posting is stored as `profiles/<profile>.posting.md`, notes are added to
+`read` takes a file or an `https://` URL and answers its text; the file lies where `photo set`
+reads one, below. The posting is stored as `profiles/<profile>.posting.md`, notes are added to
 `cvs/<cv>.notes.md` of the CV the profile or `--cv` names, and an old CV is stored nowhere. The
 answer names the file of each in `posting` and `notes`. A stored posting is replaced only with
 `--replace`; the same posting again writes nothing and says `"unchanged": true`. The kind comes
 from the content: PDF, Word, HTML or UTF-8 text; any other is refused. A download goes only to a
 public address over https on port 443, at every redirect, and each document stops at a size
 limit. Every character that does not show as itself becomes a space. A source that cannot be read
-is refused at the option that names it: a file with a code of oriko, `SOURCE_NOT_FOUND`,
-`SOURCE_NOT_A_FILE`, `SOURCE_TOO_LARGE` or `SOURCE_REFUSED`, and a URL adx does not read
-with adx's `URL_NOT_ALLOWED`. A server that is busy or not reached is `SERVER_BUSY` or
+is refused at the place of its value, such as `notes.1` for the second `--notes`, with a code of
+adx: a file with `FILE_NOT_FOUND`, `NOT_A_FILE`, `NOT_A_DIRECTORY`, `PATH_OUTSIDE`,
+`INPUT_TOO_LARGE` or `PATH_REFUSED`, and a URL adx does not read with `URL_NOT_ALLOWED`. The
+checks run in layers: adx checks every path and every URL of the call before it reads any, and
+names all their refusals in one answer; the errors met while reading, such as `INPUT_TOO_LARGE`, a
+file the system refuses to open or a document oriko cannot turn into text, come in one answer once
+every path and URL passed. A server that is busy or not reached is `SERVER_BUSY` or
 `NETWORK_FAILED`, with action `retry`: adx tries a 429, a 503 and no response again up to three
 times, a 408, a 502 and a 504 not. A 401 or a 403 is `ACCESS_REFUSED`, and any other response of a
 server, a 404, one redirect too many or a page past the size limit, `SERVER_REFUSED`, both with
-action `ask`. A document oriko cannot turn into text has a code of oriko too, such as
-`UNSUPPORTED_KIND` or `NO_TEXT`.
+action `ask`. A document oriko cannot turn into text has a code of oriko at the same place, such
+as `UNSUPPORTED_KIND`, `NO_TEXT`, or `SOURCE_TOO_LARGE` for a Word file whose text unpacks past its
+limit.
 
 > [!WARNING]
 > `read --dry-run` reads and downloads its sources as the real run does; it only writes nothing.
@@ -92,10 +96,11 @@ A link at a stored profile, photo or posting counts as a stored file: it is refu
 `ALREADY_EXISTS`, and `--replace` replaces the link itself. Notes are never added through a link,
 nor to a CV that is a link.
 
-`photo set --file` reads a picture in the working directory or below the home directory; `--files`
-or `ORIKO_FILES` moves the second directory. A relative path starts at the working directory. A
-picture that is a link, or that lies behind a link to a directory, is refused with `NOT_A_FILE` or
-`NOT_A_DIRECTORY`: name the file itself.
+`photo set --file` and `read` read a file in the working directory or below the home directory;
+`--files` or `ORIKO_FILES` moves the second directory. A relative path starts at the working
+directory. A path follows its links until it is inside one of the two directories, such as `/tmp`
+on macOS, and no link after that: a file that is a link, or that lies behind a link to a directory
+there, is refused with `NOT_A_FILE` or `NOT_A_DIRECTORY`. Name the file itself.
 
 `init` writes the new CV as `cvs/<cv>.json` and never replaces one: a name that is taken is
 refused with `CV_EXISTS`. Every new CV names the one placeholder photo `placeholder.png` of the

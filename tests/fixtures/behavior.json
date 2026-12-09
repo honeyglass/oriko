@@ -297,19 +297,18 @@
                 "type": "object",
                 "properties": {
                   "posting": {
-                    "description": "the job posting: a PDF, Word, HTML or text file, or an https:// URL; a relative path starts at the working directory; needs --profile beside it; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
+                    "description": "the job posting: a PDF, Word, HTML or text file, or an https:// URL; a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default; needs --profile beside it; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
                     "type": "string"
                   },
                   "notes": {
-                    "default": [],
-                    "description": "notes on the career, a file or an https:// URL, kept beside the CV; may repeat; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
+                    "description": "notes on the career, a file or an https:// URL, kept beside the CV; may repeat; a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
                     "type": "array",
                     "items": {
                       "type": "string"
                     }
                   },
                   "resume": {
-                    "description": "an old CV, a file or an https:// URL: its text is answered and stored nowhere; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
+                    "description": "an old CV, a file or an https:// URL: its text is answered and stored nowhere; a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
                     "type": "string"
                   },
                   "profile": {
@@ -1472,21 +1471,6 @@
               "code": "MISSING_OPTION",
               "action": "fix",
               "hint": "Run the command for the existing profiles, or pass a new name in lower-case words joined by hyphens"
-            },
-            {
-              "code": "SOURCE_NOT_FOUND",
-              "action": "fix",
-              "hint": "Check the path, or pass the full path of the file"
-            },
-            {
-              "code": "SOURCE_NOT_A_FILE",
-              "action": "fix",
-              "hint": "Pass the path of a file, not of a directory"
-            },
-            {
-              "code": "SOURCE_REFUSED",
-              "action": "fix",
-              "hint": "Check the path and that you may read and write there"
             },
             {
               "code": "SOURCE_TOO_LARGE",
@@ -2798,19 +2782,18 @@
             "type": "object",
             "properties": {
               "posting": {
-                "description": "the job posting: a PDF, Word, HTML or text file, or an https:// URL; a relative path starts at the working directory; needs --profile beside it; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
+                "description": "the job posting: a PDF, Word, HTML or text file, or an https:// URL; a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default; needs --profile beside it; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
                 "type": "string"
               },
               "notes": {
-                "default": [],
-                "description": "notes on the career, a file or an https:// URL, kept beside the CV; may repeat; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
+                "description": "notes on the career, a file or an https:// URL, kept beside the CV; may repeat; a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
                 "type": "array",
                 "items": {
                   "type": "string"
                 }
               },
               "resume": {
-                "description": "an old CV, a file or an https:// URL: its text is answered and stored nowhere; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
+                "description": "an old CV, a file or an https:// URL: its text is answered and stored nowhere; a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
                 "type": "string"
               },
               "profile": {
@@ -2828,13 +2811,13 @@
               "field": "posting",
               "option": "--posting",
               "type": "string",
-              "description": "the job posting: a PDF, Word, HTML or text file, or an https:// URL; a relative path starts at the working directory; needs --profile beside it; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try"
+              "description": "the job posting: a PDF, Word, HTML or text file, or an https:// URL; a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default; needs --profile beside it; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try"
             },
             {
               "field": "notes",
               "option": "--notes",
               "type": "string",
-              "description": "notes on the career, a file or an https:// URL, kept beside the CV; may repeat; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
+              "description": "notes on the career, a file or an https:// URL, kept beside the CV; may repeat; a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try",
               "default": [],
               "repeats": true
             },
@@ -2842,7 +2825,7 @@
               "field": "resume",
               "option": "--resume",
               "type": "string",
-              "description": "an old CV, a file or an https:// URL: its text is answered and stored nowhere; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try"
+              "description": "an old CV, a file or an https:// URL: its text is answered and stored nowhere; a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default; at most 10000000 bytes, the text of a Word file at most 5000000 bytes, a download at most 5 redirects and 20 seconds a try"
             },
             {
               "field": "profile",
@@ -9639,7 +9622,7 @@
             "path": "profile",
             "message": "The posting profiles/globex.posting.md exists and holds other bytes",
             "hint": "add --replace to replace profiles/globex.posting.md",
-            "command": "oriko read --posting other.txt --profile globex --replace --dry-run"
+            "command": "oriko read --posting <ROOT>/work/other.txt --profile globex --replace --dry-run"
           }
         ]
       }
@@ -9736,7 +9719,7 @@
             "path": "profile",
             "message": "The command read needs --profile beside --posting",
             "hint": "Run the command for the existing profiles, or pass a new name in lower-case words joined by hyphens",
-            "command": "oriko read --posting posting.txt --profile"
+            "command": "oriko read --posting <ROOT>/work/posting.txt --profile"
           }
         ]
       }
@@ -9993,10 +9976,10 @@
         "state": "Nothing was changed.",
         "issues": [
           {
-            "code": "SOURCE_NOT_FOUND",
+            "code": "FILE_NOT_FOUND",
             "path": "resume",
-            "message": "missing.pdf: There is no file <ROOT>/work/missing.pdf",
-            "hint": "Check the path, or pass the full path of the file"
+            "message": "The old CV missing.pdf is not in the root here",
+            "hint": "Name a file that exists"
           }
         ]
       }

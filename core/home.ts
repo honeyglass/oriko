@@ -18,7 +18,6 @@
  *
  * @example const names = await cvNames();
  */
-import { join } from 'node:path';
 import { cwd, envDir, root } from './adx.ts';
 import type { Root } from './adx.ts';
 import type { Stored } from './issues.ts';
@@ -35,7 +34,7 @@ export const files = root('files', envDir('ORIKO_FILES', '~'), {
   description: 'holds the files the person names, which oriko only reads',
   readOnly: true,
 });
-export const assets = root('assets', join(import.meta.dirname, '..', 'assets'), {
+export const assets = root('assets', `${import.meta.dirname}/../assets`, {
   description: 'holds the icons, the fonts and the placeholder photo oriko ships',
   readOnly: true,
 });

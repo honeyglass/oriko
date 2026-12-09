@@ -38,6 +38,7 @@ export type {
   File,
   FileWriter,
   Issue,
+  RemoteFile,
   Root,
   Source,
   Step,

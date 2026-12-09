@@ -2,15 +2,16 @@
  * The codes `oriko read` raises on adx, each declared once with its action and hint.
  *
  * nothingToRead, profileMissing: a call that names no source, and a posting without a profile.
- * sourceNotFound, sourceNotAFile, sourceTooLarge, sourceRefused: a source file that cannot be read.
+ * sourceTooLarge: a Word file that unpacks past its limit, or notes that would grow past it.
  * unsupportedKind, unreadable, noText: a document oriko cannot turn into text.
  * Role, Source: the field that names a document, and that field with the path or URL it holds.
  * atSource: an issue at the field of its source, its message headed by the source.
  *
- * adx owns MISSING_INPUT, FILE_NOT_FOUND, NOT_A_FILE, INPUT_TOO_LARGE and PATH_REFUSED, and a
- * tool that declares one does not start, so these codes have names of their own. A URL is
- * read by adx, which raises its own codes for it, such as URL_NOT_ALLOWED, NETWORK_FAILED,
- * SERVER_BUSY and SERVER_REFUSED. A code has one hint, so the message names what differs.
+ * adx reads every source and raises its own codes for a file or a URL it cannot read, such as
+ * FILE_NOT_FOUND, NOT_A_FILE, PATH_OUTSIDE, INPUT_TOO_LARGE, URL_NOT_ALLOWED and SERVER_REFUSED.
+ * adx owns MISSING_INPUT and INPUT_TOO_LARGE, and a tool that declares one does not start, so
+ * NOTHING_TO_READ and SOURCE_TOO_LARGE have names of their own. A code has one hint, so the
+ * message names what differs.
  *
  * @example return issue.atSource(issue.noText, source, 'The document holds no text');
  */
@@ -47,21 +48,6 @@ export const profileMissing = code(
   'Run the command for the existing profiles, or pass a new name in lower-case words joined by hyphens',
 );
 
-export const sourceNotFound = code(
-  'SOURCE_NOT_FOUND',
-  'fix',
-  'Check the path, or pass the full path of the file',
-);
-export const sourceNotAFile = code(
-  'SOURCE_NOT_A_FILE',
-  'fix',
-  'Pass the path of a file, not of a directory',
-);
-export const sourceRefused = code(
-  'SOURCE_REFUSED',
-  'fix',
-  'Check the path and that you may read and write there',
-);
 export const sourceTooLarge = code(
   'SOURCE_TOO_LARGE',
   'fix',

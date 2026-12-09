@@ -3,10 +3,9 @@
  *
  * Each probe runs in a fresh data directory that holds the reference CV 'jane' and the profiles
  * 'acme' and 'broken', and in a working directory that holds the picture `me.png` of the example
- * of photo set and the posting the example of read names. read resolves that relative path
- * against the working directory of the process: the tool runs in the process of the test, in the
- * repository's root, and the program in the working directory the kit fills from the seed of
- * `here`.
+ * of photo set and the posting the example of read names. Both take a relative path in the root
+ * `here`, which the kit makes the working directory it fills from the seed of `here`, for the tool
+ * and the program alike.
  *
  * @example node --test tests/api/conformance.api.spec.ts
  */

@@ -11,7 +11,6 @@
  *
  * @example const parsed = Master.safeParse(JSON.parse(text));
  */
-import { isAbsolute, normalize, sep } from 'node:path';
 import { UNSAFE_CHAR } from '@honeyglass/utils/ts';
 import { z } from 'zod';
 import { CV_LIMITS, ICONS } from './cv.limits.ts';
@@ -110,8 +109,14 @@ const photo = z
   .refine(isInsidePath, 'Expected a path inside the data directory, relative to it');
 
 function isInsidePath(path: string) {
-  const [first] = normalize(path).split(sep);
-  return isAbsolute(path) === false && first !== '..';
+  if (path.startsWith('/')) return false;
+  let depth = 0;
+  for (const part of path.split('/')) {
+    if (part === '' || part === '.') continue;
+    depth += part === '..' ? -1 : 1;
+    if (depth < 0) return false;
+  }
+  return true;
 }
 
 export const ContactItem = z.strictObject({

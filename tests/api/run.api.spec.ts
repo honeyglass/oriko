@@ -1505,6 +1505,7 @@ test('a refusal names a command that lists the fitting values, and that command 
   const space = workspace();
   await call(space, ['init', '--cv', 'erika', '--input', NEW_CV]);
   const picture = tall(space.cwd);
+  writeFileSync(join(space.cwd, 'job.pdf'), pdf('Senior Go Engineer'));
   // A group, schema and --version answer the same in every data directory, so their commands name
   // none. oriko alone answers by the directory, so its step keeps the one of ORIKO_HOME or --home.
   const cases: [string[], string, string][] = [
@@ -1530,7 +1531,7 @@ test('a refusal names a command that lists the fitting values, and that command 
     [
       ['read', '--posting', 'job.pdf'],
       'MISSING_OPTION',
-      `oriko read --posting job.pdf --home ${space.home} --profile`,
+      `oriko read --posting ${join(space.cwd, 'job.pdf')} --home ${space.home} --profile`,
     ],
     [
       ['show', '--cv', 'jane', '--block', 'nobody'],
@@ -2282,7 +2283,7 @@ const Read = z.object({
   notes: z.unknown().optional(),
 });
 
-// A source is named by its absolute path: adx's test kit leaves the working directory as it is.
+// The answer and the stored posting name a source as the caller typed it, here its absolute path.
 test('read stores a posting from a file or an https URL beside its profile', async () => {
   const space = reading();
   const job = join(space.cwd, 'job.pdf');
@@ -2336,14 +2337,18 @@ test('read stores a posting from a file or an https URL beside its profile', asy
   assert.deepEqual([upper.exitCode, Read.parse(upper.answer.result).read[0]?.kind], [0, 'html']);
 });
 
+// Each source is named as the caller typed it: absolute, relative, or below --files, where adx
+// holds it relative to that directory.
 test('read appends notes beside the CV, and answers an old CV without storing it', async () => {
   const space = reading();
-  const [a, b, old] = ['a.md', 'b.txt', 'old.docx'].map(name => join(space.cwd, name));
+  const [a, b] = ['a.md', 'b.txt'].map(name => join(space.cwd, name));
+  const person = mkdtempSync(join(tmpdir(), 'oriko-person-'));
+  const old = join(person, 'old.docx');
   writeFileSync(a, 'Led the move to Go');
   writeFileSync(b, 'Mentored four engineers');
   writeFileSync(old, await docx(['Jane Doe', 'Engineer']));
   const notes = join(space.home, 'cvs', 'jane.notes.md');
-  const first = await call(space, ['read', '--notes', a, '--notes', b]);
+  const first = await call(space, ['read', '--notes', a, '--notes', 'b.txt']);
   assert.deepEqual(Read.parse(first.answer.result).notes, {
     file: 'cvs/jane.notes.md',
     bytes: statSync(notes).size,
@@ -2363,10 +2368,10 @@ test('read appends notes beside the CV, and answers an old CV without storing it
   });
   assert.equal(
     stored(space, 'cvs', 'jane.notes.md'),
-    `## ${a}\n\nLed the move to Go\n\n## ${b}\n\nMentored four engineers\n\n## ${a}\n\nLed the move to Go\n`,
+    `## ${a}\n\nLed the move to Go\n\n## b.txt\n\nMentored four engineers\n\n## ${a}\n\nLed the move to Go\n`,
   );
   const before = [readdirSync(join(space.home, 'cvs')), readdirSync(join(space.home, 'profiles'))];
-  const resume = await call(space, ['read', '--resume', old]);
+  const resume = await call(space, ['read', '--resume', old, '--files', person]);
   assert.deepEqual(resume.answer.result, {
     read: [
       {
@@ -2463,7 +2468,7 @@ test('read picks the CV its notes belong to, and refuses a call that names no CV
 });
 
 // One answer names every issue of every input, and a refused call stores nothing at all. adx
-// reads a URL through its remote and raises its own codes; a file keeps codes of oriko.
+// reads a file and a URL and raises its own codes for them, each at the place of its value.
 test('read refuses with every issue of every input, and then stores nothing', async () => {
   const space = reading({
     'GET https://jobs.example/busy': reply(503),
@@ -2477,6 +2482,9 @@ test('read refuses with every issue of every input, and then stores nothing', as
   writeFileSync(at('huge.txt'), Buffer.alloc(10_000_001, 'a'));
   writeFileSync(at('locked.md'), 'no one may read this', { mode: 0o000 });
   mkdirSync(at('empty'));
+  symlinkSync(at('a.md'), at('link.md'));
+  const outside = join(mkdtempSync(join(tmpdir(), 'oriko-outside-')), 'job.pdf');
+  writeFileSync(outside, pdf('Senior Go Engineer'));
   const posting = ['read', '--profile', 'acme', '--posting'];
   const cases: [string[], string[], string][] = [
     [['read'], ['NOTHING_TO_READ'], 'fix'],
@@ -2496,15 +2504,14 @@ test('read refuses with every issue of every input, and then stores nothing', as
     [[...posting, 'file:///etc/hosts'], ['URL_NOT_ALLOWED'], 'fix'],
     [[...posting, 'https://jobs.example/gone'], ['SERVER_REFUSED'], 'ask'],
     [[...posting, 'https://jobs.example/busy'], ['SERVER_BUSY'], 'retry'],
-    [[...posting, at('missing.pdf')], ['SOURCE_NOT_FOUND'], 'fix'],
-    [[...posting, at('empty')], ['SOURCE_NOT_A_FILE'], 'fix'],
-    [[...posting, at('huge.txt')], ['SOURCE_TOO_LARGE'], 'fix'],
-    [[...posting, at('locked.md')], ['SOURCE_REFUSED'], 'fix'],
-    [
-      ['read', '--notes', at('missing.md'), '--home', at('empty')],
-      ['NO_CV', 'SOURCE_NOT_FOUND'],
-      'fix',
-    ],
+    [[...posting, at('missing.pdf')], ['FILE_NOT_FOUND'], 'fix'],
+    [[...posting, at('empty')], ['NOT_A_FILE'], 'fix'],
+    [[...posting, at('huge.txt')], ['INPUT_TOO_LARGE'], 'fix'],
+    [[...posting, at('locked.md')], ['PATH_REFUSED'], 'fix'],
+    // A file lies in the working directory or below --files, and adx follows no link to it.
+    [[...posting, outside], ['PATH_OUTSIDE'], 'fix'],
+    [[...posting, at('link.md')], ['NOT_A_FILE'], 'fix'],
+    [['read', '--notes', at('missing.md'), '--home', at('empty')], ['FILE_NOT_FOUND'], 'fix'],
   ];
   for (const [argv, expected, action] of cases) {
     const { exitCode, codes, answer } = await call(space, argv);
@@ -2514,18 +2521,36 @@ test('read refuses with every issue of every input, and then stores nothing', as
     [stored(space, 'profiles', 'acme.posting.md'), stored(space, 'cvs', 'jane.notes.md')],
     [null, null],
   );
-  // A broken file and a refused URL stand in one answer, each at the field of its source;
-  // the message of a file is headed by the source, since two notes share a field.
-  const mixed = ['read', '--notes', at('a.md'), '--notes', at('missing.md'), '--resume'];
+  // Every path and URL issue of one call stands in one answer, each at the place of its value, a
+  // system error on the way to a file too.
+  mkdirSync(at('locked'));
+  writeFileSync(at('locked/x.md'), 'no one may reach this');
+  chmodSync(at('locked'), 0o000);
+  const mixed = ['read', '--notes', at('a.md'), '--notes', at('missing.md'), '--notes'];
+  const answered = await call(space, [
+    ...[...mixed, at('locked/x.md'), '--notes', at('link.md'), '--resume'],
+    'http://jobs.example/1',
+  ]);
+  chmodSync(at('locked'), 0o700);
   assert.deepEqual(
-    (await call(space, [...mixed, 'http://jobs.example/1'])).answer.issues?.map(issue => [
+    answered.answer.issues?.map(issue => [issue.code, issue.path, issue.message]),
+    [
+      ['FILE_NOT_FOUND', 'notes.1', 'The note missing.md is not in the root here'],
+      ['PATH_REFUSED', 'notes.2', 'lstat of locked/x.md failed with EACCES'],
+      ['NOT_A_FILE', 'notes.3', 'The note link.md is a link, not a regular file'],
+      ['URL_NOT_ALLOWED', 'resume', 'http://jobs.example/1 is no https URL'],
+    ],
+  );
+  // oriko's own codes of a document stand at the place of its value too.
+  const kinds = ['read', '--notes', at('a.md'), '--notes', at('image.png'), '--resume'];
+  assert.deepEqual(
+    (await call(space, [...kinds, at('scan.pdf')])).answer.issues?.map(issue => [
       issue.code,
       issue.path,
-      issue.message,
     ]),
     [
-      ['SOURCE_NOT_FOUND', 'notes', `${at('missing.md')}: There is no file ${at('missing.md')}`],
-      ['URL_NOT_ALLOWED', 'resume', 'http://jobs.example/1 is no https URL'],
+      ['UNSUPPORTED_KIND', 'notes.1'],
+      ['NO_TEXT', 'resume'],
     ],
   );
   const [missing] = (await call(space, ['read'])).answer.issues ?? [];
@@ -2566,10 +2591,12 @@ test('read follows the redirects and reads the bytes the web allows, and refuses
 });
 
 // Only adx's refusal of this one URL is an issue of the call; any other refusal adx threw,
-// a bug or one that stands elsewhere, ends the call as adx raised it.
+// a bug or one that stands elsewhere, ends the call as adx raised it, without the issue of the
+// picture passed as notes.
 test('read takes a refusal of the web only at the field of its source', async t => {
   const space = reading();
-  const missing = join(space.cwd, 'missing.md');
+  const image = join(space.cwd, 'image.png');
+  writeFileSync(image, photo());
   const refusal = { step: 'web', reason: 'refused', next: 'ask the person', state: '' };
   const cases: [Refused, string, [string, string | undefined][]][] = [
     [
@@ -2604,7 +2631,7 @@ test('read takes a refusal of the web only at the field of its source', async t 
       throw thrown;
     });
     const argv = ['read', '--profile', 'acme', '--posting', 'https://jobs.example/1'];
-    const answered = await call(space, [...argv, '--notes', missing]);
+    const answered = await call(space, [...argv, '--notes', image]);
     get.mock.restore();
     assert.deepEqual(
       [answered.answer.action, answered.answer.issues?.map(issue => [issue.code, issue.path])],

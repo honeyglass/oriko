@@ -7,9 +7,10 @@ folder reads it, turns hidden characters into spaces, and hands the text to the 
 tailors the CV from it. A posting is kept beside its profile, so you can always see what a
 version was made for. Notes are kept beside their CV; an old CV is not kept.
 
-A file may sit at any path oriko can read. adx reads the link: a download only goes to a
-public address over https. Every file and download has a size limit, because a document from
-outside can be anything.
+adx reads the file and the link: a file lies in the working directory or below your home
+directory, or below `--files`, and adx follows no link inside them; a download only goes to a
+public address over https. Every file and download has a size limit, because a document from outside
+can be anything.
 
 ## Modules
 
@@ -25,14 +26,11 @@ outside can be anything.
 - `html.schema.ts`: the fields of that job data `html.ts` reads; it leaves out the rest.
 - `clean.ts`: turns every character that would not show on screen into a space.
 - `issues.ts`: the problems `oriko read` reports itself, each with a hint on what to do next; a
-  link that cannot be read is reported by adx.
+  file or a link that cannot be read is reported by adx.
 - `limits.ts`: the limits on a Word file's unpacked text, and on the redirects and time of a
   download.
-- `sources.ts`: reads every source of one call, a file anywhere on the disk or a link through
-  adx, and turns it into text, or names every problem of every source at once; it declares the
-  open web for adx.
-- `files.ts`: reads a file up to a size limit, and names what keeps it from being read: no file
-  there, a directory, too large, or a path the system refuses.
+- `sources.ts`: reads every source of one call, a file or a link, through adx, and turns it into
+  text, or names every problem it meets in reading them at once; it declares the open web for adx.
 
 ## Example
 
