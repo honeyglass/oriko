@@ -66,13 +66,13 @@ adx's sketch of oriko.
   call: `oriko plan` on a data folder without a CV
   today: `NO_CV` at `home`, message "The data folder /…/.oriko holds no CV", or "does not exist"
   for a missing folder
-  now: no path, message "The data folder holds no CV" for both; no call of `plan` answers which
+  now: no path, message "The data directory holds no CV" for both; no call of `plan` answers which
   folder was searched, since `plan --help` names `ORIKO_HOME` and no path
   proposal: a handler can ask a root for the place it lies at, to show it in a message
   kind: loss
   golden: no difference
   closed: adx decision 97 (adx b2894e5), adx ends the message of an issue at a root with the
-  folder of the call: "The data folder holds no CV, in …/empty" (measured), and for a missing
+  folder of the call: "The data directory holds no CV, in …/empty" (measured), and for a missing
   default folder "…, in <ROOT>/home/.oriko" (golden call 129)
 - W5 core/sources.ts:15
   gap: one source answers both the list of an option given without a value and the check of a
@@ -115,9 +115,9 @@ adx's sketch of oriko.
   out of the data folder, a folder and a pipe at `cvs/NAME.json` or `profiles/NAME.json` with
   `fits: false` and `issues: ["NOT_A_FILE"]`, and `--cv` and `--profile` list them; `oriko plan
   --cv inlink` is `NOT_A_FILE`, kind fix, no path, "cvs/inlink.json is a link, not a regular file"
-  ("a folder", "a special file" for the others), and so is `oriko profile show --profile acme`
-  when `profiles/acme.posting.md` is a folder; a regular file `cvs` is `NOT_A_FOLDER`, kind fix,
-  no path, "cvs is a file, not a folder" (measured). A CV is no longer read through a link inside
+  ("a directory", "a special file" for the others), and so is `oriko profile show --profile acme`
+  when `profiles/acme.posting.md` is a folder; a regular file `cvs` is `NOT_A_DIRECTORY`, kind fix,
+  no path, "cvs is a file, not a directory" (measured). A CV is no longer read through a link inside
   the data folder, as decision 92 states; an entry that is no regular file counts as a CV (W63)
 - W7 core/options.ts:29
   gap: `--cv` and `--profile` are no global input, since a global field with a source would
@@ -337,8 +337,8 @@ adx's sketch of oriko.
   kind: loss
   golden: no difference
   closed: adx decision 92 (adx 20bf3d9), no write goes through a link on the way: `oriko build
-  --out latest/cv.docx` is `NOT_A_FOLDER` at `out`, kind fix, "latest/cv.docx goes through latest,
-  which is a link, not a folder", and nothing is written (measured), so no link makes the path a
+  --out latest/cv.docx` is `NOT_A_DIRECTORY` at `out`, kind fix, "latest/cv.docx goes through latest,
+  which is a link, not a directory", and nothing is written (measured), so no link makes the path a
   write answers differ from its real place. The write through the folder link is lost (W61); a
   name the disk keeps in another spelling stays open (W66)
 - W18 cli/build.ts:93
@@ -384,7 +384,7 @@ adx's sketch of oriko.
   `oriko photo set --file me.png` reads `me.png` of the working directory (golden 118 to 120),
   `--file ~/Pictures/me.png` the file below the home folder, `--files FOLDER` a file below
   FOLDER, each named from `/` in the step, and a path outside both roots is `PATH_OUTSIDE` at
-  `file` (test "photo set reads a picture below the home folder or --files, and nothing outside
+  `file` (test "photo set reads a picture below the home directory or --files, and nothing outside
   both" of tests/api/run.api.spec.ts, which runs the program with HOME at a scratch folder, since
   `run` of the kit keeps the home folder its own). `squarePhoto` takes the bytes adx read; `photo
   set` no longer calls `readBounded`. W73 logs what is stricter
@@ -744,7 +744,7 @@ adx's sketch of oriko.
   golden: no difference
   same gap as: W17
   closed: adx decision 92 (adx 20bf3d9), `CV_EXISTS` at `cv` for all four, with and without
-  `--dry-run`, "The data folder already holds a CV linked", since the list of CVs names every
+  `--dry-run`, "The data directory already holds a CV linked", since the list of CVs names every
   entry of `cvs/`: the answer of the old program; the target of a link stays byte-equal (measured)
 - W39 cv/init.ts:44
   gap: a root is a folder of the person; the files a package ships lie in none (proto/oriko README
@@ -1131,7 +1131,7 @@ adx's sketch of oriko.
 - W55 cli/oriko.ts:65
   gap: the tool called alone, a group alone and `schema` take `--output` and no other option, so
   a root's option cannot move the folder they read; only the root's variable can (guide "Next
-  steps", "Moving the folder")
+  steps", "Moving the directory")
   call: `oriko --home ~/cv-data`, `oriko block --home ~/cv-data`, and `oriko schema --home
   ~/cv-data`
   today: the start of that data folder: its CVs, its profiles and the first steps, each with
@@ -1154,7 +1154,7 @@ adx's sketch of oriko.
   --home …/h`, and `oriko --home …/empty` names `oriko read --home …/empty` and `oriko init --home
   …/empty`. A group alone and `schema` keep refusing it, as 98 decides, since their answer is the
   same in every folder: `oriko block --home …/h` is one `UNKNOWN_OPTION` at `home`, "--home changes
-  nothing here: oriko block answers the same in every folder, so leave it out (its value was
+  nothing here: oriko block answers the same in every directory, so leave it out (its value was
   …/h)", command `oriko block`, and `oriko schema --home …/h` the same with `oriko schema`; the
   folder is no longer read as a command word, and `oriko --home …/h plan` is one
   `OPTION_BEFORE_COMMAND` at `home` with the command `oriko schema plan` (measured). docs/cli.md
@@ -1230,12 +1230,12 @@ adx's sketch of oriko.
   probe of the program takes 80 to 100 s, the tool's 2 s
 - W58 core/home.ts:21
   gap: a root takes a name and a place, and no text of its own: `schema` names its variable and
-  its option, and the option of every command says "the folder of the root home" (adx
-  `dist/files/roots.d.ts`, `root(name, from)`; guide "Where the folder lies")
+  its option, and the option of every command says "the directory of the root home" (adx
+  `dist/files/roots.d.ts`, `root(name, from)`; guide "Where the directory lies")
   call: `oriko schema`
   today: the option `home` says "the data folder with cvs/NAME.json and profiles/NAME.json;
   ~/.oriko when left out"
-  now: the root `home` with `ORIKO_HOME` and `--home`, and `--home` "the folder of the root home,
+  now: the root `home` with `ORIKO_HOME` and `--home`, and `--home` "the directory of the root home,
   in place of ORIKO_HOME"; what the data folder holds and where it lies by default stand in the
   skill, the README and docs/cli.md, and in no answer of oriko
   proposal: a root takes a text that says what the folder holds, which `schema` and the option of
@@ -1246,7 +1246,7 @@ adx's sketch of oriko.
   closed: adx decision 97 (adx b2894e5), `oriko schema` names under `roots` home with `does`
   "holds the CVs, profiles and photos" and `place` `~/.oriko`, and work with "takes the documents
   build writes" and "the working directory" (golden call 2). The option `--home` of each command
-  keeps adx's text "the folder of the root home, in place of ORIKO_HOME", since 97 shows `does` in
+  keeps adx's text "the directory of the root home, in place of ORIKO_HOME", since 97 shows `does` in
   `schema` alone
 - W59 cli/oriko.ts:74
   gap: `root.list()` answers regular files only, and a folder of a root that is no folder counts as
@@ -1255,8 +1255,8 @@ adx's sketch of oriko.
   today: `oriko --home …/flat` is `PATH_REFUSED` at `home`, kind fix, "The system refused
   …/flat/cvs: ENOTDIR" (measured on 7294215)
   now: exit 0 with the first steps of an empty data folder, `oriko read` that needs `resume` and
-  `oriko init`; `oriko init --cv erika … --home …/flat` then is adx's `NOT_A_FOLDER` at no field,
-  "cvs/erika.json goes through cvs, which is no folder", so the step it names cannot write there
+  `oriko init`; `oriko init --cv erika … --home …/flat` then is adx's `NOT_A_DIRECTORY` at no field,
+  "cvs/erika.json goes through cvs, which is a file, not a directory", so the step it names cannot write there
   (measured)
   proposal: `list()` answers a link whose target is a regular file inside the root, and a folder
   of a root that is no folder is refused instead of counted as empty
@@ -1264,8 +1264,8 @@ adx's sketch of oriko.
   golden: no difference
   same gap as: W6
   closed: adx decision 92 (adx 20bf3d9), `ORIKO_HOME=…/flat oriko`, `oriko cvs --home …/flat`,
-  `oriko show --home …/flat` and `oriko init … --home …/flat` are `NOT_A_FOLDER`, kind fix, no
-  path, "cvs is a file, not a folder", where the start answered exit 0 (measured); the issue
+  `oriko show --home …/flat` and `oriko init … --home …/flat` are `NOT_A_DIRECTORY`, kind fix, no
+  path, "cvs is a file, not a directory", where the start answered exit 0 (measured); the issue
   stands at the root with decision 97
 - W60 cli/oriko.ts:74
   gap: adx answers a system error of a read as `SYSTEM_REFUSED`, kind ask, at no field, whatever the
@@ -1293,8 +1293,8 @@ adx's sketch of oriko.
   working directory
   today: before adx 20bf3d9 the file was written into `reports/` and answered as `latest/cv.docx`
   (W17); the old program wrote it there too
-  now: `NOT_A_FOLDER` at `out`, kind fix, "latest/cv.docx goes through latest, which is a link, not
-  a folder", and nothing is written; `--out reports/cv.docx` writes it (measured)
+  now: `NOT_A_DIRECTORY` at `out`, kind fix, "latest/cv.docx goes through latest, which is a link, not
+  a directory", and nothing is written; `--out reports/cv.docx` writes it (measured)
   proposal: none; decision 92 states that it is stricter for a folder that holds links
   kind: loss
   golden: no difference
@@ -1311,7 +1311,7 @@ adx's sketch of oriko.
   through; the placeholder of the package lies in no root, which W39 logs
   now: init reads a `placeholder.png` that stands there through adx, with the byte limit of a
   photo, before it stages anything: all four are adx's `NOT_A_FILE`, kind fix, no path,
-  "placeholder.png is a link, not a regular file" (or "a folder"), and init writes neither the CV
+  "placeholder.png is a link, not a regular file" (or "a directory"), and init writes neither the CV
   nor the photo; a regular file there is kept and named, as before (measured). What is lost is the
   link to a picture inside the data folder, which no read follows now, as for every photo (W65)
   proposal: none; decision 92 states that it is stricter for a data folder that holds links
@@ -1325,7 +1325,7 @@ adx's sketch of oriko.
   `cvs/NAME.json`, and `oriko profiles` there with a profile that names no CV
   today: before adx 20bf3d9 the entry was left out (W6), so `jane` was the only CV and was taken
   without `--cv`
-  now: `CV_REQUIRED` at `cv`, "The data folder holds several CVs and the call names none", and
+  now: `CV_REQUIRED` at `cv`, "The data directory holds several CVs and the call names none", and
   `oriko profiles` lists the profile without a CV with `issues: ["CV_REQUIRED"]`; `--cv` lists the
   entry beside `jane`, and `--cv NAME` of it is `NOT_A_FILE` (measured). An entry no command can
   read counts as a CV until the person removes it. The next steps lose `--cv` with it: `oriko cvs`
@@ -1346,8 +1346,8 @@ adx's sketch of oriko.
   to `store`
   today: before adx 20bf3d9 the write went through the link: `store/globex.json` was written, exit
   0 (measured by the review of the coordinator on the old program)
-  now: `NOT_A_FOLDER`, kind fix, no path, "profiles is a link, not a folder", for `profile set` and
-  for `oriko` alone, and "cvs is a link, not a folder" for `oriko cvs` (measured): every command
+  now: `NOT_A_DIRECTORY`, kind fix, no path, "profiles is a link, not a directory", for `profile set` and
+  for `oriko` alone, and "cvs is a link, not a directory" for `oriko cvs` (measured): every command
   of such a data folder is refused
   proposal: none; decision 92 states that it is stricter for a data folder that holds links
   kind: loss
@@ -1415,7 +1415,7 @@ adx's sketch of oriko.
   --color` and `--help` are `OPTION_BEFORE_COMMAND` at `color` and `help`, command `oriko --home
   …/h`, since `--help` needs a command on the tool alone; `oriko --home …/h --version` is one
   `UNKNOWN_OPTION` at `home`, "--home changes nothing here: oriko --version answers the same in
-  every folder, so leave it out (its value was …/h)", command `oriko --version`. A folder that
+  every directory, so leave it out (its value was …/h)", command `oriko --version`. A folder that
   fails names no step to the tool alone: `oriko paint --home …/missing` is `UNKNOWN_COMMAND` and
   `ROOT_NOT_FOUND`, both without a command, and `oriko paint --home …/h --home …/missing` is
   `UNKNOWN_COMMAND` and `REPEATED_OPTION`. A step to a group names no folder: `oriko block paint
@@ -1501,7 +1501,7 @@ adx's sketch of oriko.
   today: the old program answered each of them `PATH_REFUSED` at `out`, kind fix
   now: at `--out`, the one path field, adx refuses each of these cases before the system answers,
   each kind fix: a name of 300 bytes is `SCHEMA` at `out` ("holds a name of more than 255
-  bytes"), a link loop on the way `NOT_A_FOLDER` at `out`, a folder at `--out` `NOT_A_FILE` at
+  bytes"), a link loop on the way `NOT_A_DIRECTORY` at `out`, a folder at `--out` `NOT_A_FILE` at
   `out` (measured on adx 9de3e5c). A system error with one of the four codes that adx did not
   foresee would be `SYSTEM_REFUSED`, kind ask. `photo set` and `read` keep oriko's own list
   through `readBounded` (W19, W45)
@@ -1548,9 +1548,9 @@ adx's sketch of oriko.
   today: before adx 91224dc `readBounded` opened the path as the system does, through every link, and
   stored the picture
   now: `NOT_A_FILE` at `file`, "The photo linked.png is a link, not a regular file", and
-  `NOT_A_FOLDER` at `file`, "The photo dirlink/x.png goes through dirlink, which is a link, not a
-  folder", each kind fix (the tests "photo set stores the picture as a square PNG for a CV, or for
-  one profile" and "photo set reads a picture below the home folder or --files, and nothing
+  `NOT_A_DIRECTORY` at `file`, "The photo dirlink/x.png goes through dirlink, which is a link, not a
+  directory", each kind fix (the tests "photo set stores the picture as a square PNG for a CV, or for
+  one profile" and "photo set reads a picture below the home directory or --files, and nothing
   outside both" of tests/api/run.api.spec.ts). The person passes the real path
   proposal: none; decision 96 states that links are followed only on the way into the root
   kind: loss
@@ -1590,7 +1590,7 @@ adx's sketch of oriko.
   that is not there
   today: before adx 91224dc oriko had no root `files`, so no command read the variable
   now: `ROOT_NOT_FOUND` at `files`, kind ask, for every command, also those that read no file of
-  `files`, such as `cvs`: "--files names …/nowhere, and no folder is there", and the same with
+  `files`, such as `cvs`: "--files names …/nowhere, and no directory is there", and the same with
   "ORIKO_FILES names …" (measured), so a stale `ORIKO_FILES` in the shell refuses all 24
   commands. `oriko --home …/h --files …/x` carries `--files …/x` into its first steps, `read`
   and `init` (measured), though `read` reads no file of `files` yet (W45)
@@ -1868,9 +1868,9 @@ adx's sketch of oriko.
   call: `oriko build --out cv.pdf` with `TMPDIR` at a folder whose path holds a space
   today: oriko made `oriko-pdf-…` there and wrote the profile with `pathToFileURL`, which encodes
   the space (by the code of 70fd288; not measured)
-  now: `SYSTEM_REFUSED` at `out`, kind ask, "LibreOffice cannot run: the temp folder of the
+  now: `SYSTEM_REFUSED` at `out`, kind ask, "LibreOffice cannot run: the temp directory of the
   system lies at a path with a character adx does not write into an argument; set TMPDIR to a
-  folder whose path holds only letters, digits, ., _, ~, - and /", with adx's hint "Ask the
+  directory whose path holds only letters, digits, ., _, ~, - and /", with adx's hint "Ask the
   person to fix the file or the disk the message names" (measured through `bin/oriko.ts`). The
   temp folders of macOS and Linux as the system sets them fit
   proposal: none
@@ -1959,16 +1959,16 @@ Every record that differs from the golden before the move, by its call number in
 | 68 | `show --block -x` | refusal shape; adx's `UNKNOWN_OPTION` at `x`, "show has no option -x", with the command `oriko schema show` | adx's own: guide "The answer", "How adx reads a call" (an unknown option) |
 | 69 | `cvs extra` | refusal shape; adx's `UNEXPECTED_ARGUMENT` wording; the command `oriko schema cvs` stays | adx's own: guide "The answer", "How adx reads a call" (a word after the options) |
 | 72 | `init --cv erika --dry-run --json -` | the call names `--json -` for the input piped to stdin; `{ ok, applied: false, result: { cv, photo, placeholder }, next }`: `cv` and `placeholder` are `{ file, bytes, replaces }` of `cvs/erika.json` and `placeholder.png`, `photo` is `placeholder.png`; the step is the call without `--dry-run`, its input as options, with the `does` of `init`, in place of "repeat the call without --dry-run to write" that needs `json` | listed: README "Input through stdin is `--json -`", "One answer shape", "A write answers `{ file, bytes, replaces }`", "`init` writes one shared placeholder photo" (70); adx's own: guide "A command that changes something" (the step after a dry run), "How adx reads a call" (options and `--json` fill one object) |
-| 73, 130 | `init --cv erika --json …` | the answer of call 72 with `applied: true`; the steps to `contact add`, `block add` and `photo set` are the same, and need `value`, `block` and `file`; `cvs/erika.json` names `placeholder.png` and has mode 600, and `placeholder.png` of the data folder, mode 600, is written in place of `cvs/erika.png` with mode 644; call 130 creates the data folder and `cvs` with mode 700 | listed: README "`init` writes one shared placeholder photo" (70), "One answer shape", "A write answers `{ file, bytes, replaces }`"; section 5 of the plan for the mode; adx's own: guide "Files" (a new file gets 0600, a folder adx creates 0700), "The data folder" (the first real write creates a missing default folder), "Next steps" (`needs` names input fields) |
+| 73, 130 | `init --cv erika --json …` | the answer of call 72 with `applied: true`; the steps to `contact add`, `block add` and `photo set` are the same, and need `value`, `block` and `file`; `cvs/erika.json` names `placeholder.png` and has mode 600, and `placeholder.png` of the data folder, mode 600, is written in place of `cvs/erika.png` with mode 644; call 130 creates the data folder and `cvs` with mode 700 | listed: README "`init` writes one shared placeholder photo" (70), "One answer shape", "A write answers `{ file, bytes, replaces }`"; section 5 of the plan for the mode; adx's own: guide "Files" (a new file gets 0600, a folder adx creates 0700), "The data directory" (the first real write creates a missing default folder), "Next steps" (`needs` names input fields) |
 | 74 | `init --cv erika --json …` again | refusal shape; `CV_EXISTS` keeps its path, message and hint, and gets the command `oriko init --language de --first-name Erika --last-name Muster --role Entwicklerin --cv`, which lists the names taken | adx's own: guide "The answer", "Refusing bad input with a hint" (adx fills `command` at a field that has a source) |
 | 75 | `init --cv` | exit 0 with `{ ok, result: { option, taken } }`, the names already taken, in place of `MISSING_VALUE` with the command `oriko show --cv` | adx's own: guide "A command that changes something" (`fresh` answers the names taken), "Options and their values" |
 | 76 | `init --cv x --json '{'` | refusal shape; adx's `INVALID_JSON` at `json`, its wording and hint, with the command `oriko schema init` | adx's own: guide "The answer", "How adx reads a call" |
 | 77 | `init --cv x` | refusal shape; `SCHEMA` at `language`, `firstName`, `lastName` and `role` with adx's hint and the command `oriko schema init`, in place of `MISSING_INPUT` at `json` | adx's own: guide "The answer", "How adx reads a call" (a missing field) |
 | 122 | `cvs --home relative-home` | `ROOT_NOT_FOUND`, kind ask, no path, in place of `NO_CV` at `home` | listed: README "The data folder" (13, 35); adx's own: a relative `--home` is refused |
-| 123 | `cvs --home posting.txt` | `ROOT_NOT_FOUND`, kind ask, no path, for the relative path, in place of `NOT_A_FOLDER` at `home` | adx's own: a relative `--home` is refused (guide "Moving the folder") |
+| 123 | `cvs --home posting.txt` | `ROOT_NOT_FOUND`, kind ask, no path, for the relative path, in place of `NOT_A_DIRECTORY` at `home` | adx's own: a relative `--home` is refused (guide "Moving the directory") |
 | 124 | `cvs --home` | refusal shape; adx's `MISSING_VALUE` wording and hint, with the command `oriko schema cvs` | adx's own: guide "The answer", "How adx reads a call" (a missing value) |
 | 125 | `cvs --output yaml` | refusal shape; `NOT_IN_LIST` at `output` with the command `oriko --output`, in place of `UNKNOWN_OUTPUT` | adx's own: guide "What every tool gets" (the options adx adds), "Options and their values" (a value outside a list) |
-| 129 | `cvs` in a home without `~/.oriko` | refusal shape; `NO_CV` with no path, message "The data folder holds no CV", hint "Check --home, or create a CV with the command and the fields it needs", command `oriko init`, in place of `oriko schema init` | listed: README "Hints across folders" (73), "A path cannot point into a stored file on its own"; log W3, W4 |
+| 129 | `cvs` in a home without `~/.oriko` | refusal shape; `NO_CV` with no path, message "The data directory holds no CV", hint "Check --home, or create a CV with the command and the fields it needs", command `oriko init`, in place of `oriko schema init` | listed: README "Hints across folders" (73), "A path cannot point into a stored file on its own"; log W3, W4 |
 | 43, 71 | `plan --profile broken`, the same with `--output text` | `UNKNOWN_BLOCK` names `oriko show --profile broken --block`, the block ids of the CV of that profile, in place of adx's `oriko plan --profile` | listed: decision 79 (README "The hint for `UNKNOWN_BLOCK` takes the CV and the profile from the refused call"); passing: ends the passing difference of package 2 |
 | 102 | `profile set --profile globex --json '{"cv":"jane","blocks":{"nobody":{"hidden":true}}}'` | `UNKNOWN_BLOCK` names `oriko show --cv jane --profile globex --block`: globex is stored since call 99, so the step carries it beside `--cv jane` | listed: decision 79; passing: ends the passing difference of package 6 |
 | 81, 82, 85 to 97 | the 15 edits on `erika` that write | `cvs/erika.json` names `placeholder.png`, so the answer counts 2 bytes more, and the file keeps mode 600, the mode `init` gave it | listed: README "`init` writes one shared placeholder photo" (70); adx's own: guide "Files" (an updated file keeps its mode) |
@@ -1993,18 +1993,18 @@ Every record that differs from the golden before the move, by its call number in
 | 61 | `block frobnicate` | refusal shape; adx's `UNKNOWN_COMMAND` wording, "oriko block has no command frobnicate", no path; the command `oriko block` stays | adx's own: guide "The answer", "How adx reads a call" (an unknown command) |
 | 62 | `plna --nmae x again` | refusal shape; `UNKNOWN_COMMAND` alone, "oriko has no command plna", no path, with the command `oriko` in place of `oriko schema`; the issue `UNKNOWN_OPTION` at `nmae` is gone | adx's own: guide "The answer", "How adx reads a call" (an unknown command), "Refusing bad input with a hint" (the layers) |
 | 127 | `--version` | exit 0 with `{ ok, result: "0.1.0" }` in place of `UNKNOWN_OPTION` | adx's own: guide "What every tool gets" (`tool --version`) |
-| 2 | `schema` | `NOT_A_FILE` and `NOT_A_FOLDER` hold adx's new hints, `--replace` says "lets a write replace a file that holds other bytes, or a link", and `TARGET_NOT_A_FILE` is gone from `codes` | listed: adx decision 92 (gaps 1 and 15; `TARGET_NOT_A_FILE` falls away, adx-gaps.md gap 1); adx's own: the hints of `files/issues.ts` and the help of `--replace` in `command/runner.ts`, adx 20bf3d9 |
+| 2 | `schema` | `NOT_A_FILE` and `NOT_A_DIRECTORY` hold adx's new hints, `--replace` says "lets a write replace a file that holds other bytes, or a link", and `TARGET_NOT_A_FILE` is gone from `codes` | listed: adx decision 92 (gaps 1 and 15; `TARGET_NOT_A_FILE` falls away, adx-gaps.md gap 1); adx's own: the hints of `files/issues.ts` and the help of `--replace` in `command/runner.ts`, adx 20bf3d9 |
 | 11, 12, 14 | `schema read`, `schema profile set`, `schema photo set` | the option `--replace` says "lets a write replace a file that holds other bytes, or a link" | adx's own: the help of `--replace` in `command/runner.ts`, adx 20bf3d9 (decision 92) |
 | 2 | `schema` | `roots` names what each root holds, `does`, and where it lies by default, `place`: home "holds the CVs, profiles and photos" at `~/.oriko`, work "takes the documents build writes" at "the working directory" | listed: adx decision 97 (gap 12), adx b2894e5; ends the loss W58 |
 | 55 | `build --out ../cv.docx` | `PATH_OUTSIDE` names the word of `--out`: "The output ../cv.docx leads out of the root work" | listed: adx decision 93 (`outFile(work, { as: 'output' })`), adx b2894e5 |
 | 108 | `read --posting other.txt --profile globex` | `ALREADY_EXISTS` stands at `profile`, "The posting profiles/globex.posting.md exists and holds other bytes"; hint and command are the same | listed: adx decision 93 (`postingFile` at `profile`, as `posting`), adx b2894e5 |
 | 118, 119 | `photo set --file me.png --cv jane --dry-run`, `photo set --file me.png --cv jane` | `ALREADY_EXISTS` stands at `cv`, "The photo cvs/jane.png exists and holds other bytes"; hint and command are the same | listed: adx decision 93 (the photo at the field of its owner, as `photo`), adx b2894e5 |
-| 129 | `cvs` in a home without `~/.oriko` | `NO_CV` stands at `home`, "The data folder holds no CV, in <ROOT>/home/.oriko"; hint and command are the same | listed: adx decision 97 (`noCv.at(home, …)`), adx b2894e5; ends the losses W3 and W4 |
+| 129 | `cvs` in a home without `~/.oriko` | `NO_CV` stands at `home`, "The data directory holds no CV, in <ROOT>/home/.oriko"; hint and command are the same | listed: adx decision 97 (`noCv.at(home, …)`), adx b2894e5; ends the losses W3 and W4 |
 | 2 | `schema` | `codes` names adx's `PATH_REFUSED`, kind fix, hint "Pass another path, or ask the person for the rights on this one", and oriko's code of the same name is `SOURCE_REFUSED`, with its kind and hint | listed: adx decision 94 (adx 9de3e5c), `PATH_REFUSED` is adx's; the name `SOURCE_REFUSED` the person's (2026-11-29), log W72 |
 | 122, 123 | `cvs --home relative-home`, `cvs --home posting.txt` | `ROOT_NOT_FOUND` stands at `home`; message, kind and hint are the same | listed: adx decision 97 (a refusal of a root at the start stands at the root), finding F4 of package 4, which D46 moved into adx package 5, built in adx 9de3e5c |
 | 2 | `schema` | `roots` names `here` "holds the files the person names from the working directory" at "the working directory", `files` "holds the files the person names, which oriko only reads" at `~` with `ORIKO_FILES` and `--files`, and `assets` "holds the icons and the placeholder photo oriko ships" with no place; `codes` loses `NO_PICTURE`, `PICTURE_NOT_A_FILE` and `PICTURE_TOO_LARGE`, and `SOURCE_REFUSED` stands among the codes of `read`; the field `file` of `photo set` names the photo byte limit | listed: adx decision 96 (adx 91224dc), the roots that only read, one at a fixed path; log W11, W19, W20 |
-| 4 to 27, 126 | `schema <command>` for each of the 24 commands, `plan --help` | `options` names `--files`, "the folder of the root files, in place of ORIKO_FILES" | listed: adx decision 96 (adx 91224dc): a root from envDir takes an option of its name (13, 28) |
-| 14 | `schema photo set` | the example names `me.png` in place of `assets/placeholder.png`; `--file` says "the picture, a PNG or JPEG file of at most 20000000 bytes: a relative path starts at the working directory, an absolute one lies there or below the folder of --files, the home folder by default" | listed: adx decision 96 (adx 91224dc), `inFile([here, files], { as: 'photo' })`; log W19, W23 |
+| 4 to 27, 126 | `schema <command>` for each of the 24 commands, `plan --help` | `options` names `--files`, "the directory of the root files, in place of ORIKO_FILES" | listed: adx decision 96 (adx 91224dc): a root from envDir takes an option of its name (13, 28) |
+| 14 | `schema photo set` | the example names `me.png` in place of `assets/placeholder.png`; `--file` says "the picture, a PNG or JPEG file of at most 20000000 bytes: a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default" | listed: adx decision 96 (adx 91224dc), `inFile([here, files], { as: 'photo' })`; log W19, W23 |
 | 118, 119 | `photo set --file me.png --cv jane --dry-run`, `photo set --file me.png --cv jane` | the command of `ALREADY_EXISTS` names the picture from `/`, `--file <ROOT>/work/me.png` | listed: adx decision 96 (adx 91224dc): a step names a path of a list of roots from `/` |
 | 2 | `schema` | `codes` loses `ADDRESS_NOT_ALLOWED`, `PRIVATE_ADDRESS`, `TOO_MANY_REDIRECTS`, `ENCODING_NOT_ALLOWED`, `HTTP_STATUS`, `DOWNLOAD_FAILED` and `SITE_BUSY`; `remotes` names `web`; `limits` names "server redirects", at most 5, "the redirects a public remote follows in one try"; the texts of `posting`, `notes` and `resume` of `read` say "20 seconds a try" | listed: adx decision 99 (adx 369879b), adx reads the address of a source and raises its own codes; log W45, W46, W77 |
 | 11 | `schema read` | `--posting`, `--notes` and `--resume` say "20 seconds a try" in place of "20 seconds" | listed: adx decision 99 (adx 369879b), `seconds` of a remote holds for one try; log W77 |
@@ -2331,9 +2331,9 @@ work stops only when an approach cannot work at all, and everything else is deci
   root is followed at every place
   choice: b, with what follows from it in the same package: `exists` is true for every entry
   that stands at its place, a link and a folder included, so it never says absent where a
-  write answers `ALREADY_EXISTS`; a place below a non-folder is `NOT_A_FOLDER` for a list, a
+  write answers `ALREADY_EXISTS`; a place below a non-folder is `NOT_A_DIRECTORY` for a list, a
   `dir` field and a read alike; `walk` names every entry as `root.list()` does and enters no
-  link; the hints of `NOT_A_FILE` and `NOT_A_FOLDER` fit every case they now cover
+  link; the hints of `NOT_A_FILE` and `NOT_A_DIRECTORY` fit every case they now cover
   reason: (b) is what 92 says, and it closes two holes the review measured: a dangling folder
   link on the way was read as a missing folder, and the commit wrote through it once something
   made its target; and a link to itself on the way was `SYSTEM_REFUSED`. (a) refuses a linked
@@ -2410,7 +2410,7 @@ work stops only when an approach cannot work at all, and everything else is deci
   for a walked entry, for the place of a root in `schema` and at the end of a message, and for a
   system error of a file
   variants and choices, the worker's recommendation each: `at` takes a field or a root, both
-  required; `root.list(folder, suffix, { at, as })`, both required, the folder's `NOT_A_FOLDER`
+  required; `root.list(folder, suffix, { at, as })`, both required, the folder's `NOT_A_DIRECTORY`
   at the root; `dir(root, { as })`, a walked entry at the `dir` field by its path alone, no
   `as` on `walk`; `roots[].does` and `roots[].place` for every root in `schema`, and a message at
   a root ends ", in <folder>", without it when the call finds no folder; `SYSTEM_REFUSED` at its
@@ -2422,7 +2422,7 @@ work stops only when an approach cannot work at all, and everything else is deci
   variants: (a) check `at` at run time against an allow-list before the work: the file's own
   root or a top field of the command that runs, anything else `DECLARATION`; let the type checker
   refuse another root where it needs no API change a tool notices; (b) leave `at` to the author
-  choice: a; and `ROOT_NOT_FOUND` and the `NOT_A_FOLDER` of a root's own folder stand at the root
+  choice: a; and `ROOT_NOT_FOUND` and the `NOT_A_DIRECTORY` of a root's own folder stand at the root
   for every use, written into decision 97
   reason: the system enforces the rule, not the author's discipline; an issue of the root is no
   issue of the field, and another value of the field cannot help

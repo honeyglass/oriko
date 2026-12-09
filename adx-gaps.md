@@ -482,7 +482,7 @@ tool must do is enforced by adx, not left to the author (`~/.claude/rules/no-ass
   every shell. Ends W56.
 - Gap 15a: inside adx only. `root.list()` tells three cases apart: a folder that is missing
   is an empty list, a folder answers its files, and anything else at its place is refused
-  with adx's `NOT_A_FOLDER` at the root (gap 12c), where it counts as empty today, against
+  with adx's `NOT_A_DIRECTORY` at the root (gap 12c), where it counts as empty today, against
   rule 15. Ends W59 and the folder part of W6.
 - Gap 15b: inside adx only. `root.list()` names every entry with the suffix, whatever it is,
   and the read of one that is no regular file refuses with the code that says what lies
