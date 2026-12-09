@@ -362,7 +362,7 @@ adx's sketch of oriko.
   closed: adx decision 92 (adx 20bf3d9), `oriko build --style terminal --out link.docx` is exit 0:
   the link is replaced by the built file, mode 644, and `real.docx` keeps its 8 bytes and mode
   600, the behavior of the old program (measured)
-- W19 classic/images.ts:55
+- W19 classic/images.ts:52
   gap: adx reads a file only inside a root (guide "Reading a file"; proto/oriko README "`photo set`
   has the same gap", adx TODO #6)
   call: `oriko photo set --file ~/Pictures/me.png --cv jane`
@@ -404,7 +404,7 @@ adx's sketch of oriko.
   `FILE_NOT_FOUND`, `NOT_A_FILE` (a folder, a pipe) and `INPUT_TOO_LARGE`, each kind fix, and
   `PATH_REFUSED` for a file nobody may read (measured). `NO_PICTURE`, `PICTURE_NOT_A_FILE` and
   `PICTURE_TOO_LARGE` are gone; the photo byte limit stands in the text of `--file`
-- W21 classic/images.ts:75
+- W21 classic/images.ts:72
   gap: a tool cannot raise a code adx owns (proto/oriko README "What does not fit yet")
   call: `oriko photo set --file me.png`, where the read of `me.png` fails with a system error outside
   the list of `core/files.ts` that the caller fixes, such as EIO
@@ -456,7 +456,7 @@ adx's sketch of oriko.
   closed: adx decisions 96 and 104 (adx 91224dc): the example names `me.png`, which a seed of the root
   `here` puts into the working directory of each probe (`seed: { home, here }`), so it no longer
   depends on the folder the test runs in
-- W24 classic/images.ts:55
+- W24 classic/images.ts:52
   gap: adx hands a handler no working directory of the call, and `run` of the test kit sets only the
   root made with `cwd` and leaves `process.cwd()` as it is (guide "Testing your tool")
   call: `run(oriko, ['photo', 'set', '--file', 'me.png'], { cwd })` in a test

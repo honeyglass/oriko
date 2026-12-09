@@ -30,6 +30,8 @@ not one step, and when the second fails, the answer says that the photo is alrea
   below `--files`, with its byte limit.
 - `images.ts`: makes the square photo `photo set` stores from the picture it names, and makes the
   round photo and the plain color bar of the file.
+- `images.jpeg.ts`: reads the pixels of a JPEG picture with the library jpeg-js.
+- `images.png.ts`: reads the pixels of a PNG picture and writes a PNG, with the library pngjs.
 - `issues.ts`: the error of a picture or a stored photo that is no PNG or JPEG.
 - `limits.ts`: the colors, fonts and sizes of the classic look; a cell without margins, a border
   and a cell without one, the borders of a timeline's rail and the shading of its line; the values

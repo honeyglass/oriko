@@ -7,12 +7,15 @@
  *
  * Google Docs keeps no clipping shape of a .docx, so the circle is part of the pixels.
  *
+ * This file chooses the reader of a picture, the square and the circle; images.jpeg.ts and
+ * images.png.ts only turn bytes into pixels and back.
+ *
  * @example const stored = squarePhoto(await file.bytes(FILE_LIMITS.photoBytes));
  */
 import { trySync$ } from '@honeyglass/utils/ts';
-import jpeg from 'jpeg-js';
-import { PNG } from 'pngjs';
 import type { Issues } from '#core';
+import * as jpeg from './images.jpeg.ts';
+import * as png from './images.png.ts';
 import * as issue from './issues.ts';
 import { PHOTO_SIDE, SAMPLES } from './limits.ts';
 
@@ -22,14 +25,8 @@ type Area = { left: number; top: number; right: number; bottom: number };
 // A JPEG starts with FF D8; everything else goes to the PNG reader, which refuses what is no PNG.
 function decoded(photo: Uint8Array): Pixels {
   const isJpeg = photo[0] === 0xff && photo[1] === 0xd8;
-  if (isJpeg) return jpeg.decode(photo, { useTArray: true });
-  return PNG.sync.read(Buffer.from(photo));
-}
-
-function encoded({ width, height, data }: Pixels) {
-  const png = new PNG({ width, height });
-  png.data = Buffer.from(data);
-  return PNG.sync.write(png);
+  if (isJpeg) return jpeg.decoded(photo);
+  return png.decoded(photo);
 }
 
 /**
@@ -64,7 +61,7 @@ function squared(photo: Uint8Array) {
       data.set(average(source, area), (y * size + x) * 4);
     }
   }
-  return encoded({ width: size, height: size, data });
+  return png.encoded({ width: size, height: size, data });
 }
 
 // The mean color of an area, so a shrunk photo has no jagged edges.
@@ -93,7 +90,7 @@ export function circlePhoto(photo: Uint8Array) {
     for (let x = 0; x < width; x++)
       round[(y * width + x) * 4 + 3] = Math.round(255 * coverage(x, y, width, height));
   }
-  return encoded({ width, height, data: round });
+  return png.encoded({ width, height, data: round });
 }
 
 // The share of a pixel that lies inside the circle, from SAMPLES x SAMPLES points.
@@ -119,5 +116,5 @@ export function solidPng(width: number, height: number, hex: string) {
   const color = [0, 2, 4].map(at => Number.parseInt(hex.slice(at, at + 2), 16));
   const data = new Uint8Array(width * height * 4);
   for (let pixel = 0; pixel < width * height; pixel++) data.set([...color, 255], pixel * 4);
-  return encoded({ width, height, data });
+  return png.encoded({ width, height, data });
 }
