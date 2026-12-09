@@ -6,25 +6,27 @@ A CLI that keeps master CVs as JSON, tailors one profile per job posting, and bu
 
 The code is cut by feature, not by layer, so a change to one feature touches one folder.
 bin/oriko.ts never moves: install.sh links to it. tools/ holds maintainer tools, not part of the CLI.
+node/ is the adapter to Node, the one folder of code that imports a module of Node; cli/ imports it.
 
 ## Import rules
 
 A feature folder (cv, profile, edit, read, classic, terminal, pdf) imports only from core/ and from
 itself, and core/ only from core/, so features stay independent and core stays a base. cli/ is the
-shell and the only folder that combines several features.
+shell and the only folder that combines several features. node/ follows the rule of a feature, so
+neither core/ nor a feature imports it.
 
-Each folder of code (core/, cli/ and every feature) has an index.ts, its door, which exports what
-the other folders may use. Every file outside the folder, a file at the root too, imports it as
-`#<folder>`, through the one "imports" line of package.json; the files of a folder import each
+Each folder of code (core/, cli/, node/ and every feature) has an index.ts, its door, which exports
+what the other folders may use. Every file outside the folder, a file at the root too, imports it
+as `#<folder>`, through the one "imports" line of package.json; the files of a folder import each
 other by relative path, never through their own `#<folder>`. The tests import through the doors
 too, except an internals test, which imports by path the one file it is named after; tools/ has no
 door, and the tests import it by relative path.
 
 A library enters a folder through one file, by its name, and no file passes a library on by an
 export but core/adx.ts. zod stands only in `*.schema.ts` files, @honeyglass/adx only in
-core/adx.ts, which re-exports what the code uses of it, and @honeyglass/utils/ts in any file. No
-code imports a module of Node or loads one with process.getBuiltinModule; only tests/ and tools/ do,
-as `node:<name>`.
+core/adx.ts, which re-exports what the code uses of it, and @honeyglass/utils/ts in any file. Of
+the code, only node/ imports a module of Node, as `node:<name>`, and none loads one with
+process.getBuiltinModule; tests/ and tools/ do both as they need.
 
 The code is TypeScript in `.ts` files, at the root too. tests/api/layout.api.spec.ts reads each of
 them, refuses every other module file Node runs, such as `.mjs` or `.js`, checks these rules, the

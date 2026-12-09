@@ -34,10 +34,16 @@ export const files = root('files', envDir('ORIKO_FILES', '~'), {
   description: 'holds the files the person names, which oriko only reads',
   readOnly: true,
 });
-export const assets = root('assets', `${import.meta.dirname}/../assets`, {
-  description: 'holds the icons, the fonts and the placeholder photo oriko ships',
-  readOnly: true,
-});
+// The decoded path of a file URL is the directory on POSIX, and adx takes a fixed root only as a
+// path that starts with '/'; so the place needs no name that only Node declares.
+export const assets = root(
+  'assets',
+  decodeURIComponent(new URL('../assets', import.meta.url).pathname),
+  {
+    description: 'holds the icons, the fonts and the placeholder photo oriko ships',
+    readOnly: true,
+  },
+);
 
 export const cvFile = (name: string, at: Stored | Root) =>
   home.file(`cvs/${name}.json`, { at, label: 'CV' });

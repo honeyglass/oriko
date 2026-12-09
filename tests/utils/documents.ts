@@ -35,7 +35,7 @@ export function pdf(text?: string) {
   return Buffer.from(body, 'latin1');
 }
 
-export const zip = async (entries: Record<string, string>) => {
+export const zip = async (entries: Record<string, string | Uint8Array>) => {
   const archive = new JSZip();
   for (const [name, content] of Object.entries(entries)) archive.file(name, content);
   return archive.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });

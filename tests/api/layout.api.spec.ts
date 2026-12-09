@@ -15,8 +15,15 @@ const TYPE_ROOTS = fileURLToPath(new URL('../../node_modules/@types', import.met
 /** The folders with rules of their own; every other top-level folder with code is a feature. */
 const SHELL = new Set(['bin', 'cli', 'tests', 'tools']);
 
-/** The folders that keep the repository: oriko has no adapter, so only they may use Node. */
+/** The folders that keep the repository, which use Node as they need. */
 const MAINTAINER = new Set(['tests', 'tools']);
+
+/**
+ * The adapter to Node, the one folder of code that imports a module of Node. Its imports follow
+ * the rule of a feature: it imports only core/ and itself, and neither core/ nor a feature imports
+ * it.
+ */
+const ADAPTER = 'node';
 
 /** The most jobs a folder holds; a folder over it is cut by feature. */
 const JOBS = 15;
@@ -291,10 +298,10 @@ function namedAfter(test: string, target: string, sources: string[]) {
 
 const stemOf = (file: string) => (file.endsWith('.ts') ? file.slice(0, -'.ts'.length) : file);
 
-// Each import of a module of Node outside the folders that keep the repository.
+// Each import of a module of Node outside the adapter and the folders that keep the repository.
 function platformImports(imports: Import[]) {
   return imports
-    .filter(i => MAINTAINER.has(i.from) === false && isBuiltin(i.spec))
+    .filter(i => MAINTAINER.has(i.from) === false && i.from !== ADAPTER && isBuiltin(i.spec))
     .map(i => `${i.file} imports ${i.spec}`);
 }
 
@@ -918,7 +925,7 @@ test('a file imports its own folder by relative path, and any other only as #<fo
   assert.deepEqual(disallowedImports(imports, sourcesOf(code, ROOT)), []);
 });
 
-test('only tests and tools import a module of Node or load one', () => {
+test('only node/, tests and tools import a module of Node, and only tests and tools load one', () => {
   assert.deepEqual(platformImports(imports), []);
   assert.deepEqual(builtinLoads(program, ROOT), []);
 });
@@ -1116,11 +1123,13 @@ test('names each import the list does not allow, and reads no import in a doc co
   ]);
 });
 
-test('names each import or load of a module of Node outside tests and tools', () => {
+test('names each import of a module of Node outside node/, tests and tools, and each load outside tests and tools', () => {
   const root = repository({
     ...CONFIG,
     'setup.ts': "import { readFileSync } from 'node:fs';\n",
     'bin/oriko.ts': "import { argv } from 'node:process';\n",
+    'node/platform.ts': "export { platform } from 'node:process';\n",
+    'node/load.ts': "const os = process.getBuiltinModule('node:os');\n",
     'core/env.ts': [
       "import { readFile } from 'node:fs/promises';",
       "import { join } from 'path';",
@@ -1159,6 +1168,7 @@ test('names each import or load of a module of Node outside tests and tools', ()
     'core/load.ts names process.getBuiltinModule',
     'core/load.ts names process.getBuiltinModule',
     'core/load.ts names process.getBuiltinModule',
+    'node/load.ts names process.getBuiltinModule',
   ]);
 });
 

@@ -54,6 +54,7 @@ answer.
   - [core/](../core/README.md)
   - [cv/](../cv/README.md)
   - [edit/](../edit/README.md)
+  - [node/](../node/README.md)
   - [pdf/](../pdf/README.md)
   - [profile/](../profile/README.md)
   - [read/](../read/README.md)

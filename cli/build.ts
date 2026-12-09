@@ -27,6 +27,7 @@ import {
   step,
 } from '#core';
 import type { Checked, Issues, Plan, Stored } from '#core';
+import { platform } from '#node';
 import { toPdf } from '#pdf';
 import * as terminal from '#terminal';
 import { INPUT, OUTPUT } from './build.schema.ts';
@@ -73,7 +74,7 @@ export const build = effect({
     const isPdf = out.path.endsWith('.pdf');
     const docx = await rendered(sheet, style, isPdf ? 'libreoffice' : 'google');
     if (Array.isArray(docx)) return refuse(...docx);
-    const file = isPdf ? await toPdf(docx) : docx;
+    const file = isPdf ? await toPdf(docx, platform) : docx;
     const written = files.write(out, file, { mode: 0o644 });
     return { ...written, style, pages: sheet.plan.pages.length };
   },

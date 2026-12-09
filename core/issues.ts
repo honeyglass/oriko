@@ -69,7 +69,7 @@ const jsonTooLarge = code(
  * @returns JSON_TOO_LARGE, with no path, when the input is larger than a stored file may be
  */
 export const oversized = (input: object) =>
-  Buffer.byteLength(JSON.stringify(input)) > FILE_LIMITS.inputBytes
+  new TextEncoder().encode(JSON.stringify(input)).byteLength > FILE_LIMITS.inputBytes
     ? [jsonTooLarge.issue(`The input holds more than ${FILE_LIMITS.inputBytes} bytes of JSON`)]
     : [];
 

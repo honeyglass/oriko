@@ -22,10 +22,10 @@ can be anything.
 - `sources.text.ts`: tells from the content whether a document is PDF, Word, HTML or plain text,
   and picks its reader.
 - `sources.pdf.ts`: reads the text out of a PDF file.
-- `sources.docx.ts`: reads the text out of a Word file, and stops when it unpacks more than the
-  limit.
+- `sources.docx.ts`: reads the text out of a Word file, and refuses one that unpacks to more than
+  the limit.
 - `sources.jszip.ts`: opens a Word file as the ZIP archive it is and unpacks one part of it, with
-  the library jszip.
+  the library jszip, stopping just past the limit.
 - `sources.html.ts`: turns a web page into Markdown, and prefers the job data that many job pages
   embed for search engines (JSON-LD).
 - `sources.schema.ts`: the fields of that job data `sources.html.ts` reads; it leaves out the rest.

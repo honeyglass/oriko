@@ -16,36 +16,18 @@ type DocxText =
   { text: string; problem: null } | { text: null; problem: 'broken' | 'no-word' | 'too-large' };
 
 /**
+ * A byte that is no UTF-8 becomes U+FFFD. A byte order mark is dropped; it stands before the
+ * first element, never inside a w:t.
+ *
  * @param bytes - the ZIP archive
  * @returns the text, or why there is none: no ZIP, no Word file, or more than the limit unpacked
  */
-export async function docxText(bytes: Buffer): Promise<DocxText> {
-  const entry = await $try(entryOf(bytes, DOCUMENT));
-  if (entry.error !== null) return { text: null, problem: 'broken' };
-  if (entry.data === null) return { text: null, problem: 'no-word' };
-  const xml = await $try(unpacked(entry.data, READ_LIMITS.documentBytes));
+export async function docxText(bytes: Uint8Array): Promise<DocxText> {
+  const xml = await $try(entryOf(bytes, DOCUMENT, READ_LIMITS.documentBytes));
   if (xml.error !== null) return { text: null, problem: 'broken' };
-  if (xml.data === null) return { text: null, problem: 'too-large' };
-  return { text: paragraphs(xml.data), problem: null };
-}
-
-// The bytes as they unpack, stopped one chunk past the limit; null when it was passed.
-function unpacked(stream: NodeJS.ReadableStream, limit: number) {
-  return new Promise<string | null>((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    let total = 0;
-    stream.on('data', (chunk: Buffer) => {
-      total += chunk.length;
-      if (total > limit) {
-        stream.pause();
-        resolve(null);
-        return;
-      }
-      chunks.push(chunk);
-    });
-    stream.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-    stream.on('error', reject);
-  });
+  if (xml.data === null) return { text: null, problem: 'no-word' };
+  if (xml.data.length > READ_LIMITS.documentBytes) return { text: null, problem: 'too-large' };
+  return { text: paragraphs(new TextDecoder().decode(xml.data)), problem: null };
 }
 
 function paragraphs(xml: string) {

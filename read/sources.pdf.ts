@@ -14,8 +14,9 @@ import { extractText, getDocumentProxy } from 'unpdf';
  * @param bytes - the PDF
  * @returns the text, or the error pdf.js raised for a broken, encrypted or other unreadable PDF
  */
-export async function pdfText(bytes: Buffer) {
+export async function pdfText(bytes: Uint8Array) {
   return $try(async () => {
+    // A copy: pdf.js takes over the buffer it gets and leaves the caller's bytes detached.
     const document = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
     return (await extractText(document, { mergePages: true })).text;
   });

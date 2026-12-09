@@ -9,7 +9,7 @@
  * time. It gets the fonts in assets/fonts, the versions Google Docs uses, so the PDF matches the
  * one Google Docs makes; render() writes the .docx for LibreOffice's way of setting it.
  *
- * @example const pdf = await toPdf(docx);
+ * @example const pdf = await toPdf(docx, platform);
  */
 import { assets, program, runDir } from '#core';
 import * as issue from './issues.ts';
@@ -33,11 +33,12 @@ export const soffice = program('soffice', {
  * blocks the run nor sees it. LibreOffice takes it only as an absolute URL.
  *
  * @param docx - the Word file
+ * @param platform - the system oriko runs on, as Node names it, such as darwin
  * @returns the PDF
  * @throws NOT_INSTALLED, CONVERSION_FAILED, or SYSTEM_REFUSED for a temp directory adx cannot
  * name, each with action ask at `out`, the field of the PDF
  */
-export const toPdf = (docx: Uint8Array) =>
+export const toPdf = (docx: Uint8Array, platform: string) =>
   soffice.run({
     at: 'out',
     args: [
@@ -49,7 +50,7 @@ export const toPdf = (docx: Uint8Array) =>
     ],
     inputs: {
       'cv.docx': docx,
-      'fonts.conf': new TextEncoder().encode(fontConfig(SYSTEM_FONTS)),
+      'fonts.conf': new TextEncoder().encode(fontConfig(systemFonts(platform))),
       fonts: assets.dir('fonts'),
     },
     output: 'cv.pdf',
@@ -57,7 +58,8 @@ export const toPdf = (docx: Uint8Array) =>
   });
 
 // A fixed directory of the system, which fontconfig reads where it stands.
-const SYSTEM_FONTS = process.platform === 'darwin' ? '/System/Library/Fonts' : '/usr/share/fonts';
+const systemFonts = (platform: string) =>
+  platform === 'darwin' ? '/System/Library/Fonts' : '/usr/share/fonts';
 
 // Without a window, LibreOffice finds fonts through fontconfig, on macOS through a copy of its
 // own, and adds its own font directory there itself. The file names oriko's fonts first, then the

@@ -23,6 +23,7 @@
     "cv",
     "profile",
     "cli",
+    "node",
     "tests"
   ]
 }

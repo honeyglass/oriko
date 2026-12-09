@@ -32,7 +32,7 @@ type Raw = { kind: Kind; text: string };
  *   SOURCE_TOO_LARGE at that field
  */
 export async function textOf(bytes: Uint8Array, source: Source): Promise<Read | Issues<Role>> {
-  const raw = await rawText(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), source);
+  const raw = await rawText(bytes, source);
   if (Array.isArray(raw)) return raw;
   const { text, replaced } = cleanText(raw.text);
   if (text === '') {
@@ -45,11 +45,11 @@ export async function textOf(bytes: Uint8Array, source: Source): Promise<Read | 
 const unreadable = (source: Source, kind: string) =>
   issue.atSource(issue.unreadable, source, `The ${kind} is broken, encrypted or cannot be opened`);
 
-const PDF = Buffer.from('%PDF-');
-const ZIP = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
+const PDF = new TextEncoder().encode('%PDF-');
+const ZIP = Uint8Array.of(0x50, 0x4b, 0x03, 0x04);
 
 // One property per kind, tested in this order; the first that holds decides.
-async function rawText(bytes: Buffer, source: Source): Promise<Raw | Issues<Role>> {
+async function rawText(bytes: Uint8Array, source: Source): Promise<Raw | Issues<Role>> {
   if (startsWith(bytes, PDF)) {
     const read = await pdfText(bytes);
     return read.error === null ? { kind: 'pdf', text: read.data } : unreadable(source, 'PDF');
@@ -61,10 +61,11 @@ async function rawText(bytes: Buffer, source: Source): Promise<Raw | Issues<Role
   return { kind: 'text', text: decoded };
 }
 
-const startsWith = (bytes: Buffer, magic: Buffer) => bytes.subarray(0, magic.length).equals(magic);
+const startsWith = (bytes: Uint8Array, magic: Uint8Array) =>
+  magic.every((byte, at) => bytes[at] === byte);
 
 // adx raises nothing for what a document holds, so the unpacked limit keeps a code of oriko.
-async function wordText(bytes: Buffer, source: Source): Promise<Raw | Issues<Role>> {
+async function wordText(bytes: Uint8Array, source: Source): Promise<Raw | Issues<Role>> {
   const read = await docxText(bytes);
   switch (read.problem) {
     case null:
@@ -81,7 +82,7 @@ async function wordText(bytes: Buffer, source: Source): Promise<Raw | Issues<Rol
 }
 
 // Strict UTF-8, so a binary file is never read as text; a byte order mark is dropped.
-function utf8(bytes: Buffer) {
+function utf8(bytes: Uint8Array) {
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: false });
   const decoded = trySync$(() => decoder.decode(bytes));
   return decoded.error === null ? decoded.data : null;
