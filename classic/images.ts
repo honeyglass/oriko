@@ -8,12 +8,13 @@
  * Google Docs keeps no clipping shape of a .docx, so the circle is part of the pixels.
  *
  * This file chooses the reader of a picture, the square and the circle; images.jpeg.ts and
- * images.png.ts only turn bytes into pixels and back.
+ * images.fastpng.ts only turn bytes into pixels, and images.png.ts pixels into bytes.
  *
  * @example const stored = squarePhoto(await file.bytes(FILE_LIMITS.photoBytes));
  */
 import { trySync$ } from '@honeyglass/utils/ts';
 import type { Issues } from '#core';
+import * as fastPng from './images.fastpng.ts';
 import * as jpeg from './images.jpeg.ts';
 import * as png from './images.png.ts';
 import * as issue from './issues.ts';
@@ -26,7 +27,7 @@ type Area = { left: number; top: number; right: number; bottom: number };
 function decoded(photo: Uint8Array): Pixels {
   const isJpeg = photo[0] === 0xff && photo[1] === 0xd8;
   if (isJpeg) return jpeg.decoded(photo);
-  return png.decoded(photo);
+  return fastPng.decoded(photo);
 }
 
 /**

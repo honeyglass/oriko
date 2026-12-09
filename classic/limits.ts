@@ -11,6 +11,7 @@
  * LOOKS: the values where Google Docs and LibreOffice set the .docx apart, by engine.
  * UNREADABLE: the message for a photo that is no picture.
  * PHOTO_SIDE, SAMPLES: the edge of a stored photo, and the samples that smooth its circle.
+ * PNG_SIGNATURE, CHANNELS, ADAM7, INFLATE_STEP: what reading a PNG needs to know of the format.
  *
  * @example const run: Run = { kind: 'run', text, font: FONT.sans, size: 20, color: COLOR.text };
  */
@@ -93,3 +94,20 @@ export const LOOKS: Record<
 export const PHOTO_SIDE = 600;
 /** Samples per axis and pixel, so the edge of the circle is smooth. */
 export const SAMPLES = 4;
+
+/** The first eight bytes of every PNG file. */
+export const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+/** The samples of one pixel, by the color type of a PNG: gray, RGB, palette, gray and alpha, RGBA. */
+export const CHANNELS: Record<number, number> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
+/** The seven passes of an interlaced PNG: the first column and row, and the step to the next. */
+export const ADAM7 = [
+  { x: 0, y: 0, dx: 8, dy: 8 },
+  { x: 4, y: 0, dx: 8, dy: 8 },
+  { x: 0, y: 4, dx: 4, dy: 8 },
+  { x: 2, y: 0, dx: 4, dy: 4 },
+  { x: 0, y: 2, dx: 2, dy: 4 },
+  { x: 1, y: 0, dx: 2, dy: 2 },
+  { x: 0, y: 1, dx: 1, dy: 2 },
+];
+/** Compressed bytes inflated at once: at most about 1 MB comes out before the count stops. */
+export const INFLATE_STEP = 1024;

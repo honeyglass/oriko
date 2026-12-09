@@ -31,14 +31,19 @@ not one step, and when the second fails, the answer says that the photo is alrea
 - `images.ts`: makes the square photo `photo set` stores from the picture it names, and makes the
   round photo and the plain color bar of the file.
 - `images.jpeg.ts`: reads the pixels of a JPEG picture with the library jpeg-js.
-- `images.png.ts`: reads the pixels of a PNG picture and writes a PNG, with the library pngjs.
+- `images.fastpng.ts`: reads the pixels of a PNG picture with the library fast-png, widened to the
+  red, green, blue and alpha bytes the photo needs; it reads the chunks as pngjs did, and refuses
+  image data that unpacks to more than the picture's rows.
+- `images.png.ts`: writes a PNG with the library pngjs.
 - `issues.ts`: the error of a picture or a stored photo that is no PNG or JPEG.
 - `limits.ts`: the colors, fonts and sizes of the classic look; a cell without margins, a border
   and a cell without one, the borders of a timeline's rail and the shading of its line; the values
   where Google Docs and LibreOffice set it apart; the message for a photo that is no picture; and
-  the size of a stored photo.
+  the size of a stored photo, and what reading a PNG needs to know of the format.
 - `index.ts`: the door of the folder, which `cli/` imports as `#classic`: the classic file, its
   icons and `photo set`, and for the tests the square photo and the parts of the file.
+- `images.fflate.ts`: counts how many bytes the image data of a PNG unpacks to, with the library
+  fflate, and stops at once past a limit, so a small file never unpacks to gigabytes.
 
 ## Example
 

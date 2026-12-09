@@ -28,6 +28,8 @@
     "@honeyglass/adx": "github:honeyglass/adx#a9792eb00bfc6b5192a77fb6f0bcb6df2735e30a",
     "@honeyglass/utils": "github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf",
     "docx": "9.16.2",
+    "fast-png": "8.0.0",
+    "fflate": "0.8.3",
     "jpeg-js": "0.4.4",
     "jszip": "3.10.2",
     "parse5": "8.1.1",
