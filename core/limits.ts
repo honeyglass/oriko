@@ -1,25 +1,19 @@
 /**
- * The constants of core/: the block kinds and sizes of a CV, the files oriko reads, the distances
- * of the page, the font the estimate measures, and the parts of a .docx.
+ * The constants of core/: the CV, the files oriko reads, the page and its font, and the .docx.
  *
  * COLUMN, KINDS: every block kind and the column it lives in.
- * ICONS: the icons a contact line may use.
- * CV_LIMITS: the largest sizes a CV may have.
- * JOB_FACTS, fixed: the fields of a job that state a fact, and those of a block a patch never
- *   changes.
+ * ICONS, CV_LIMITS: the icons a contact line may use, and the largest sizes a CV may have.
+ * JOB_FACTS, fixed: the fields of a job that state a fact, and those of a block no patch changes.
  * FILE_LIMITS: the bytes the JSON input, a photo and a read file may have.
- * SPACE, WIDTH, HEIGHT: spacing and sizes in DXA, the unit of a .docx (20 DXA are 1 pt).
+ * SPACE, WIDTH, HEIGHT, DXA_PER_PT: spacing and sizes in DXA, the unit of a .docx, and a pt in DXA.
  * LINE: the height of one line per font, in pt.
  * COLUMN_HEIGHT, LEFT_START: how much a column holds, and where the left one starts, in pt.
- * DXA_PER_PT: the DXA of one pt.
  * GLYPH, UNKNOWN_GLYPH, WEIGHT, FONT_SIZE, ROLE_FONT_SIZE: the widths and sizes of Open Sans that
  *   the estimate measures a text with.
  * DOCUMENT, RELATIONS, PROPERTIES: the parts of a .docx that the last pass rewrites.
  * EPOCH: the one date of every entry of a .docx and of its document properties.
  *
  * The distances of the page are shared by the estimate and the renderer so the two cannot drift.
- * One spacing per kind of block, wherever the block stands: a moved block looks like its
- * neighbours. The values come from the reference PDF, which was less regular.
  *
  * @example const column = COLUMN[block.kind];
  */
@@ -47,6 +41,12 @@ export const FILE_LIMITS = {
   readBytes: 10_000_000,
 } as const;
 
+/**
+ * One spacing per kind of block, wherever the block stands: a moved block looks like its
+ * neighbours.
+ *
+ * The values come from the reference PDF, which was less regular.
+ */
 export const SPACE = {
   jobGap: 554,
   // A blank line between a job's title and its employer, so title and date read as its heading.

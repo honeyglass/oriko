@@ -6,12 +6,10 @@
  * names the CV.
  * noStoredCv, chosenName, cvName: the issue of a data directory without a CV, and the CV a call
  * works on, with a profile or without one.
- * parseStored, storedCv: a stored CV or profile checked against its schema, and the CV a call
- * names.
- * shownCv: the CV `--cv` or a profile names, past its schema, with the profile not applied, and
- * the field that names it.
- * cvOf, profileCvOf, storedJson: the CV a profile names in its field cv, the CV a stored profile
- * names, and a stored file as it holds it.
+ * storedJson, parseStored: a stored CV or profile as its file holds it, and past its schema.
+ * storedCv, shownCv: the CV `--cv` or a profile names, past its schema, with the profile not
+ * applied; shownCv reads the profile itself and adds the field that names the CV.
+ * cvOf, profileCvOf: the CV a profile names in its field cv, and the CV a stored profile names.
  *
  * Both files are read through the root `home`, which keeps them inside the data directory, with the
  * byte limit of the JSON input. adx refuses a file that is too large or holds no JSON, at the

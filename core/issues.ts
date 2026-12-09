@@ -12,9 +12,8 @@
  * placedIn, below, placedEach: a found issue at a place of the call, below the field of its file,
  * and every one as the caller places it.
  *
- * The check and the page plan know no field of the call, so they raise at FILE, and the caller,
- * which knows that field, places each issue. The place decides the schema an INVALID_INPUT issue
- * names.
+ * The check and the page plan know no field of the call, so they raise at FILE; the caller knows
+ * the field and places each issue. The place decides the schema an INVALID_INPUT issue names.
  *
  * @example return placedEach(found, one => below(file(one), one));
  */

@@ -1,13 +1,12 @@
 /**
- * The layout of the classic .docx of a CV: tables with invisible borders, one page table per page
- * of the plan.
+ * The layout of the classic .docx of a CV: tables with invisible borders.
  *
- * render: the bytes of the .docx for a checked CV and its plan, for Google Docs or LibreOffice.
+ * render, Photo: the bytes of the .docx for a checked CV, its plan and its photo.
  * shippedIcons, Icons: the icons the package ships, which render draws.
- * Engine: the program that sets the .docx.
+ * Engine: the program that sets the .docx, Google Docs or LibreOffice.
  *
  * Google Docs drops or misplaces floating shapes, so every position is a table cell, and each
- * page is its own table: the plan decides what stands on a page, never the text flow.
+ * page of the plan is its own table: the plan decides what stands on a page, never the text flow.
  *
  * LibreOffice sets the same .docx apart from Google Docs in a few places. Its .docx carries other
  * values there, so its PDF shows the page Google Docs shows; LOOKS in limits.ts holds both sets.
@@ -15,9 +14,6 @@
  * The layout is chosen here, in the parts of render.types.ts; render.docx.ts only writes it with
  * the docx library. Then `stable` of core/zip.ts makes the photo run 1 pt high, fixes the dates
  * and numbers the drawings and the hyperlinks.
- *
- * adx reads the icons through the root `assets` only inside a call, so the command reads them
- * and hands them to render.
  *
  * @example const docx = await render(cv, plan, { bytes, file: 'cv' }, await shippedIcons());
  */
@@ -101,6 +97,9 @@ export async function render(
 
 /**
  * A refusal of an icon stands at the root `assets`, since no field of the call names it.
+ *
+ * adx reads the icons through the root `assets` only inside a call, so the command reads them
+ * and hands them to render.
  *
  * @returns the icons of `assets/`, each read with the photo byte limit
  */
