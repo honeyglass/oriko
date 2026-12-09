@@ -1,7 +1,7 @@
 # TODO
 
 Open work on oriko, the CLI and its skill.
-<!-- last item number: 36 -->
+<!-- last item number: 43 -->
 
 ## Next
 
@@ -28,6 +28,10 @@ Open work on oriko, the CLI and its skill.
 - [x] #36 Re-pin @honeyglass/adx from 2f403f4 to the commit that ends adx's layout move (adx A9, adx TODO #37), and update the adx paths in oriko's notes that the move made stale, such as src/core/failed.ts, now core/refused.failed.ts (the stale path in ~/.claude/lab/TODO.md, item #112, is the person's to change); a package of its own after adx A9 is pushed: a worker, one review round, the coordinator's checks, and the person's word before commit and push (added 2026-12-09, done 2026-12-09)
       Plan: '~/.claude/notes/honeyglass-layout/oriko-repin-plan.md'
       'package.json', 'pnpm-lock.yaml', 'adx-workarounds.md', 'adx-gaps.md'
+- [x] #41 Say `NOT_A_DIRECTORY` where adx-workarounds.md (14 places) and adx-gaps.md:485 still say `NOT_A_FOLDER`, which adx renamed before 2f403f4; oriko's code, tests, docs and skill say `NOT_A_DIRECTORY` already (the person, 2026-12-09) (added 2026-12-09, done 2026-12-10)
+      'adx-workarounds.md', 'adx-gaps.md'
+- [ ] #42 Re-pin @honeyglass/adx to the commit that holds adx's follow-up packages (adx TODO #47 to #52), and give the root `assets` the file URL that adx #52 lets `root` take, `root('assets', new URL('../assets', import.meta.url), …)`, in place of the path core/home.ts makes from it by hand, which holds only on POSIX; a package of its own: a worker, one review round and the coordinator's checks (added 2026-12-10)
+      'package.json', 'pnpm-lock.yaml', 'core/home.ts'
 
 ## Community
 
@@ -46,6 +50,21 @@ Open work on oriko, the CLI and its skill.
 - [ ] #15 Record a short video of a test run in the terminal, an agent building the terminal preview of a CV, and show it on the README page (added 2026-11-18)
 
 ## Structure
+
+- [x] #37 Port to oriko's layout test the fixes adx made to its copy of the test in its layout move (adx d0d7d8a): the export check knows only some declaration forms, so a class expression, an extends clause that is no name, a function declaration or a static member that hands out a library value, and a namespace pass; it decides "library" by '/node_modules/' in the path and by the isExternalLibraryImport flag instead of by the real path, so a linked library counts as own code; and it reads TypeScript's own lib as the library "typescript", so `export class X extends Error` would be refused; no case in oriko's code today; a package of its own: a worker, one review round, the coordinator's checks, and the person's word before commit and push (the person, 2026-12-09); with it, the test refuses what adx's refuses since adx #50: `typeof` of a library value as an alias, the fixed values PURE gains, a `code(...)` outside the issues.ts of its folder, and a global only Node's types declare outside the adapter, which comes with #38 (added 2026-12-09, done 2026-12-10)
+      'tests/api/layout.api.spec.ts'
+
+- [x] #38 Give oriko the adapter folder node/ that layout.md asks for, and move the Node globals into it: 18 places in 8 files of classic/, core/, pdf/ and read/ use `Buffer`, `process.platform` or `import.meta.dirname` with no import; a byte job the web platform does as well, with `Uint8Array` and `TextEncoder`, needs no adapter; pngjs and jszip expect a `Buffer` (the person, 2026-12-09) (added 2026-12-09, done 2026-12-10)
+      'classic/images.png.ts', 'core/home.ts', 'core/issues.ts', 'pdf/convert.ts', 'read/'
+
+- [x] #39 Split core/zip.ts into core/zip.jszip.ts, which brings jszip in, translates and decides nothing, and core/zip.ts, which decides how a .docx is made stable; today the one file does both, against layout.md "Boundaries" (the person, 2026-12-09) (added 2026-12-09, done 2026-12-10)
+      'core/zip.ts'
+
+- [x] #40 Bring every file header of oriko under 20 lines, as '~/.claude/rules/progressive-comments.md' asks: core/limits.ts, classic/render.ts, core/load.ts, core/issues.ts and core/home.ts have 20 or more; comments only (the person, 2026-12-09) (added 2026-12-09, done 2026-12-10)
+      'core/limits.ts', 'classic/render.ts', 'core/load.ts', 'core/issues.ts', 'core/home.ts'
+
+- [ ] #43 Read every valid PNG again: fast-png 8.0.0, which reads a PNG since #38, refuses an interlaced PNG of 1, 2 or 4 bits per sample, gray or palette (22 files of PngSuite, "Unsupported filter: 192"), which pngjs read, and `photo set` and render then answer PHOTO_UNREADABLE with the message "neither a PNG nor a JPEG picture", which is wrong for such a file; report the defect to fast-png's maintainers (the person's step, since it goes outside) and take the version that fixes it, and give such a file a true message until then (added 2026-12-10)
+      'classic/images.fastpng.ts', 'classic/issues.ts', 'package.json'
 
 ## CV score
 
