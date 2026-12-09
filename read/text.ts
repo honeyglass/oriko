@@ -11,7 +11,7 @@
  * @example const read = await textOf(bytes, { role: 'posting', source: 'job.pdf' });
  */
 import { shown, trySync$ } from '@honeyglass/utils/ts';
-import type { Issues } from '../core/issues.ts';
+import type { Issues } from '#core';
 import { cleanText } from './clean.ts';
 import { docxText } from './docx.ts';
 import { htmlText } from './html.ts';

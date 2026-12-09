@@ -12,15 +12,25 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['read', '--resume', 'old-cv.docx']);
  */
-import { check, existing, schema } from '../core/adx.ts';
-import type { File, FileWriter } from '../core/adx.ts';
-import { Id } from '../core/cv.schema.ts';
-import { FILE_LIMITS } from '../core/limits.ts';
-import { cvFile, cvNames, home, postingFile, profileNames } from '../core/home.ts';
-import type { Issues, Stored } from '../core/issues.ts';
-import { chosenName, cvField, noStoredCv, profileCvOf } from '../core/load.ts';
-import { effect } from '../core/options.ts';
-import * as lists from '../core/sources.ts';
+import {
+  FILE_LIMITS,
+  Id,
+  chosenName,
+  cvField,
+  cvFile,
+  check,
+  cvNames,
+  effect,
+  existing,
+  home,
+  lists,
+  noStoredCv,
+  postingFile,
+  profileCvOf,
+  profileNames,
+  schema,
+} from '#core';
+import type { File, FileWriter, Issues, Stored } from '#core';
 import { cleanText } from './clean.ts';
 import { Input } from './documents.schema.ts';
 import * as issue from './issues.ts';

@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import JSZip from 'jszip';
-import { withCredits } from '../../terminal/credits.ts';
-import { pagePlan } from '../../core/place.ts';
-import { preview } from '../../terminal/sheets.ts';
-import { renderTerminal } from '../../terminal/docx.ts';
+import { pagePlan } from '#core';
+import { preview, renderTerminal, withCredits } from '#terminal';
 import { fixture, unwrap } from '../utils/fixture.ts';
 
 const plan = () => unwrap(pagePlan(fixture()));

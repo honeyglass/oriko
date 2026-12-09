@@ -31,6 +31,8 @@ for the PDF.
 - `hints.ts`: names the command of `cv/` that helps with a refusal every feature raises: `init`
   for `NO_CV`, `cvs` for `UNKNOWN_CV`, and `show` with the block ids for `UNKNOWN_BLOCK`.
 - `limits.ts`: the looks `--style` names, and the extensions of the files `build` writes.
+- `index.ts`: the door of the folder, which `bin/oriko.ts` imports as `#cli`: the tool, and for
+  the tests `build`.
 
 ## Example
 

@@ -5,10 +5,7 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['plan', '--profile', 'acme']);
  */
-import { atFields, checked } from '../core/load.ts';
-import { read } from '../core/options.ts';
-import { Plan } from '../core/place.schema.ts';
-import { place } from '../core/place.ts';
+import { Plan, atFields, checked, place, read } from '#core';
 import { build, preview } from './build.ts';
 
 export const plan = read({

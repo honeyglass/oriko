@@ -12,7 +12,7 @@
  *
  * @example const pages = sheets(cv, plan, PAGE_LINES);
  */
-import { CV_LIMITS } from '../core/limits.ts';
+import { CV_LIMITS } from '#core';
 
 export const REPOSITORY = 'github.com/honeyglass/oriko';
 

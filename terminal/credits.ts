@@ -8,7 +8,7 @@
  *
  * @example const credited = withCredits(cv, plan.pages.length);
  */
-import type { Block, Master } from '../core/cv.schema.ts';
+import type { Block, Master } from '#core';
 import { REPOSITORY } from './limits.ts';
 
 /**

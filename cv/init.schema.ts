@@ -6,6 +6,6 @@
  * @example export const init = effect({ description, global: false, input: Input, plan });
  */
 import { z } from 'zod';
-import { Id, NewCv } from '../core/cv.schema.ts';
+import { Id, NewCv } from '#core';
 
 export const Input = z.object({ cv: Id.describe('the name of the new CV'), ...NewCv.shape });

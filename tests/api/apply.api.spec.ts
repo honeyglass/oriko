@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Master } from '../../core/cv.schema.ts';
-import { apply } from '../../edit/apply.ts';
+import type { Master } from '#core';
+import { apply } from '#edit';
 import { fixture } from '../utils/fixture.ts';
 
 const order = (master: { blocks: { id: string }[] }) => master.blocks.map(block => block.id);

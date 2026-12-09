@@ -11,8 +11,7 @@
  *
  * @example const pdf = await toPdf(docx);
  */
-import { program, runDir } from '../core/adx.ts';
-import { assets } from '../core/home.ts';
+import { assets, program, runDir } from '#core';
 import * as issue from './issues.ts';
 import { PDF_LIMITS } from './limits.ts';
 

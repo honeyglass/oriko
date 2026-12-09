@@ -11,12 +11,18 @@
  * @example const { exitCode, stdout } = await run(oriko, ['cvs']);
  */
 import { $try } from '@honeyglass/utils/ts';
-import { Refused, paged } from '../core/adx.ts';
-import { check } from '../core/check.ts';
-import { cvFile, cvNames, home } from '../core/home.ts';
-import { noStoredCv, storedJson } from '../core/load.ts';
-import { list } from '../core/options.ts';
-import { pagePlan } from '../core/place.ts';
+import {
+  Refused,
+  checkCv,
+  cvFile,
+  cvNames,
+  home,
+  list,
+  noStoredCv,
+  pagePlan,
+  paged,
+  storedJson,
+} from '#core';
 import { Listed } from './list.schema.ts';
 import { show } from './show.ts';
 
@@ -50,7 +56,7 @@ async function listedOf(name: string) {
   const read = await $try(storedJson(cvFile(name, home)));
   if (read.error instanceof Refused) return unfit(name, read.error.issues);
   if (read.error !== null) throw read.error;
-  const checked = check(read.data);
+  const checked = checkCv(read.data);
   if (Array.isArray(checked)) return unfit(name, checked);
   const placed = pagePlan(checked);
   if (Array.isArray(placed)) return unfit(name, placed);

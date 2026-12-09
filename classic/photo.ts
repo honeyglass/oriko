@@ -15,12 +15,18 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['photo', 'set', '--file', 'me.png'], { cwd });
  */
-import type { File } from '../core/adx.ts';
-import { FILE_LIMITS } from '../core/limits.ts';
-import { cvFile, cvNames, home, profileFile } from '../core/home.ts';
-import type { Issues, Stored } from '../core/issues.ts';
-import { chosenName, noStoredCv, parseStored } from '../core/load.ts';
-import { effect } from '../core/options.ts';
+import {
+  FILE_LIMITS,
+  chosenName,
+  cvFile,
+  cvNames,
+  effect,
+  home,
+  noStoredCv,
+  parseStored,
+  profileFile,
+} from '#core';
+import type { File, Issues, Stored } from '#core';
 import { squarePhoto } from './images.ts';
 import { Input } from './photo.schema.ts';
 

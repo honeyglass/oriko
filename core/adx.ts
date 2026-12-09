@@ -5,7 +5,7 @@
  * first. It re-exports and decides nothing. The tests import `@honeyglass/adx` and
  * `@honeyglass/adx/test` themselves.
  *
- * @example import { code } from '../core/adx.ts';
+ * @example import { code } from './adx.ts';
  */
 export {
   Refused,

@@ -54,12 +54,14 @@ nothing from the other folders, so every feature can rely on it.
   distance of the page and the DXA of one pt, so the estimate and the finished file use the same
   numbers; the font widths of the estimate, and the parts of a .docx the last pass rewrites, with
   the one date it gives them.
+- `index.ts`: the door of `core/`, which the features, `cli/` and the api tests import as `#core`:
+  everything they use of this folder, adx included; the lists of `sources.ts` stand in it as
+  `lists`.
 
 ## Example
 
 ```ts
-import { atFields, checked } from '../core/load.ts';
-import { place } from '../core/place.ts';
+import { atFields, checked, place } from '#core';
 
 const loaded = await checked(cv, profile, atFields);
 if (Array.isArray(loaded)) return refuse(...loaded);

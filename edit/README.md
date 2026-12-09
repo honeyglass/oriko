@@ -28,6 +28,8 @@ still written, so the next step can fix it.
 - `cv.ts`: the command that changes the language, the pages, the person or the contact title.
 - `edit.schema.ts`: the input of each edit command: the change itself.
 - `item.ts`: the commands that add, change, remove and move one item inside a block.
+- `index.ts`: the door of the folder, which `cli/` imports as `#edit`: the edit commands, and for
+  the tests one edit applied and the input of each.
 
 ## Example
 

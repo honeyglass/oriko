@@ -10,21 +10,28 @@
  *
  * @example await oriko.main();
  */
-import { set as photoSet } from '../classic/photo.ts';
-import { tool } from '../core/adx.ts';
-import { Block, ContactItem, Item, Master, Profile } from '../core/cv.schema.ts';
-import { assets, cvNames, files, here, home, profileNames, work } from '../core/home.ts';
-import { options } from '../core/options.ts';
-import { init } from '../cv/init.ts';
-import { cvs } from '../cv/list.ts';
-import { show } from '../cv/show.ts';
-import { commands as edit } from '../edit/commands.ts';
-import { soffice } from '../pdf/convert.ts';
-import { profiles } from '../profile/list.ts';
-import { set as profileSet } from '../profile/set.ts';
-import { show as profileShow } from '../profile/show.ts';
-import { read } from '../read/documents.ts';
-import { web } from '../read/sources.ts';
+import * as classic from '#classic';
+import {
+  Block,
+  ContactItem,
+  Item,
+  Master,
+  Profile,
+  assets,
+  cvNames,
+  files,
+  here,
+  home,
+  options,
+  profileNames,
+  tool,
+  work,
+} from '#core';
+import { cvs, init, show } from '#cv';
+import * as edit from '#edit';
+import { soffice } from '#pdf';
+import * as profile from '#profile';
+import { read, web } from '#read';
 import { build, preview } from './build.ts';
 import { hints } from './hints.ts';
 import { next } from './next.ts';
@@ -49,14 +56,14 @@ export const oriko = tool({
     cvs,
     init,
     show,
-    profiles,
+    profiles: profile.profiles,
     plan,
     preview,
     build,
     read,
-    profile: { set: profileSet, show: profileShow },
-    photo: { set: photoSet },
-    ...edit,
+    profile: { set: profile.set, show: profile.show },
+    photo: { set: classic.set },
+    ...edit.commands,
   },
   next,
   hints,
@@ -72,5 +79,7 @@ export const oriko = tool({
 async function start() {
   if ((await cvNames()).length === 0) return [read.step().requires('resume'), init.step()];
   const posting = read.step().requires('posting', 'profile');
-  return (await profileNames()).length === 0 ? [cvs.step(), posting] : [profiles.step(), posting];
+  return (await profileNames()).length === 0
+    ? [cvs.step(), posting]
+    : [profile.profiles.step(), posting];
 }

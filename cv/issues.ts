@@ -5,7 +5,7 @@
  *
  * @example return refuse(issue.cvExists.at('cv', `The data directory already holds a CV ${shown(cv)}`));
  */
-import { code } from '../core/adx.ts';
+import { code } from '#core';
 
 export const cvExists = code(
   'CV_EXISTS',

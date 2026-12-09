@@ -14,11 +14,8 @@
  * @example const { exitCode, stdout } = await run(oriko, ['init', '--cv', 'erika', '--input', input]);
  */
 import { shown } from '@honeyglass/utils/ts';
-import { existing } from '../core/adx.ts';
-import type { Master, NewCv } from '../core/cv.schema.ts';
-import { FILE_LIMITS } from '../core/limits.ts';
-import { assets, cvFile, cvNames, home } from '../core/home.ts';
-import { effect } from '../core/options.ts';
+import { FILE_LIMITS, assets, cvFile, cvNames, effect, existing, home } from '#core';
+import type { Master, NewCv } from '#core';
 import { Input } from './init.schema.ts';
 import * as issue from './issues.ts';
 import { PLACEHOLDER } from './limits.ts';

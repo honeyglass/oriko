@@ -9,9 +9,8 @@
  * @example export const preview = read({ description, input: INPUT.preview, run });
  */
 import { z } from 'zod';
-import { multiline, outFile } from '../core/adx.ts';
-import { work } from '../core/home.ts';
-import { PDF_LIMITS } from '../pdf/limits.ts';
+import { multiline, outFile, work } from '#core';
+import { PDF_LIMITS } from '#pdf';
 import { STYLES } from './limits.ts';
 
 const credits = z

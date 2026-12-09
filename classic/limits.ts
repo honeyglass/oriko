@@ -14,7 +14,7 @@
  *
  * @example new TextRun({ text, font: FONT.sans, size: 20, color: COLOR.text });
  */
-import { WIDTH } from '../core/limits.ts';
+import { WIDTH } from '#core';
 
 export const COLOR = {
   text: '262626',

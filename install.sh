@@ -109,12 +109,10 @@ link() {
 # oriko knows where LibreOffice keeps its program on each system, so the script asks oriko; an
 # answer it cannot give counts as no LibreOffice.
 has_libreoffice() {
-  node --input-type=module -e "
+  (cd "$DIR" && node --input-type=module -e "
     import { existsSync } from 'node:fs';
-    import { pathToFileURL } from 'node:url';
-    const pdf = pathToFileURL(process.argv[1] + '/pdf/convert.ts').href;
-    const { sofficePaths } = await import(pdf);
-    process.exit(sofficePaths().some(path => existsSync(path)) ? 0 : 1);" "$DIR" 2>/dev/null
+    const { sofficePaths } = await import('#pdf');
+    process.exit(sofficePaths().some(path => existsSync(path)) ? 0 : 1);") 2>/dev/null
 }
 
 # A .docx needs nothing more; a PDF needs LibreOffice, which only --pdf installs, as it is large.

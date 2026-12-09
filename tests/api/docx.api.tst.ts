@@ -8,10 +8,9 @@
  * @example pnpm exec tstyche tests/api/docx.api.tst.ts
  */
 import { describe, expect, test } from 'tstyche';
-import { render } from '../../classic/docx.ts';
-import type { Engine, Icons, Photo } from '../../classic/docx.ts';
-import type { Master } from '../../core/cv.schema.ts';
-import type { Plan } from '../../core/place.schema.ts';
+import { render } from '#classic';
+import type { Engine, Icons, Photo } from '#classic';
+import type { Master, Plan } from '#core';
 
 declare const cv: Master;
 declare const plan: Plan;

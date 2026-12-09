@@ -12,7 +12,7 @@
  *
  * @example const web = remote('web', { label: 'the web', public: true, redirects: READ_LIMITS.redirects });
  */
-import { FILE_LIMITS } from '../core/limits.ts';
+import { FILE_LIMITS } from '#core';
 
 export const READ_LIMITS = {
   /** The text inside a Word file once unpacked, which its ZIP may state falsely. */

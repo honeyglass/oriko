@@ -12,15 +12,10 @@ import { z } from 'zod';
 import { describe, expect, test } from 'tstyche';
 import { after, effect, hint, list, paged, read } from '@honeyglass/adx';
 import type { Page } from '@honeyglass/adx';
-import { build } from '../../cli/build.ts';
-import { Id, Profile } from '../../core/cv.schema.ts';
-import { work } from '../../core/home.ts';
-import { unknownBlock } from '../../core/issues.ts';
-import { cv, profile } from '../../core/options.schema.ts';
-import { init } from '../../cv/init.ts';
-import { show } from '../../cv/show.ts';
-import * as block from '../../edit/block.ts';
-import { INPUT } from '../../edit/edit.schema.ts';
+import { build } from '#cli';
+import { Id, Profile, cv, profile, unknownBlock, work } from '#core';
+import { init, show } from '#cv';
+import { INPUT, commands } from '#edit';
 
 describe('the path of a refusal', () => {
   test('starts with a field of the call: the unknown block of plan stands below profile', () => {
@@ -108,9 +103,9 @@ describe('a step of a hint', () => {
     // show has no field blocks
     expect(show.step().lists).type.not.toBeCallableWith('blocks');
     // cv is global input, whose source stands in core/options.ts, not in the values of block move
-    expect(block.move.step().lists).type.not.toBeCallableWith('cv');
+    expect(commands.block.move.step().lists).type.not.toBeCallableWith('cv');
     // block move has a field id, and no source for it
-    expect(block.move.step().lists).type.not.toBeCallableWith('id');
+    expect(commands.block.move.step().lists).type.not.toBeCallableWith('id');
   });
 
   test('lists no field it gives a value or still requires', () => {
@@ -128,17 +123,17 @@ describe('a step of a hint', () => {
 
 describe('one after for a list of commands', () => {
   test('takes a function that fits every command of the list', () => {
-    after([block.add, block.move], (out, { cv }) => {
+    after([commands.block.add, commands.block.move], (out, input) => {
       expect(out).type.toHaveProperty('fits');
-      return out.fits ? [build.step({ cv })] : [];
+      return out.fits ? [build.step({ cv: input.cv })] : [];
     });
     // init answers no fits, so no function that reads it fits every command
-    after([block.add, init], out => {
+    after([commands.block.add, init], out => {
       expect(out).type.not.toHaveProperty('fits');
       return [build.step()];
     });
     // block move has no field block, so no function that reads it fits every command
-    after([block.add, block.move], (_, call) => {
+    after([commands.block.add, commands.block.move], (_, call) => {
       expect(call).type.toHaveProperty('cv');
       expect(call).type.not.toHaveProperty('block');
       return [];
@@ -146,7 +141,7 @@ describe('one after for a list of commands', () => {
   });
 
   test('names one command at least', () => {
-    expect(after).type.toBeCallableWith([block.add], () => []);
+    expect(after).type.toBeCallableWith([commands.block.add], () => []);
     expect(after).type.not.toBeCallableWith([], () => []);
   });
 });

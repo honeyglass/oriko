@@ -7,8 +7,7 @@
  * @example export const show = read({ description, input: Input, output: Output, run });
  */
 import { z } from 'zod';
-import { multiline } from '../core/adx.ts';
-import { Id, Profile } from '../core/cv.schema.ts';
+import { Id, Profile, multiline } from '#core';
 
 export const Input = z.object({ profile: Id.describe('the name of the profile') });
 

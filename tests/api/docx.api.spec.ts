@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import JSZip from 'jszip';
-import { pagePlan } from '../../core/place.ts';
-import { render } from '../../classic/docx.ts';
+import { render } from '#classic';
+import { pagePlan } from '#core';
 import { fixture, icons, photo, unwrap } from '../utils/fixture.ts';
 
 const build = async () => {

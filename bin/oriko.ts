@@ -4,6 +4,6 @@
  *
  * @example oriko plan --profile acme
  */
-import { oriko } from '../cli/oriko.ts';
+import { oriko } from '#cli';
 
 await oriko.main();

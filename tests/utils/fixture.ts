@@ -13,10 +13,9 @@
 import { readFileSync } from 'node:fs';
 import { issueAnswer } from '@honeyglass/adx';
 import { PNG } from 'pngjs';
-import type { Icons } from '../../classic/docx.ts';
-import { Master } from '../../core/cv.schema.ts';
-import { within } from '../../core/issues.ts';
-import type { FILE, Found, Issues } from '../../core/issues.ts';
+import type { Icons } from '#classic';
+import { Master, within } from '#core';
+import type { FILE, Found, Issues } from '#core';
 
 export const FIXTURE_URL = new URL('../fixtures/cv.json', import.meta.url);
 

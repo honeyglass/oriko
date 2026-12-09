@@ -24,14 +24,13 @@ import { Refused } from '@honeyglass/adx';
 import { exit, mock, reply, run } from '@honeyglass/adx/test';
 import type { Reply } from '@honeyglass/adx/test';
 import { z } from 'zod';
-import { oriko } from '../../cli/oriko.ts';
-import { assets } from '../../core/home.ts';
-import { noText } from '../../read/issues.ts';
-import { web } from '../../read/sources.ts';
+import { oriko } from '#cli';
+import { assets } from '#core';
+import { soffice, sofficePaths } from '#pdf';
+import { noText, web } from '#read';
 import { NEW_CV, call, workspace } from '../utils/cli.ts';
 import type { Space } from '../utils/cli.ts';
 import { docx, pdf } from '../utils/documents.ts';
-import { soffice, sofficePaths } from '../../pdf/convert.ts';
 import { FIXTURE_URL, photo } from '../utils/fixture.ts';
 
 const tall = (cwd: string) => {

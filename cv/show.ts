@@ -11,13 +11,8 @@
  * @example const { exitCode, stdout } = await run(oriko, ['show', '--cv', 'jane', '--block', 'awards']);
  */
 import { shown } from '@honeyglass/utils/ts';
-import type { Step } from '../core/adx.ts';
-import { COLUMN } from '../core/limits.ts';
-import type { Block } from '../core/cv.schema.ts';
-import { unknownBlock } from '../core/issues.ts';
-import { shownCv } from '../core/load.ts';
-import { read } from '../core/options.ts';
-import * as lists from '../core/sources.ts';
+import { COLUMN, lists, read, shownCv, unknownBlock } from '#core';
+import type { Block, Step } from '#core';
 import { Input, Output } from './show.schema.ts';
 
 export const show = read({

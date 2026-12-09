@@ -6,7 +6,7 @@
  * @example export const cvs = list({ description, item: Listed, key: 'name', fields, run });
  */
 import { z } from 'zod';
-import { Language } from '../core/cv.schema.ts';
+import { Language } from '#core';
 
 export const Listed = z.object({
   name: z.string().describe('the name of the CV'),

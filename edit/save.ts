@@ -12,14 +12,8 @@
  *
  * @example const done = await saved(cv, profile, files, master => apply(master, 'block add', edit));
  */
-import type { FileWriter, Written } from '../core/adx.ts';
-import type { Master } from '../core/cv.schema.ts';
-import { FILE_LIMITS } from '../core/limits.ts';
-import { cvFile, profileFile } from '../core/home.ts';
-import type { Issues, Stored } from '../core/issues.ts';
-import { shownCv, storedJson } from '../core/load.ts';
-import { fit } from '../core/place.ts';
-import type { Fit } from '../core/place.ts';
+import { FILE_LIMITS, cvFile, fit, profileFile, shownCv, storedJson } from '#core';
+import type { FileWriter, Fit, Issues, Master, Stored, Written } from '#core';
 
 /**
  * @param cv - the name `--cv` gives, which adx found among the stored CVs

@@ -7,8 +7,7 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['cv', 'update', '--input', '{"pages":1}']);
  */
-import { oversized } from '../core/issues.ts';
-import { effect } from '../core/options.ts';
+import { effect, oversized } from '#core';
 import { apply } from './apply.ts';
 import { INPUT } from './edit.schema.ts';
 import { saved } from './save.ts';

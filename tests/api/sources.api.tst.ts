@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { describe, expect, test } from 'tstyche';
 import { bearer, remote } from '@honeyglass/adx';
 import type { Remote, Request } from '@honeyglass/adx';
-import { web } from '../../read/sources.ts';
+import { web } from '#read';
 
 const tracker = remote('tracker', { label: 'the tracker', url: 'https://tracker.example.com' });
 declare const flag: boolean;

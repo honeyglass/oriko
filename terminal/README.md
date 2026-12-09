@@ -14,6 +14,8 @@ What each mark of the sheets means: [Terminal preview](../docs/terminal-preview.
 - `docx.ts`: puts the same sheets into a Word file, one sheet per A4 page, in the font Fira Code.
 - `credits.ts`: adds a short note to the last page that the CV was made with oriko, and by whom.
 - `limits.ts`: where oriko lives, and the widths, rows, font and page edges of the terminal look.
+- `index.ts`: the door of the folder, which `cli/` imports as `#terminal`: the preview, the
+  terminal file and the credits.
 
 ## Example
 

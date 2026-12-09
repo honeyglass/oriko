@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { check } from '../../core/check.ts';
+import { checkCv } from '#core';
 import { codes, fixture, paths, unwrap } from '../utils/fixture.ts';
 
 test('accepts the reference CV with all of its blocks', () => {
-  assert.equal(unwrap(check(fixture())).blocks.length, 15);
+  assert.equal(unwrap(checkCv(fixture())).blocks.length, 15);
 });
 
 test('reports every schema issue of one input, each with its path', () => {
   const cv: Record<string, unknown> = fixture();
   cv.pages = 9;
   cv.color = 'red';
-  const result = check(cv);
+  const result = checkCv(cv);
   assert.deepEqual(codes(result), ['INVALID_INPUT', 'INVALID_INPUT']);
   assert.deepEqual(paths(result).sort(), ['', 'pages']);
 });
@@ -21,45 +21,45 @@ test('refuses a level above five', () => {
   const languages = cv.blocks[7];
   assert.equal(languages?.kind, 'rated');
   if (languages?.kind === 'rated') languages.items[0] = { name: 'TypeScript', level: 6 };
-  const result = check(cv);
+  const result = checkCv(cv);
   assert.deepEqual(paths(result), ['blocks.7.items.0.level']);
 });
 
 test('refuses a language that is not a two-letter code', () => {
   const cv: Record<string, unknown> = fixture();
   cv.language = 'english';
-  assert.deepEqual(paths(check(cv)), ['language']);
+  assert.deepEqual(paths(checkCv(cv)), ['language']);
 });
 
 test('a profile may name the CV it belongs to', () => {
-  assert.equal(unwrap(check(fixture(), { cv: 'jane-doe' })).blocks.length, 15);
+  assert.equal(unwrap(checkCv(fixture(), { cv: 'jane-doe' })).blocks.length, 15);
 });
 
 test('refuses a link that is not https', () => {
   const cv = fixture();
   const last = cv.contact.items.at(-1);
   if (last !== undefined) last.link = 'javascript:alert(1)';
-  assert.deepEqual(codes(check(cv)), ['INVALID_INPUT']);
+  assert.deepEqual(codes(checkCv(cv)), ['INVALID_INPUT']);
 });
 
 test('refuses text that hides a line break', () => {
   const cv = fixture();
   cv.person.role = 'Engineer\nAdmin';
-  assert.deepEqual(codes(check(cv)), ['INVALID_INPUT']);
+  assert.deepEqual(codes(checkCv(cv)), ['INVALID_INPUT']);
 });
 
 test('refuses two blocks with one id', () => {
   const cv = fixture();
   const first = cv.blocks[0];
   if (first !== undefined) cv.blocks.push(structuredClone(first));
-  assert.deepEqual(codes(check(cv)), ['DUPLICATE_ID']);
+  assert.deepEqual(codes(checkCv(cv)), ['DUPLICATE_ID']);
 });
 
 test('refuses an untitled block next to another block of its section', () => {
   const cv = fixture();
   const interests = cv.blocks[13];
   if (interests !== undefined) interests.section = 'Languages';
-  assert.deepEqual(codes(check(cv)), ['UNTITLED_NOT_ALONE', 'UNTITLED_NOT_ALONE']);
+  assert.deepEqual(codes(checkCv(cv)), ['UNTITLED_NOT_ALONE', 'UNTITLED_NOT_ALONE']);
 });
 
 test('a profile hides a block, replaces fields, reorders and names its own photo', () => {
@@ -68,7 +68,7 @@ test('a profile hides a block, replaces fields, reorders and names its own photo
     order: ['languages', 'expertise'],
     blocks: { harbor: { hidden: true }, northwind: { bullets: ['Only this'] } },
   };
-  const cv = unwrap(check(fixture(), profile));
+  const cv = unwrap(checkCv(fixture(), profile));
   assert.deepEqual([cv.person.role, cv.person.photo], ['Staff Engineer', 'photos/acme.png']);
   assert.deepEqual(
     cv.blocks.slice(0, 5).map(block => block.id),
@@ -82,8 +82,8 @@ test('a profile shows a block the master hides', () => {
   const cv = fixture();
   const first = cv.blocks[0];
   if (first !== undefined) first.hidden = true;
-  assert.equal(unwrap(check(cv)).blocks.length, 14);
-  assert.equal(unwrap(check(cv, { blocks: { northwind: { hidden: false } } })).blocks.length, 15);
+  assert.equal(unwrap(checkCv(cv)).blocks.length, 14);
+  assert.equal(unwrap(checkCv(cv, { blocks: { northwind: { hidden: false } } })).blocks.length, 15);
 });
 
 test('a profile drops and reorders the items of its master, and may lower a level', () => {
@@ -94,7 +94,7 @@ test('a profile drops and reorders the items of its master, and may lower a leve
       awards: { items: [{ title: 'Team Award', note: '03/2019' }] },
     },
   };
-  assert.deepEqual(codes(check(fixture(), profile)), []);
+  assert.deepEqual(codes(checkCv(fixture(), profile)), []);
 });
 
 test('refuses a profile that changes a fact of its master', () => {
@@ -131,16 +131,16 @@ test('refuses a profile that changes a fact of its master', () => {
     [{ order: ['bluebird', 'northwind'] }, 'JOB_MOVED', 'order'],
   ] as const;
   for (const [profile, code, path] of cases) {
-    const refused = check(fixture(), profile);
+    const refused = checkCv(fixture(), profile);
     assert.deepEqual([codes(refused), paths(refused)], [[code], [path]], JSON.stringify(profile));
   }
 });
 
 test('refuses a profile that names an unknown block or changes a kind', () => {
-  assert.deepEqual(codes(check(fixture(), { blocks: { nobody: { hidden: true } } })), [
+  assert.deepEqual(codes(checkCv(fixture(), { blocks: { nobody: { hidden: true } } })), [
     'UNKNOWN_BLOCK',
   ]);
-  assert.deepEqual(codes(check(fixture(), { order: ['nobody'] })), ['UNKNOWN_BLOCK']);
-  const changed = check(fixture(), { blocks: { northwind: { kind: 'list' } } });
+  assert.deepEqual(codes(checkCv(fixture(), { order: ['nobody'] })), ['UNKNOWN_BLOCK']);
+  const changed = checkCv(fixture(), { blocks: { northwind: { kind: 'list' } } });
   assert.deepEqual(paths(changed), ['blocks.northwind']);
 });

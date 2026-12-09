@@ -11,9 +11,7 @@
  * @example export const read = effect({ description, global: false, input: Input, plan });
  */
 import { z } from 'zod';
-import { inFile } from '../core/adx.ts';
-import { files, here } from '../core/home.ts';
-import { cv } from '../core/options.schema.ts';
+import { cv, files, here, inFile } from '#core';
 import { SOURCE_LIMITS, SOURCE_PATHS } from './limits.ts';
 import { web } from './sources.ts';
 

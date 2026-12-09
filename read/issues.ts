@@ -16,9 +16,8 @@
  * @example return issue.atSource(issue.noText, source, 'The document holds no text');
  */
 import { shown } from '@honeyglass/utils/ts';
-import { code } from '../core/adx.ts';
-import type { Code } from '../core/adx.ts';
-import type { Issues } from '../core/issues.ts';
+import { code } from '#core';
+import type { Code, Issues } from '#core';
 
 export type Role = 'posting' | 'notes' | 'resume';
 export type Source = { role: Role; source: string };

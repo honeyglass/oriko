@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { pagePlan } from '../../core/place.ts';
+import { pagePlan } from '#core';
 import { codes, fixture, messages, paths, unwrap } from '../utils/fixture.ts';
 
 const ids = (blocks: { id: string }[]) => blocks.map(block => block.id);

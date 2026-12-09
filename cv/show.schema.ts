@@ -7,8 +7,7 @@
  * @example export const show = read({ description, input: Input, output: Output, run });
  */
 import { z } from 'zod';
-import { KINDS } from '../core/limits.ts';
-import { Block, Id, Page, Text } from '../core/cv.schema.ts';
+import { Block, Id, KINDS, Page, Text } from '#core';
 
 // What a caller needs to pick a block: never its whole text.
 const Outline = z.object({

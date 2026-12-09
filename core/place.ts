@@ -15,7 +15,7 @@
  */
 import { shown } from '@honeyglass/utils/ts';
 import { issueAnswer } from './adx.ts';
-import { check } from './check.ts';
+import { checkCv } from './check.ts';
 import type { Block, Master } from './cv.schema.ts';
 import * as issue from './issues.ts';
 import { FILE, below, hasIssues, placedEach, within } from './issues.ts';
@@ -58,7 +58,7 @@ export function fileOf(cv: unknown, profile: unknown): (found: Located) => Store
 
 // What the check and the page plan find in the CV without the profile.
 function aloneIssues(cv: unknown): Found[] {
-  const alone = check(cv);
+  const alone = checkCv(cv);
   if (Array.isArray(alone)) return alone;
   const placed = pagePlan(alone);
   return Array.isArray(placed) ? placed : [];
@@ -95,7 +95,7 @@ export type Fit = { fits: boolean; layout: ReturnType<typeof asData>[] };
  * @returns whether it fits, and the issues of the check or of the page plan, if any
  */
 export function fit(master: Master, profile: unknown): Fit {
-  const cv = check(master, profile);
+  const cv = checkCv(master, profile);
   const placed = Array.isArray(cv) ? cv : pagePlan(cv);
   const found = Array.isArray(placed) ? placed : [];
   return { fits: found.length === 0, layout: found.map(asData) };

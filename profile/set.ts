@@ -13,18 +13,27 @@
  * @example const { exitCode, stdout } = await run(oriko, ['profile', 'set', '--profile', 'globex', '--cv', 'jane']);
  */
 import { $try, trySync$ } from '@honeyglass/utils/ts';
-import { Refused, existing, schema } from '../core/adx.ts';
-import type { File, Issue } from '../core/adx.ts';
-import { check } from '../core/check.ts';
-import { Profile } from '../core/cv.schema.ts';
-import { FILE_LIMITS } from '../core/limits.ts';
-import { profileFile, profileNames } from '../core/home.ts';
-import { below, oversized, placedEach, placedIn, within } from '../core/issues.ts';
-import type { Found, Stored } from '../core/issues.ts';
-import { storedCv } from '../core/load.ts';
-import { effect } from '../core/options.ts';
-import { fileOf, fit } from '../core/place.ts';
-import * as lists from '../core/sources.ts';
+import {
+  FILE_LIMITS,
+  Profile,
+  Refused,
+  below,
+  checkCv,
+  effect,
+  existing,
+  fileOf,
+  fit,
+  lists,
+  oversized,
+  placedEach,
+  placedIn,
+  profileFile,
+  profileNames,
+  schema,
+  storedCv,
+  within,
+} from '#core';
+import type { File, Found, Issue, Stored } from '#core';
 import * as issue from './issues.ts';
 import { OWN } from './limits.ts';
 import { Input } from './set.schema.ts';
@@ -39,7 +48,7 @@ export const set = effect({
   plan: async ({ profile: name, ...profile }, { files, refuse }) => {
     const cv = await storedCv(profile.cv);
     if (Array.isArray(cv)) return refuse(...cv);
-    const checked = check(cv.master, profile);
+    const checked = checkCv(cv.master, profile);
     if (Array.isArray(checked)) {
       const inFile = fileOf(cv.master, profile);
       return refuse(...placedEach(checked, found => placed(inFile(found), found)));

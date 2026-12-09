@@ -3,7 +3,7 @@
  *
  * commands: the groups block, item, cv and contact, which the tool spreads into its table.
  *
- * @example tool({ ..., commands: { plan, ...edit } });
+ * @example tool({ ..., commands: { plan, ...edit.commands } });
  */
 import * as block from './block.ts';
 import * as contact from './contact.ts';

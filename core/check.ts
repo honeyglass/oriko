@@ -1,10 +1,10 @@
 /**
  * The gate for a master file and a profile: nothing else in the package reads unchecked data.
  *
- * check: the CV to build, with the profile applied and the hidden blocks left out.
+ * checkCv: the CV to build, with the profile applied and the hidden blocks left out.
  * laidOver: a block with a patch over it, as a profile and an edit change one.
  *
- * @example const cv = check(JSON.parse(masterText), JSON.parse(profileText));
+ * @example const cv = checkCv(JSON.parse(masterText), JSON.parse(profileText));
  */
 import { shown } from '@honeyglass/utils/ts';
 import { Block, Master, PATCH, Profile } from './cv.schema.ts';
@@ -25,7 +25,7 @@ type Entries = Extract<Block, { kind: 'entries' }>;
  * @returns the CV to build, or every issue of the first layer that failed, each at its place in
  *   the file, below FILE
  */
-export function check(master: unknown, profile?: unknown): Master | Issues<typeof FILE> {
+export function checkCv(master: unknown, profile?: unknown): Master | Issues<typeof FILE> {
   const parsed = Master.safeParse(master);
   if (parsed.success === false) return schemaIssues(parsed.error, [FILE]);
   const duplicates = duplicateIds(parsed.data.blocks);

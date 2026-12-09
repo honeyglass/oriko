@@ -12,22 +12,23 @@
  * @example const { exitCode, stdout } = await run(oriko, ['build', '--out', 'cv.docx']);
  */
 import { shown } from '@honeyglass/utils/ts';
-import { render, shippedIcons } from '../classic/docx.ts';
-import type { Engine } from '../classic/docx.ts';
-import { step } from '../core/adx.ts';
-import { FILE_LIMITS } from '../core/limits.ts';
-import { home } from '../core/home.ts';
-import { FILE } from '../core/issues.ts';
-import type { Issues, Stored } from '../core/issues.ts';
-import { atFields, checked } from '../core/load.ts';
-import type { Checked } from '../core/load.ts';
-import { effect, read } from '../core/options.ts';
-import type { Plan } from '../core/place.schema.ts';
-import { fileOf, place } from '../core/place.ts';
-import { toPdf } from '../pdf/convert.ts';
-import { withCredits } from '../terminal/credits.ts';
-import { renderTerminal } from '../terminal/docx.ts';
-import { preview as drawn } from '../terminal/sheets.ts';
+import { render, shippedIcons } from '#classic';
+import type { Engine } from '#classic';
+import {
+  FILE,
+  FILE_LIMITS,
+  atFields,
+  checked,
+  effect,
+  fileOf,
+  home,
+  place,
+  read,
+  step,
+} from '#core';
+import type { Checked, Issues, Plan, Stored } from '#core';
+import { toPdf } from '#pdf';
+import * as terminal from '#terminal';
 import { INPUT, OUTPUT } from './build.schema.ts';
 import * as issue from './issues.ts';
 import { OUTPUTS } from './limits.ts';
@@ -41,7 +42,7 @@ export const preview = read({
   run: async ({ cv, profile, credits }, { refuse }) => {
     const sheet = await planned(cv, profile, credits);
     if (Array.isArray(sheet)) return refuse(...sheet);
-    return { preview: drawn(sheet.loaded.master, sheet.plan) };
+    return { preview: terminal.preview(sheet.loaded.master, sheet.plan) };
   },
   text: out => out.preview,
   next: () => [build.step()],
@@ -108,7 +109,7 @@ async function planned(
   const plan = place(loaded);
   if (Array.isArray(plan)) return plan;
   if (hasCredits === false) return { loaded, plan };
-  const credited = { ...loaded, master: withCredits(loaded.master, plan.pages.length) };
+  const credited = { ...loaded, master: terminal.withCredits(loaded.master, plan.pages.length) };
   const again = place(credited);
   return Array.isArray(again) ? again : { loaded: credited, plan: again };
 }
@@ -124,7 +125,7 @@ async function planned(
  * @returns the .docx; PHOTO_UNREADABLE below the file that names the photo
  */
 async function rendered({ loaded, plan }: Sheet, style: (typeof STYLES)[number], engine: Engine) {
-  if (style === 'terminal') return renderTerminal(loaded.master, plan);
+  if (style === 'terminal') return terminal.renderTerminal(loaded.master, plan);
   // The photo lies in the file that holds `person.photo`: the profile when it sets one. A
   // refusal of the photo stands where that file stands, at the field that named it, so the caller
   // sees which value to change.

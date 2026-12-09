@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { withCredits } from '../../terminal/credits.ts';
-import { pagePlan } from '../../core/place.ts';
-import { preview } from '../../terminal/sheets.ts';
+import { pagePlan } from '#core';
+import { preview, withCredits } from '#terminal';
 import { fixture, unwrap } from '../utils/fixture.ts';
 
 const text = preview(fixture(), unwrap(pagePlan(fixture())));

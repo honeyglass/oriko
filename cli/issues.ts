@@ -9,7 +9,7 @@
  *
  * @example issue.wrongExtension.at('out', `The output ${shown(out.path)} is no .docx or .pdf file`)
  */
-import { code } from '../core/adx.ts';
+import { code } from '#core';
 
 export const wrongExtension = code(
   'WRONG_EXTENSION',

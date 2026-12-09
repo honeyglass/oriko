@@ -15,8 +15,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { conformance, mock } from '@honeyglass/adx/test';
-import { oriko } from '../../cli/oriko.ts';
-import { web } from '../../read/sources.ts';
+import { oriko } from '#cli';
+import { web } from '#read';
 import { seed } from '../utils/cli.ts';
 import { photo } from '../utils/fixture.ts';
 

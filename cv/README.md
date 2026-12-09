@@ -22,6 +22,7 @@ that send a refusal of another folder here, such as `NO_CV` to `init`, stand in 
 - `show.schema.ts`: the input and the answer of `show`: the outline, or the one block.
 - `issues.ts`: the refusal when a CV of that name already exists.
 - `limits.ts`: the file name of the placeholder photo every new CV names.
+- `index.ts`: the door of the folder, which `cli/` imports as `#cv`: its three commands.
 
 ## Example
 

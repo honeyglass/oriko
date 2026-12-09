@@ -14,14 +14,24 @@
  * @example const edited = apply(master, 'block move', { id: 'awards', page: 2 });
  */
 import { shown } from '@honeyglass/utils/ts';
-import { check } from '../core/adx.ts';
-import type { Field, Issue } from '../core/adx.ts';
-import { check as checkCv, laidOver } from '../core/check.ts';
-import { COLUMN } from '../core/limits.ts';
-import { Block, ContactItem, ITEM, ITEM_PATCH, Item, Master, PATCH } from '../core/cv.schema.ts';
-import { below, placedIn, unknownBlock } from '../core/issues.ts';
-import type { Found, Issues } from '../core/issues.ts';
-import { keyOf } from '../core/place.ts';
+import {
+  Block,
+  COLUMN,
+  ContactItem,
+  ITEM,
+  ITEM_PATCH,
+  Item,
+  Master,
+  PATCH,
+  below,
+  check,
+  checkCv,
+  keyOf,
+  laidOver,
+  placedIn,
+  unknownBlock,
+} from '#core';
+import type { Field, Found, Issue, Issues } from '#core';
 import type { EditName, INPUT, Input } from './edit.schema.ts';
 import * as issue from './issues.ts';
 

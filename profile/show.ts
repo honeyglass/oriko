@@ -9,10 +9,7 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['profile', 'show', '--profile', 'acme']);
  */
-import { FILE_LIMITS } from '../core/limits.ts';
-import { home, postingFile, profileFile } from '../core/home.ts';
-import { parseStored } from '../core/load.ts';
-import { read } from '../core/options.ts';
+import { FILE_LIMITS, home, parseStored, postingFile, profileFile, read } from '#core';
 import { Input, Output } from './show.schema.ts';
 
 // The steps after it, to profile set and to plan, stand in cli/next.ts, beside plan.

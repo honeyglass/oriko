@@ -22,7 +22,7 @@
 import { $try, shown } from '@honeyglass/utils/ts';
 import { Refused } from './adx.ts';
 import type { File, Root } from './adx.ts';
-import { check } from './check.ts';
+import { checkCv } from './check.ts';
 import { Profile } from './cv.schema.ts';
 import type { Master } from './cv.schema.ts';
 import { FILE_LIMITS } from './limits.ts';
@@ -89,7 +89,7 @@ export async function checked(
   if (typeof name !== 'string') return name;
   const cvAt = at(cvField(cv, fromProfile));
   const master = await storedJson(cvFile(name, cvAt));
-  const result = check(master, applied);
+  const result = checkCv(master, applied);
   if (Array.isArray(result) === false)
     return { master: result, cv: master, profile: applied, cvAt };
   const file = fileOf(master, applied);
@@ -123,7 +123,7 @@ export async function parseStored(field: Stored, file: File) {
   return placedEach(schemaIssues(parsed.error, [FILE]), found => below(field, found));
 }
 
-/** The CV a profile names; check() reports a profile that fails its schema, so this one only reads. */
+/** The CV a profile names; checkCv() reports a profile that fails its schema, so this one only reads. */
 export const cvOf = (profile: unknown) => {
   const parsed = Profile.safeParse(profile);
   return parsed.success ? parsed.data.cv : undefined;

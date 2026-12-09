@@ -9,7 +9,7 @@
  *
  * @example return [issue.photoUnreadable.at(['cv', 'person', 'photo'])];
  */
-import { code } from '../core/adx.ts';
+import { code } from '#core';
 
 export const photoUnreadable = code(
   'PHOTO_UNREADABLE',

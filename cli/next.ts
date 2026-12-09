@@ -8,64 +8,62 @@
  *
  * @example tool({ ..., next });
  */
-import { set as photoSet } from '../classic/photo.ts';
-import { after, schema } from '../core/adx.ts';
-import { init } from '../cv/init.ts';
-import { cvs } from '../cv/list.ts';
-import { show } from '../cv/show.ts';
-import { commands as edit } from '../edit/commands.ts';
-import { profiles } from '../profile/list.ts';
-import { set as profileSet } from '../profile/set.ts';
-import { show as profileShow } from '../profile/show.ts';
-import { read } from '../read/documents.ts';
+import * as classic from '#classic';
+import { after, schema } from '#core';
+import { cvs, init, show } from '#cv';
+import * as edit from '#edit';
+import * as profile from '#profile';
+import { read } from '#read';
 import { build, preview } from './build.ts';
 import { plan } from './plan.ts';
 
 // The one step after every edit: a CV that still fits its pages is ready to draw and to build;
 // with a profile that no longer fits it, plan names what to fix, carrying --profile.
-function fitted(out: { fits: boolean }, { profile }: { profile?: string | undefined }) {
+function fitted(out: { fits: boolean }, input: { profile?: string | undefined }) {
   if (out.fits) return [preview.step(), build.step()];
-  return profile === undefined ? [] : [plan.step()];
+  return input.profile === undefined ? [] : [plan.step()];
 }
 
 export const next = [
-  after(cvs, () => [profiles.step()]),
+  after(cvs, () => [profile.profiles.step()]),
   // A new CV is empty and names the placeholder photo.
   after(init, (_, { cv }) => [
-    edit.contact.add.step({ cv }),
-    edit.block.add.step({ cv }),
-    photoSet.step({ cv }),
+    edit.commands.contact.add.step({ cv }),
+    edit.commands.block.add.step({ cv }),
+    classic.set.step({ cv }),
   ]),
-  after(photoSet, () => [build.step()]),
+  after(classic.set, () => [build.step()]),
   after(
     [
-      edit.block.add,
-      edit.block.update,
-      edit.block.remove,
-      edit.block.move,
-      edit.item.add,
-      edit.item.update,
-      edit.item.remove,
-      edit.item.move,
-      edit.cv.update,
-      edit.contact.add,
-      edit.contact.update,
-      edit.contact.remove,
-      edit.contact.move,
+      edit.commands.block.add,
+      edit.commands.block.update,
+      edit.commands.block.remove,
+      edit.commands.block.move,
+      edit.commands.item.add,
+      edit.commands.item.update,
+      edit.commands.item.remove,
+      edit.commands.item.move,
+      edit.commands.cv.update,
+      edit.commands.contact.add,
+      edit.commands.contact.update,
+      edit.commands.contact.remove,
+      edit.commands.contact.move,
     ],
     fitted,
   ),
   // Without a profile, the schema of one comes first.
-  after(profiles, out =>
+  after(profile.profiles, out =>
     out.items.length === 0 ? [schema.step('profile')] : [plan.step().requires('profile')],
   ),
-  after(profileSet, (out, { profile }) =>
-    out.fits ? [preview.step({ profile }), build.step({ profile })] : [],
+  after(profile.set, (out, input) =>
+    out.fits
+      ? [preview.step({ profile: input.profile }), build.step({ profile: input.profile })]
+      : [],
   ),
   // A posting without a profile leads to storing one, which names its fields.
-  after(profileShow, out =>
+  after(profile.show, out =>
     out.profile === null
-      ? [profileSet.step({ profile: out.name }).requires('cv', 'blocks')]
+      ? [profile.set.step({ profile: out.name }).requires('cv', 'blocks')]
       : [plan.step({ profile: out.name })],
   ),
   after(read, readSteps),
@@ -82,7 +80,7 @@ function readSteps(out: {
       ? []
       : [
           schema.step('profile'),
-          profileSet.step({ profile: out.profile }).requires('cv', 'blocks'),
+          profile.set.step({ profile: out.profile }).requires('cv', 'blocks'),
         ];
   const notes = out.cv === undefined ? [] : [show.step({ cv: out.cv })];
   const steps = [...posting, ...notes];

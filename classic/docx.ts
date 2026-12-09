@@ -39,13 +39,19 @@ import {
   WidthType,
 } from 'docx';
 import type { IParagraphOptions, IRunOptions, ITableCellOptions, ParagraphChild } from 'docx';
-import type { Issues, Stored } from '../core/issues.ts';
+import {
+  CV_LIMITS,
+  FILE_LIMITS,
+  HEIGHT,
+  ICONS,
+  SPACE,
+  WIDTH,
+  assets,
+  spacedRole,
+  stable,
+} from '#core';
+import type { Block, Column, Heading, Issues, Master, Placed, Plan, Stored } from '#core';
 import * as issue from './issues.ts';
-import type { Block, Master } from '../core/cv.schema.ts';
-import { assets } from '../core/home.ts';
-import { CV_LIMITS, FILE_LIMITS, HEIGHT, ICONS, SPACE, WIDTH } from '../core/limits.ts';
-import { spacedRole } from '../core/measure.ts';
-import type { Column, Heading, Placed, Plan } from '../core/place.schema.ts';
 import { circlePhoto, solidPng } from './images.ts';
 import {
   COLOR,
@@ -63,7 +69,6 @@ import {
   UNREADABLE,
   shadedLine,
 } from './limits.ts';
-import { stable } from '../core/zip.ts';
 
 export type Engine = keyof typeof LOOKS;
 type Look = (typeof LOOKS)[Engine];

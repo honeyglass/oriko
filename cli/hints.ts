@@ -9,11 +9,8 @@
  *
  * @example tool({ ..., hints });
  */
-import { hint } from '../core/adx.ts';
-import { noCv, unknownBlock, unknownCv } from '../core/issues.ts';
-import { init } from '../cv/init.ts';
-import { cvs } from '../cv/list.ts';
-import { show } from '../cv/show.ts';
+import { hint, noCv, unknownBlock, unknownCv } from '#core';
+import { cvs, init, show } from '#cv';
 
 export const hints = [
   // Without a CV, the first thing to do is to create one.

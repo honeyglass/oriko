@@ -33,6 +33,9 @@ can be anything.
   `docx.ts` and `html.ts` read of a document.
 - `sources.ts`: reads every source of one call, a file or a link, through adx, and turns it into
   text, or names every problem it meets in reading them at once; it declares the open web for adx.
+- `index.ts`: the door of the folder, which `cli/` imports as `#read`: `read` and the open web,
+  and for the tests the text of a document, the limits of reading and the code of a document
+  without text.
 
 ## Example
 

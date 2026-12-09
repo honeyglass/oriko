@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { run } from '@honeyglass/adx/test';
 import { z } from 'zod';
-import { oriko } from '../../cli/oriko.ts';
+import { oriko } from '#cli';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const SKILL = join(ROOT, '.claude/skills/oriko');

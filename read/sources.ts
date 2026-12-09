@@ -14,10 +14,8 @@
  * @example const read = await documentsOf({ posting, notes: [], resume: undefined });
  */
 import { $try } from '@honeyglass/utils/ts';
-import { Refused, atField, remote } from '../core/adx.ts';
-import type { File, Issue, RemoteFile } from '../core/adx.ts';
-import { FILE_LIMITS } from '../core/limits.ts';
-import type { Issues, Path } from '../core/issues.ts';
+import { FILE_LIMITS, Refused, atField, remote } from '#core';
+import type { File, Issue, Issues, Path, RemoteFile } from '#core';
 import type { Role, Source } from './issues.ts';
 import { READ_LIMITS } from './limits.ts';
 import { textOf } from './text.ts';

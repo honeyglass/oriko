@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import type { Mock, Program } from '@honeyglass/adx';
 import { run } from '@honeyglass/adx/test';
 import { z } from 'zod';
-import { oriko } from '../../cli/oriko.ts';
+import { oriko } from '#cli';
 import { FIXTURE_URL, photo } from './fixture.ts';
 
 const Answer = z.looseObject({

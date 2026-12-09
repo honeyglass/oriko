@@ -12,7 +12,7 @@
 import { trySync$ } from '@honeyglass/utils/ts';
 import jpeg from 'jpeg-js';
 import { PNG } from 'pngjs';
-import type { Issues } from '../core/issues.ts';
+import type { Issues } from '#core';
 import * as issue from './issues.ts';
 import { PHOTO_SIDE, SAMPLES } from './limits.ts';
 

@@ -9,7 +9,7 @@
  *
  * @example return issue.bothAnchors.at('after', 'The input names two anchors');
  */
-import { code } from '../core/adx.ts';
+import { code } from '#core';
 
 export const nothingToDo = code(
   'NOTHING_TO_DO',

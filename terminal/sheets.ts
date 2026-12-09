@@ -11,9 +11,8 @@
  *
  * @example io.write(preview(cv, plan));
  */
-import type { Block, Master } from '../core/cv.schema.ts';
-import { CV_LIMITS } from '../core/limits.ts';
-import type { Column, Placed, Plan } from '../core/place.schema.ts';
+import { CV_LIMITS } from '#core';
+import type { Block, Column, Master, Placed, Plan } from '#core';
 import {
   BAR,
   DOTS,

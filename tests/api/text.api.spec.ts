@@ -1,8 +1,7 @@
 // A document becomes text only when its content is a kind on the list; any other is refused.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { READ_LIMITS } from '../../read/limits.ts';
-import { textOf } from '../../read/text.ts';
+import { READ_LIMITS, textOf } from '#read';
 import { codes } from '../utils/fixture.ts';
 import { docx, pdf, zip } from '../utils/documents.ts';
 

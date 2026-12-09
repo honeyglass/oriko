@@ -12,11 +12,19 @@
  * @example const { exitCode, stdout } = await run(oriko, ['profiles']);
  */
 import { $try } from '@honeyglass/utils/ts';
-import { Refused, paged } from '../core/adx.ts';
-import { cvNames, home, profileNames } from '../core/home.ts';
-import { atHome, checked, noStoredCv, profileCvOf } from '../core/load.ts';
-import { list } from '../core/options.ts';
-import { place } from '../core/place.ts';
+import {
+  Refused,
+  atHome,
+  checked,
+  cvNames,
+  home,
+  list,
+  noStoredCv,
+  paged,
+  place,
+  profileCvOf,
+  profileNames,
+} from '#core';
 import { Listed } from './list.schema.ts';
 
 // The step after it, plan, lies in cli/ and stands in cli/next.ts.
