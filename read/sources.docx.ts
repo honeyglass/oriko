@@ -1,5 +1,5 @@
 /**
- * The text of a Word file, the one file of read/ that imports jszip.
+ * The text of a Word file, read from its ZIP through sources.jszip.ts.
  *
  * docxText: the paragraphs of word/document.xml, one per line.
  *
@@ -9,8 +9,8 @@
  * @example const text = await docxText(bytes);
  */
 import { $try } from '@honeyglass/utils/ts';
-import JSZip from 'jszip';
 import { DOCUMENT, ENTITIES, READ_LIMITS, TOKEN } from './limits.ts';
+import { entryOf } from './sources.jszip.ts';
 
 type DocxText =
   { text: string; problem: null } | { text: null; problem: 'broken' | 'no-word' | 'too-large' };
@@ -20,22 +20,20 @@ type DocxText =
  * @returns the text, or why there is none: no ZIP, no Word file, or more than the limit unpacked
  */
 export async function docxText(bytes: Buffer): Promise<DocxText> {
-  const archive = await $try(JSZip.loadAsync(bytes));
-  if (archive.error !== null) return { text: null, problem: 'broken' };
-  const entry = archive.data.file(DOCUMENT);
-  if (entry === null) return { text: null, problem: 'no-word' };
-  const xml = await $try(unpacked(entry, READ_LIMITS.documentBytes));
+  const entry = await $try(entryOf(bytes, DOCUMENT));
+  if (entry.error !== null) return { text: null, problem: 'broken' };
+  if (entry.data === null) return { text: null, problem: 'no-word' };
+  const xml = await $try(unpacked(entry.data, READ_LIMITS.documentBytes));
   if (xml.error !== null) return { text: null, problem: 'broken' };
   if (xml.data === null) return { text: null, problem: 'too-large' };
   return { text: paragraphs(xml.data), problem: null };
 }
 
 // The bytes as they unpack, stopped one chunk past the limit; null when it was passed.
-function unpacked(entry: JSZip.JSZipObject, limit: number) {
+function unpacked(stream: NodeJS.ReadableStream, limit: number) {
   return new Promise<string | null>((resolve, reject) => {
     const chunks: Buffer[] = [];
     let total = 0;
-    const stream = entry.nodeStream('nodebuffer');
     stream.on('data', (chunk: Buffer) => {
       total += chunk.length;
       if (total > limit) {

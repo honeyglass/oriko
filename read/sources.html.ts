@@ -1,5 +1,5 @@
 /**
- * The text of an HTML page as Markdown, the one file that imports parse5.
+ * The text of an HTML page as Markdown, from the nodes sources.parse5.ts reads.
  *
  * htmlText: the posting a page states as JSON-LD, else the text of the page's listed elements.
  *
@@ -10,21 +10,18 @@
  * @example const markdown = htmlText(html);
  */
 import { trySync$ } from '@honeyglass/utils/ts';
-import { parse } from 'parse5';
-import type { DefaultTreeAdapterMap } from 'parse5';
 import { BLOCKS, HEADINGS, INLINE, ROOTS } from './limits.ts';
+import { parsed } from './sources.parse5.ts';
+import type { Element, Node } from './sources.parse5.ts';
 import { JobPosting } from './sources.schema.ts';
-
-type Node = DefaultTreeAdapterMap['childNode'];
-type Element = DefaultTreeAdapterMap['element'];
 
 /**
  * @param html - the page
  * @returns Markdown, with whitespace and unsafe characters still to clean
  */
 export function htmlText(html: string): string {
-  const page = parse(html);
-  return postingOf(page.childNodes) ?? markdown(page.childNodes);
+  const nodes = parsed(html);
+  return postingOf(nodes) ?? markdown(nodes);
 }
 
 function markdown(nodes: Node[]): string {
@@ -32,8 +29,8 @@ function markdown(nodes: Node[]): string {
 }
 
 function nodeText(node: Node): string {
-  if (node.nodeName === '#text' && 'value' in node) return node.value.replace(/\s+/g, ' ');
-  if ('tagName' in node === false) return '';
+  if (node.kind === 'text') return node.value.replace(/\s+/g, ' ');
+  if (node.kind !== 'element') return '';
   return elementText(node);
 }
 
@@ -73,14 +70,14 @@ function postingOf(nodes: Node[]): string | null {
 // The text of every script that holds JSON-LD, wherever it stands; such a script is data only.
 function linkedData(nodes: Node[]): string[] {
   return nodes.flatMap(node => {
-    if ('tagName' in node === false) return [];
+    if (node.kind !== 'element') return [];
     if (node.tagName === 'script' && isLinkedData(node)) return [rawText(node)];
     return linkedData(node.childNodes);
   });
 }
 
 const rawText = (element: Element) =>
-  element.childNodes.map(node => ('value' in node ? node.value : '')).join('');
+  element.childNodes.map(node => (node.kind === 'text' ? node.value : '')).join('');
 
 const isLinkedData = (element: Element) =>
   element.attrs.some(

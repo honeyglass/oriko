@@ -76,6 +76,13 @@ test('keeps only the text of listed HTML elements, as Markdown', async () => {
   );
 });
 
+// A comment is no text of the page, wherever it stands.
+test('leaves the comments of a page out of its text', async () => {
+  const html =
+    '<!-- before --><!doctype html><html><body><p>Senior <!-- hidden -->Go Engineer</p></body></html><!-- after -->';
+  assert.equal((await kept(html))?.text, 'Senior Go Engineer');
+});
+
 // A page that states the posting as JSON-LD gives its title and description, the clean source.
 test('reads a JobPosting given as JSON-LD before the rest of the page', async () => {
   const posting = {

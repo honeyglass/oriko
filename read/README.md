@@ -24,9 +24,13 @@ can be anything.
 - `sources.pdf.ts`: reads the text out of a PDF file.
 - `sources.docx.ts`: reads the text out of a Word file, and stops when it unpacks more than the
   limit.
+- `sources.jszip.ts`: opens a Word file as the ZIP archive it is and unpacks one part of it, with
+  the library jszip.
 - `sources.html.ts`: turns a web page into Markdown, and prefers the job data that many job pages
   embed for search engines (JSON-LD).
 - `sources.schema.ts`: the fields of that job data `sources.html.ts` reads; it leaves out the rest.
+- `sources.parse5.ts`: reads a web page into its elements and text, as a browser does, with the
+  library parse5.
 - `clean.ts`: turns every character that would not show on screen into a space.
 - `issues.ts`: the problems `oriko read` reports itself, each with a hint on what to do next; a
   file or a link that cannot be read is reported by adx.
