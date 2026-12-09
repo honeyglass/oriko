@@ -84,13 +84,16 @@ function foldersOf(root: string) {
     .sort();
 }
 
-// Every file below a folder except its READMEs, which describe the files and are none of them.
-function filesOf(root: string, folder: string) {
-  return readdirSync(join(root, folder), { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile() && entry.name !== 'README.md')
-    .map(entry => relative(join(root, folder), join(entry.parentPath, entry.name)).split(sep))
-    .filter(parts => parts.some(hidden) === false)
-    .map(parts => parts.join('/'))
+// Every file below a folder except its READMEs, which describe the files and are none of them. A
+// link counts as a file by its own name, so the walk never enters a linked folder.
+function filesOf(root: string, folder: string): string[] {
+  return readdirSync(join(root, folder), { withFileTypes: true })
+    .filter(entry => hidden(entry.name) === false && entry.name !== 'README.md')
+    .flatMap(entry =>
+      entry.isDirectory()
+        ? filesOf(join(root, folder), entry.name).map(file => `${entry.name}/${file}`)
+        : [entry.name],
+    )
     .sort();
 }
 

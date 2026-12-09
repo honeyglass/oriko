@@ -23,15 +23,17 @@ too, except an internals test, which imports by path the one file it is named af
 door, and the tests import it by relative path.
 
 A library enters a folder through one file, by its name, and no file passes a library on by an
-export but core/adx.ts. zod stands only in `*.schema.ts` files, @honeyglass/adx only in
-core/adx.ts, which re-exports what the code uses of it, and @honeyglass/utils/ts in any file. Of
-the code, only node/ imports a module of Node, as `node:<name>`, and none loads one with
-process.getBuiltinModule; tests/ and tools/ do both as they need.
+export but core/adx.ts, though the declared type of a value, a parameter or a result may name a
+library type; a `*.schema.ts` file may name a type of zod in a type alias or an interface it
+exports. zod stands only in `*.schema.ts` files, @honeyglass/adx only in core/adx.ts, which
+re-exports what the code uses of it, and @honeyglass/utils/ts in any file. Of the code, only
+node/ imports a module of Node, as `node:<name>`, and none loads one with process.getBuiltinModule;
+tests/ and tools/ do both as they need.
 
 The code is TypeScript in `.ts` files, at the root too. tests/api/layout.api.spec.ts reads each of
-them, refuses every other module file Node runs, such as `.mjs` or `.js`, checks these rules, the
-jobs of each folder and where its constants stand, and fails on each break; every new top-level
-folder with code counts as a feature.
+them, counts a call of Node's require as an import, refuses every other module file Node runs, such
+as `.mjs` or `.js`, checks these rules, the jobs of each folder and where its constants stand, and
+fails on each break; every new top-level folder with code counts as a feature.
 
 ## Adding something
 
@@ -44,14 +46,17 @@ folder with code counts as a feature.
   `images.png.ts`; the job decides and imports no library.
 - A folder holds at most 15 jobs; index.ts, issues.ts and limits.ts count as none, and all
   `with.<option>.ts` files as one.
-- A folder's constants sit in its limits.ts: each module-level value, whatever its keyword, made
-  only of literals, other constants and the pure built-ins the layout test lists, each with
-  constant arguments: Math.max and every other member of Math but Math.random, Date.UTC,
-  Object.freeze, `new Date(...)` and `new Set([...])`. A binding the code changes after it is
-  none: assigned again, a member written or deleted, or a method such as push or add called on
-  it. A value a function of oriko, a library or Node makes stays in its file, and so does one of
-  any other built-in, such as Date.now().
-- A folder's issues sit in its issues.ts; callers import it as a namespace and call issue.name(). An issue two folders raise goes to core/issues.ts.
+- A folder's constants sit in its limits.ts: each module-level value, whatever its keyword, an
+  enum too, made only of literals, undefined, NaN, Infinity, other constants and the pure
+  built-ins the layout test lists, each with constant arguments: Math.max and every other member
+  of Math but Math.random, Date.UTC, Object.freeze, String.raw, `new Date(...)`,
+  `new Map([...])` and `new Set([...])`, and Number.MAX_SAFE_INTEGER and globalThis.undefined as
+  they are. A binding the code changes after it is none: assigned again, a member written or
+  deleted, or a method such as push or add called on it. A value a function of oriko, a library
+  or Node makes stays in its file, and so does one of any other built-in, such as Date.now().
+- A folder's issues sit in its issues.ts, each declared by a call of adx's code() that no
+  function or class encloses, and no other file uses code(); callers import it as a namespace and
+  call issue.name(). An issue two folders raise goes to core/issues.ts.
 
 ## Folder READMEs
 
