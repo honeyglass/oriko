@@ -26,7 +26,7 @@ import {
 import { Listed } from './list.schema.ts';
 import { show } from './show.ts';
 
-// The step after it, profiles, lies in profile/ and stands in cli/next.ts.
+// The step after it, profiles, lies in profile/ and stands in cli/oriko.next.ts.
 export const cvs = list({
   description: 'lists the CVs and whether each fits its pages',
   global: false,

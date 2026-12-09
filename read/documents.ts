@@ -38,7 +38,7 @@ import { notesTooLarge } from './limits.ts';
 import { documentsOf } from './sources.ts';
 import type { Document } from './sources.ts';
 
-// The steps after it, to profile set, show and init, stand in cli/next.ts.
+// The steps after it, to profile set, show and init, stand in cli/oriko.next.ts.
 export const read = effect({
   description: 'reads a posting, notes or an old CV from a file or an https URL',
   global: false,

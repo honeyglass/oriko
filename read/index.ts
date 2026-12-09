@@ -9,5 +9,5 @@
 export { read } from './documents.ts';
 export { noText } from './issues.ts';
 export { READ_LIMITS } from './limits.ts';
+export { textOf } from './sources.text.ts';
 export { web } from './sources.ts';
-export { textOf } from './text.ts';

@@ -18,8 +18,8 @@ import { FILE_LIMITS, Refused, atField, remote } from '#core';
 import type { File, Issue, Issues, Path, RemoteFile } from '#core';
 import type { Role, Source } from './issues.ts';
 import { READ_LIMITS } from './limits.ts';
-import { textOf } from './text.ts';
-import type { Kind } from './text.ts';
+import { textOf } from './sources.text.ts';
+import type { Kind } from './sources.text.ts';
 
 export type Document = Source & { kind: Kind; text: string; replaced: number };
 

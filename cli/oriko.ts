@@ -33,8 +33,8 @@ import { soffice } from '#pdf';
 import * as profile from '#profile';
 import { read, web } from '#read';
 import { build, preview } from './build.ts';
-import { hints } from './hints.ts';
-import { next } from './next.ts';
+import { hints } from './oriko.hints.ts';
+import { next } from './oriko.next.ts';
 import { plan } from './plan.ts';
 
 export const oriko = tool({

@@ -17,22 +17,23 @@ can be anything.
 - `documents.ts`: runs `oriko read`, and stores the posting and the notes of one call, all or none.
 - `documents.schema.ts`: the input of `oriko read`: the posting, the notes, the old CV, and the
   profile and CV they belong to, with the limits of what each reads.
-- `text.ts`: tells from the content whether a document is PDF, Word, HTML or plain text, and picks
-  its reader.
-- `pdf.ts`: reads the text out of a PDF file.
-- `docx.ts`: reads the text out of a Word file, and stops when it unpacks more than the limit.
-- `html.ts`: turns a web page into Markdown, and prefers the job data that many job pages embed
-  for search engines (JSON-LD).
-- `html.schema.ts`: the fields of that job data `html.ts` reads; it leaves out the rest.
+- `sources.ts`: reads every source of one call, a file or a link, through adx, and turns it into
+  text, or names every problem it meets in reading them at once; it declares the open web for adx.
+- `sources.text.ts`: tells from the content whether a document is PDF, Word, HTML or plain text,
+  and picks its reader.
+- `sources.pdf.ts`: reads the text out of a PDF file.
+- `sources.docx.ts`: reads the text out of a Word file, and stops when it unpacks more than the
+  limit.
+- `sources.html.ts`: turns a web page into Markdown, and prefers the job data that many job pages
+  embed for search engines (JSON-LD).
+- `sources.schema.ts`: the fields of that job data `sources.html.ts` reads; it leaves out the rest.
 - `clean.ts`: turns every character that would not show on screen into a space.
 - `issues.ts`: the problems `oriko read` reports itself, each with a hint on what to do next; a
   file or a link that cannot be read is reported by adx.
 - `limits.ts`: the limits on a Word file's unpacked text, and on the redirects and time of a
   download; where a source file may lie and what it may hold; the messages for a document of a
-  kind oriko does not read and for notes past their limit; and the lists of what `text.ts`,
-  `docx.ts` and `html.ts` read of a document.
-- `sources.ts`: reads every source of one call, a file or a link, through adx, and turns it into
-  text, or names every problem it meets in reading them at once; it declares the open web for adx.
+  kind oriko does not read and for notes past their limit; and the lists of what
+  `sources.text.ts`, `sources.docx.ts` and `sources.html.ts` read of a document.
 - `index.ts`: the door of the folder, which `cli/` imports as `#read`: `read` and the open web,
   and for the tests the text of a document, the limits of reading and the code of a document
   without text.

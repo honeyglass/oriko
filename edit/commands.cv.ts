@@ -9,7 +9,7 @@
  */
 import { effect, oversized } from '#core';
 import { apply } from './apply.ts';
-import { INPUT } from './edit.schema.ts';
+import { INPUT } from './commands.schema.ts';
 import { saved } from './save.ts';
 
 export const update = effect({

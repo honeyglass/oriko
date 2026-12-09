@@ -32,7 +32,7 @@ import {
   unknownBlock,
 } from '#core';
 import type { Field, Found, Issue, Issues } from '#core';
-import type { EditName, INPUT, Input } from './edit.schema.ts';
+import type { EditName, INPUT, Input } from './commands.schema.ts';
 import * as issue from './issues.ts';
 
 // An issue that lies in the CV stands below `cv`, the global field that names it.

@@ -926,7 +926,7 @@ adx's sketch of oriko.
   the source, `MISSING_INPUT` at `posting`, kind fix; `NETWORK_FAILED` and `SERVER_BUSY`, kind retry
   now: `SOURCE_NOT_FOUND`, `SOURCE_NOT_A_FILE`, `SOURCE_TOO_LARGE`, `ADDRESS_NOT_ALLOWED`,
   `NOTHING_TO_READ`, `DOWNLOAD_FAILED` and `SITE_BUSY`, with the same paths, messages and kinds (D21);
-  `read/web.ts` and `read/text.ts` keep their issues of today, and `turned` of `read/sources.ts`
+  `read/web.ts` and `read/sources.text.ts` keep their issues of today, and `turned` of `read/sources.ts`
   turns each by its code into the code of `read/issues.ts`. `MISSING_OPTION` for `--posting`
   without `--profile`, `PATH_REFUSED`, `PRIVATE_ADDRESS` and the other codes adx does not own keep
   their names (measured: adx starts with `MISSING_OPTION` and `PATH_REFUSED` declared, and refuses
@@ -976,7 +976,7 @@ adx's sketch of oriko.
   open: since adx 369879b (decision 99) `DOWNLOAD_FAILED` is gone: a failed download is adx's
   `NETWORK_FAILED`, with adx's one hint "Call again in a minute" (W77). Since adx c372ad0 a body
   that does not unpack is adx's `NETWORK_FAILED` too (W79), so `DOCUMENT_UNREADABLE` covers a
-  broken PDF or Word file only (`read/text.ts:45`). What stays is `SOURCE_TOO_LARGE`, one hint
+  broken PDF or Word file only (`read/sources.text.ts:45`). What stays is `SOURCE_TOO_LARGE`, one hint
   without a number for two limits, 10,000,000 bytes of a file and 5,000,000 bytes of a Word file
   once unpacked: taken: decision 102, one code keeps one hint; a split of the code is oriko's, and
   oriko `TODO.md` #32 tracks it (the person, 2026-11-30)

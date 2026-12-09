@@ -22,14 +22,14 @@ for the PDF.
 - `oriko.ts`: the tool on adx: its name, its skill, its directories, the open web as its one remote,
   the table of its commands, and the first steps of `oriko` alone, which follow what the data
   directory holds.
+- `oriko.next.ts`: names the steps on adx that lead from a feature into `cli/`, such as `build`
+  after `photo set`, `plan` after `profiles`, `preview` and `build` after an edit or a stored
+  profile that leaves the CV fitting its pages, and `profile set`, `show` or `init` after `read`.
+- `oriko.hints.ts`: names the command of `cv/` that helps with a refusal every feature raises:
+  `init` for `NO_CV`, `cvs` for `UNKNOWN_CV`, and `show` with the block ids for `UNKNOWN_BLOCK`.
 - `plan.ts`: runs `plan` on adx: it checks the CV and its profile and places every block.
 - `issues.ts`: the errors of `build` on adx: an `--out` file that is no .docx or .pdf, and
   `--credits` without the terminal style.
-- `next.ts`: names the steps on adx that lead from a feature into `cli/`, such as `build` after
-  `photo set`, `plan` after `profiles`, `preview` and `build` after an edit or a stored
-  profile that leaves the CV fitting its pages, and `profile set`, `show` or `init` after `read`.
-- `hints.ts`: names the command of `cv/` that helps with a refusal every feature raises: `init`
-  for `NO_CV`, `cvs` for `UNKNOWN_CV`, and `show` with the block ids for `UNKNOWN_BLOCK`.
 - `limits.ts`: the looks `--style` names, and the extensions of the files `build` writes.
 - `index.ts`: the door of the folder, which `bin/oriko.ts` imports as `#cli`: the tool, and for
   the tests `build`.

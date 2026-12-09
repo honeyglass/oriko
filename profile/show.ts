@@ -12,7 +12,7 @@
 import { FILE_LIMITS, home, parseStored, postingFile, profileFile, read } from '#core';
 import { Input, Output } from './show.schema.ts';
 
-// The steps after it, to profile set and to plan, stand in cli/next.ts, beside plan.
+// The steps after it, to profile set and to plan, stand in cli/oriko.next.ts, beside plan.
 export const show = read({
   description: 'shows a stored profile and the posting read for it',
   global: false,

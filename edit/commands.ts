@@ -5,10 +5,10 @@
  *
  * @example tool({ ..., commands: { plan, ...edit.commands } });
  */
-import * as block from './block.ts';
-import * as contact from './contact.ts';
-import * as cv from './cv.ts';
-import * as item from './item.ts';
+import * as block from './commands.block.ts';
+import * as contact from './commands.contact.ts';
+import * as cv from './commands.cv.ts';
+import * as item from './commands.item.ts';
 
 export const commands = {
   block: { add: block.add, update: block.update, remove: block.remove, move: block.move },

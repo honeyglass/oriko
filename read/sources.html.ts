@@ -12,8 +12,8 @@
 import { trySync$ } from '@honeyglass/utils/ts';
 import { parse } from 'parse5';
 import type { DefaultTreeAdapterMap } from 'parse5';
-import { JobPosting } from './html.schema.ts';
 import { BLOCKS, HEADINGS, INLINE, ROOTS } from './limits.ts';
+import { JobPosting } from './sources.schema.ts';
 
 type Node = DefaultTreeAdapterMap['childNode'];
 type Element = DefaultTreeAdapterMap['element'];

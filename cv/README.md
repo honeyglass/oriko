@@ -9,7 +9,8 @@ directory, copied once from `assets/`, lists the masters with whether each fits 
 the outline of one master or one of its blocks in full. All three run on adx.
 
 Changing a master happens in `edit/`; tailoring it to a posting happens in `profile/`. The hints
-that send a refusal of another folder here, such as `NO_CV` to `init`, stand in `cli/hints.ts`.
+that send a refusal of another folder here, such as `NO_CV` to `init`, stand in
+`cli/oriko.hints.ts`.
 
 ## Modules
 

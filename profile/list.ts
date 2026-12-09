@@ -27,7 +27,7 @@ import {
 } from '#core';
 import { Listed } from './list.schema.ts';
 
-// The step after it, plan, lies in cli/ and stands in cli/next.ts.
+// The step after it, plan, lies in cli/ and stands in cli/oriko.next.ts.
 export const profiles = list({
   description: 'lists the profiles and whether each fits its pages',
   global: false,

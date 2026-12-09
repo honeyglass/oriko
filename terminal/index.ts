@@ -4,6 +4,6 @@
  *
  * @example import * as terminal from '#terminal';
  */
-export { withCredits } from './credits.ts';
 export { renderTerminal } from './docx.ts';
 export { preview } from './sheets.ts';
+export { withCredits } from './with.credits.ts';

@@ -13,12 +13,12 @@
 import { shown, trySync$ } from '@honeyglass/utils/ts';
 import type { Issues } from '#core';
 import { cleanText } from './clean.ts';
-import { docxText } from './docx.ts';
-import { htmlText } from './html.ts';
 import * as issue from './issues.ts';
 import type { Role, Source } from './issues.ts';
 import { HTML_START, NO_KIND, READ_LIMITS } from './limits.ts';
-import { pdfText } from './pdf.ts';
+import { docxText } from './sources.docx.ts';
+import { htmlText } from './sources.html.ts';
+import { pdfText } from './sources.pdf.ts';
 
 export type Kind = 'pdf' | 'docx' | 'html' | 'text';
 

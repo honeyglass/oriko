@@ -1,5 +1,5 @@
 /**
- * The schema of a JobPosting that a page states as JSON-LD, as html.ts reads it.
+ * The schema of a JobPosting that a page states as JSON-LD, as sources.html.ts reads it.
  *
  * JobPosting: the fields a JobPosting needs here; the rest of what a page states is left out.
  *

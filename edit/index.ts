@@ -6,5 +6,5 @@
  * @example import * as edit from '#edit';
  */
 export { apply } from './apply.ts';
+export { INPUT } from './commands.schema.ts';
 export { commands } from './commands.ts';
-export { INPUT } from './edit.schema.ts';
