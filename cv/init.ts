@@ -16,13 +16,12 @@
 import { shown } from '@honeyglass/utils/ts';
 import { existing } from '../core/adx.ts';
 import type { Master, NewCv } from '../core/cv.schema.ts';
-import { FILE_LIMITS } from '../core/files.limits.ts';
+import { FILE_LIMITS } from '../core/limits.ts';
 import { assets, cvFile, cvNames, home } from '../core/home.ts';
 import { effect } from '../core/options.ts';
 import { Input } from './init.schema.ts';
 import * as issue from './issues.ts';
-
-const PLACEHOLDER = 'placeholder.png';
+import { PLACEHOLDER } from './limits.ts';
 
 export const init = effect({
   description: 'creates a CV',

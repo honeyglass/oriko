@@ -9,7 +9,7 @@
  * page is its own table: the plan decides what stands on a page, never the text flow.
  *
  * LibreOffice sets the same .docx apart from Google Docs in a few places. Its .docx carries other
- * values there, so its PDF shows the page Google Docs shows; LOOKS holds both sets.
+ * values there, so its PDF shows the page Google Docs shows; LOOKS in limits.ts holds both sets.
  *
  * adx reads the icons through the root `assets` only inside a call, so the command reads them
  * and hands them to render.
@@ -19,7 +19,6 @@
 import { trySync$ } from '@honeyglass/utils/ts';
 import {
   AlignmentType,
-  BorderStyle,
   Document,
   ExternalHyperlink,
   Footer,
@@ -42,76 +41,38 @@ import {
 import type { IParagraphOptions, IRunOptions, ITableCellOptions, ParagraphChild } from 'docx';
 import type { Issues, Stored } from '../core/issues.ts';
 import * as issue from './issues.ts';
-import { CV_LIMITS, ICONS } from '../core/cv.limits.ts';
 import type { Block, Master } from '../core/cv.schema.ts';
-import { FILE_LIMITS } from '../core/files.limits.ts';
 import { assets } from '../core/home.ts';
+import { CV_LIMITS, FILE_LIMITS, HEIGHT, ICONS, SPACE, WIDTH } from '../core/limits.ts';
 import { spacedRole } from '../core/measure.ts';
-import { HEIGHT, SPACE, WIDTH } from '../core/metrics.ts';
 import type { Column, Heading, Placed, Plan } from '../core/place.schema.ts';
 import { circlePhoto, solidPng } from './images.ts';
+import {
+  COLOR,
+  FONT,
+  GUTTER,
+  ICON_SIZE,
+  LINE_WIDTH,
+  LOOKS,
+  NAME_COLUMNS,
+  NO_BORDER,
+  NO_BORDERS,
+  NO_MARGINS,
+  PIXEL,
+  TIMELINE,
+  UNREADABLE,
+  shadedLine,
+} from './limits.ts';
 import { stable } from '../core/zip.ts';
 
-const COLOR = {
-  text: '262626',
-  black: '000000',
-  bar: '595959',
-  line: 'A6A6A6',
-  dotOn: '404040',
-  dotOff: 'D8D8D8',
-};
-const FONT = { sans: 'Open Sans', light: 'Open Sans Light', head: 'Calibri', symbol: 'Arial' };
-/** The edge length of each contact icon, in pt. */
-const ICON_SIZE = { pin: 9.64, home: 9.64, phone: 7.94, mail: 8.79, globe: 7.94 } as const;
-const NAME_COLUMNS = [754, 1190, 1190, WIDTH.name];
-const GUTTER = WIDTH.page - WIDTH.left - WIDTH.right;
-
-export type Engine = 'google' | 'libreoffice';
-
-/**
- * The values where the two engines differ, in DXA; an absent gap is the 1 pt gap paragraph.
- *
- * Google Docs draws the header bar 15 pt high, sets an empty 1 pt paragraph before a table about
- * 3 pt high, grows the exact photo row to the photo's line, rounds every table column to whole
- * pixels of 1/96 inch, draws a cell border 1 pt wide inside the cell, ignores the spacing
- * between letters, and sets an image on whole pixels with a margin of 2 pixels around it, so the
- * exact photo row grows by those margins. The LibreOffice values
- * reproduce the Google Docs PDFs of the examples in examples/showcase to a quarter point.
- */
-type Look = {
-  headerBar: number;
-  pageGap?: number;
-  cellGap?: number;
-  tableGap?: number;
-  imageMargin: number;
-  pixels: boolean;
-  letterSpacing: boolean;
-};
-const LOOKS: Record<Engine, Look> = {
-  google: { headerBar: 252, imageMargin: 0, pixels: false, letterSpacing: true },
-  libreoffice: {
-    headerBar: 300,
-    pageGap: 62,
-    cellGap: 68,
-    tableGap: 63,
-    imageMargin: 30,
-    pixels: true,
-    letterSpacing: false,
-  },
-};
-
-/** One pixel of 1/96 inch, in DXA. */
-const PIXEL = 15;
-/** The timeline drawn as a column for LibreOffice, 1 pt wide as Google Docs draws the border. */
-const LINE_WIDTH = 20;
+export type Engine = keyof typeof LOOKS;
+type Look = (typeof LOOKS)[Engine];
 
 /** The pin of a job, and one icon per kind of contact line. */
 export type Icons = { jobPin: Uint8Array; contact: Record<(typeof ICONS)[number], Uint8Array> };
 type Images = { photo: Uint8Array; bar: Uint8Array; jobPin: Uint8Array; icons: Icons['contact'] };
 type Cell = Paragraph | Table;
 type Job = Extract<Block, { kind: 'job' }>;
-
-const UNREADABLE = 'The photo is neither a PNG nor a JPEG picture';
 
 /** The bytes of the photo, and the stored file whose `person.photo` names it: `cv` or `profile`. */
 export type Photo = { bytes: Uint8Array; file: Stored };
@@ -209,14 +170,6 @@ const bulletMarks = () => ({
 
 // ---------- small builders ----------
 
-const NO_BORDER = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
-const NO_BORDERS = { top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER };
-const TIMELINE = {
-  ...NO_BORDERS,
-  right: { style: BorderStyle.SINGLE, size: 6, color: COLOR.line },
-};
-const NO_MARGINS = { top: 0, bottom: 0, left: 0, right: 0 };
-
 const run = (text: string, options: IRunOptions = {}) =>
   new TextRun({ text, font: FONT.sans, size: 20, color: COLOR.text, ...options });
 
@@ -291,8 +244,6 @@ const pageTable = (left: Cell[], right: Cell[], look: Look) =>
 // Google Docs sets every table column on whole pixels; LibreOffice needs them so already.
 const columnsOf = (widths: number[], look: Look) =>
   look.pixels ? widths.map(width => Math.round(width / PIXEL) * PIXEL) : widths;
-
-const shadedLine = { type: ShadingType.CLEAR, fill: COLOR.line, color: 'auto' };
 
 /**
  * The two columns of a timeline's rail; the line is the right border of the first.

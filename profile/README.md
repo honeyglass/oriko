@@ -26,6 +26,8 @@ refused once it names a block or an item the master no longer holds.
 - `list.ts`: lists the profiles with their CV and says whether each fits its pages.
 - `list.schema.ts`: one profile of that list: its name and CV, and whether it fits.
 - `issues.ts`: the refusal of a `profile set` that names no field of a profile, only its name.
+- `limits.ts`: the fields of the input of `profile set` that an issue of the profile itself
+  stands at.
 
 ## Example
 

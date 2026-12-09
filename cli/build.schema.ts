@@ -2,7 +2,6 @@
  * The input of `oriko preview` and `oriko build` on adx, and the answer of preview.
  *
  * INPUT, OUTPUT: the schemas of each command, by the command's name.
- * STYLES: the looks a file may take, which `--style` names.
  *
  * Both take `--credits`; build writes its file through the root `work`, inside the working
  * directory.
@@ -13,8 +12,7 @@ import { z } from 'zod';
 import { multiline, outFile } from '../core/adx.ts';
 import { work } from '../core/home.ts';
 import { PDF_LIMITS } from '../pdf/limits.ts';
-
-export const STYLES = ['classic', 'terminal'] as const;
+import { STYLES } from './limits.ts';
 
 const credits = z
   .boolean()

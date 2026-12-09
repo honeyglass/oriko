@@ -28,7 +28,9 @@ can be anything.
 - `issues.ts`: the problems `oriko read` reports itself, each with a hint on what to do next; a
   file or a link that cannot be read is reported by adx.
 - `limits.ts`: the limits on a Word file's unpacked text, and on the redirects and time of a
-  download.
+  download; where a source file may lie and what it may hold; the messages for a document of a
+  kind oriko does not read and for notes past their limit; and the lists of what `text.ts`,
+  `docx.ts` and `html.ts` read of a document.
 - `sources.ts`: reads every source of one call, a file or a link, through adx, and turns it into
   text, or names every problem it meets in reading them at once; it declares the open web for adx.
 

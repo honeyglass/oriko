@@ -13,7 +13,7 @@
  */
 import { UNSAFE_CHAR } from '@honeyglass/utils/ts';
 import { z } from 'zod';
-import { CV_LIMITS, ICONS } from './cv.limits.ts';
+import { CV_LIMITS, ICONS, fixed } from './limits.ts';
 
 const isVisibleLine = (value: string) => value.trim() !== '' && UNSAFE_CHAR.test(value) === false;
 
@@ -77,7 +77,6 @@ export const Block = z.discriminatedUnion('kind', [Job, Rated, List, Entries]);
 export type Block = z.output<typeof Block>;
 
 // In a patch, null removes an optional field. The id and the kind of a block never change.
-const fixed = { id: true, kind: true } as const;
 const removable = { page: page.nullable(), hidden: z.boolean().nullable() };
 const untitled = { ...removable, title: text.nullable() };
 export const PATCH = {

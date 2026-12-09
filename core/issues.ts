@@ -21,7 +21,7 @@
 import { atField, code, issueAnswer } from './adx.ts';
 import type { Issue } from './adx.ts';
 import { Block, Master, Profile } from './cv.schema.ts';
-import { FILE_LIMITS } from './files.limits.ts';
+import { FILE_LIMITS } from './limits.ts';
 import { schemaIssue } from './issues.schema.ts';
 
 export type Issues<F extends string> = [Issue<F>, ...Issue<F>[]];

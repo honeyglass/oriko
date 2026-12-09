@@ -25,7 +25,7 @@ import type { File, Root } from './adx.ts';
 import { check } from './check.ts';
 import { Profile } from './cv.schema.ts';
 import type { Master } from './cv.schema.ts';
-import { FILE_LIMITS } from './files.limits.ts';
+import { FILE_LIMITS } from './limits.ts';
 import { cvFile, cvNames, home, profileFile } from './home.ts';
 import { schemaIssues } from './issues.schema.ts';
 import {

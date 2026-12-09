@@ -17,7 +17,7 @@ import { docxText } from './docx.ts';
 import { htmlText } from './html.ts';
 import * as issue from './issues.ts';
 import type { Role, Source } from './issues.ts';
-import { READ_LIMITS } from './limits.ts';
+import { HTML_START, NO_KIND, READ_LIMITS } from './limits.ts';
 import { pdfText } from './pdf.ts';
 
 export type Kind = 'pdf' | 'docx' | 'html' | 'text';
@@ -41,8 +41,6 @@ export async function textOf(bytes: Uint8Array, source: Source): Promise<Read | 
   }
   return { kind: raw.kind, text, replaced };
 }
-
-const NO_KIND = 'The document is no PDF, Word file, HTML page or UTF-8 text';
 
 const unreadable = (source: Source, kind: string) =>
   issue.atSource(issue.unreadable, source, `The ${kind} is broken, encrypted or cannot be opened`);
@@ -88,6 +86,3 @@ function utf8(bytes: Buffer) {
   const decoded = trySync$(() => decoder.decode(bytes));
   return decoded.error === null ? decoded.data : null;
 }
-
-// A page whose first element is html, after an optional XML declaration and comments.
-const HTML_START = /^\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*<(?:!doctype\s+html|html)[\s>]/i;

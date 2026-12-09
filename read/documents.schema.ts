@@ -12,18 +12,10 @@
  */
 import { z } from 'zod';
 import { inFile } from '../core/adx.ts';
-import { FILE_LIMITS } from '../core/files.limits.ts';
 import { files, here } from '../core/home.ts';
 import { cv } from '../core/options.schema.ts';
-import { READ_LIMITS } from './limits.ts';
+import { SOURCE_LIMITS, SOURCE_PATHS } from './limits.ts';
 import { web } from './sources.ts';
-
-// Where a source file may lie, as for the picture of photo set.
-const SOURCE_PATHS =
-  'a relative path starts at the working directory, an absolute one lies there or below the directory of --files, the home directory by default';
-
-// What each source may hold, so the schema names the limits before a call meets one.
-const SOURCE_LIMITS = `at most ${FILE_LIMITS.readBytes} bytes, the text of a Word file at most ${READ_LIMITS.documentBytes} bytes, a download at most ${READ_LIMITS.redirects} redirects and ${READ_LIMITS.downloadTimeout / 1000} seconds a try`;
 
 export const Input = z.object({
   posting: inFile([here, files], { label: 'posting', remote: web })

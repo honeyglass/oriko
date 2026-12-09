@@ -11,28 +11,21 @@
  *
  * @example io.write(preview(cv, plan));
  */
-import { REPOSITORY } from './credits.ts';
-import { CV_LIMITS } from '../core/cv.limits.ts';
 import type { Block, Master } from '../core/cv.schema.ts';
+import { CV_LIMITS } from '../core/limits.ts';
 import type { Column, Placed, Plan } from '../core/place.schema.ts';
-
-const LEFT = 52;
-const RIGHT = 25;
-const DOTS = CV_LIMITS.level + 1;
-/** The cells of a fill bar; one cell is a tenth of a column. */
-const BAR = 10;
-/** Where the photo stands: Oriko, the mascot of the logo, since the terminal shows no picture. */
-const FACE = [
-  '  ╭───────┐ ',
-  '  │       └┐',
-  '  │ ●   ●  │',
-  '  │•  ◡   •│',
-  '  │ ── ─── │',
-  '  ╰────────╯',
-];
-const FACE_WIDTH = 12;
-/** The rows of the name block of page 1, with a blank row above and one below it. */
-const NAME_ROWS = FACE.length + 2;
+import {
+  BAR,
+  DOTS,
+  FACE,
+  FACE_WIDTH,
+  FRAME_LINES,
+  INDENT,
+  LEFT,
+  NAME_ROWS,
+  REPOSITORY,
+  RIGHT,
+} from './limits.ts';
 
 /**
  * @param cv - a checked CV
@@ -62,9 +55,6 @@ export function sheets(cv: Master, plan: Plan, height = 0) {
     return sheet(title, left, [...gap, ...rightLines(cv, page.right, index)], fill, height);
   });
 }
-
-/** The lines of a sheet around its rows: the top edge, and the fill bars with their two edges. */
-const FRAME_LINES = 4;
 
 // One page as a sheet: a frame, the two columns, and below them how full each column is.
 function sheet(title: string, left: string[], right: string[], fill: string, height: number) {
@@ -204,9 +194,6 @@ function blockLines(cv: Master, placed: Placed) {
   const items = content(block, RIGHT - INDENT.length).map(line => `${INDENT}${line}`);
   return [...heading, ...wrap(block.title, RIGHT), ...items, ''];
 }
-
-/** The items of a group with a title stand this far in, below the title. */
-const INDENT = '  ';
 
 function content(block: Exclude<Block, { kind: 'job' }>, width: number) {
   switch (block.kind) {

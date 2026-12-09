@@ -16,14 +16,9 @@ nothing from the other folders, so every feature can rely on it.
 
 - `cv.schema.ts`: describes the schema of a CV, a profile and every kind of block, and refuses a
   text with hidden characters.
-- `cv.limits.ts`: lists the four block kinds, the column each one sits in, the contact icons and
-  the largest sizes a CV may have.
 - `check.ts`: checks a CV and its profile, applies the profile, and gives back the CV to build or
   the list of problems.
-- `files.limits.ts`: sets how large the JSON input, a photo, and a posting, notes or an old CV may
-  be.
-- `metrics.ts`: holds every distance of the page, so the estimate and the finished file use the
-  same numbers.
+- `metrics.ts`: turns a length of a .docx into pt, the unit the estimate and the page plan count in.
 - `measure.ts`: estimates how tall a block is from its text alone.
 - `zip.ts`: makes a finished .docx the same bytes for the same input, and sets the photo line so
   Google Docs lays it out right.
@@ -53,6 +48,12 @@ nothing from the other folders, so every feature can rely on it.
   the blocks of one CV, the values of `--block`, or refuses with what keeps that CV from being read.
 - `adx.ts`: the one place where the toolkit `@honeyglass/adx` enters oriko: every other file of
   the code takes adx from here, and only the tests import it directly.
+- `limits.ts`: the block kinds of a CV, the column each one sits in, the contact icons and the
+  largest sizes a CV may have; the fields of a job that state a fact, and those of a block a patch
+  never changes; how large the JSON input, a photo, and a posting, notes or an old CV may be; every
+  distance of the page and the DXA of one pt, so the estimate and the finished file use the same
+  numbers; the font widths of the estimate, and the parts of a .docx the last pass rewrites, with
+  the one date it gives them.
 
 ## Example
 

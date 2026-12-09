@@ -14,14 +14,10 @@ import jpeg from 'jpeg-js';
 import { PNG } from 'pngjs';
 import type { Issues } from '../core/issues.ts';
 import * as issue from './issues.ts';
+import { PHOTO_SIDE, SAMPLES } from './limits.ts';
 
 type Pixels = { width: number; height: number; data: Uint8Array };
 type Area = { left: number; top: number; right: number; bottom: number };
-
-/** The edge of a stored photo in pixels: about 360 dpi at the size the photo has on the page. */
-const PHOTO_SIDE = 600;
-/** Samples per axis and pixel, so the edge of the circle is smooth. */
-const SAMPLES = 4;
 
 // A JPEG starts with FF D8; everything else goes to the PNG reader, which refuses what is no PNG.
 function decoded(photo: Uint8Array): Pixels {

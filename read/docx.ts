@@ -10,9 +10,7 @@
  */
 import { $try } from '@honeyglass/utils/ts';
 import JSZip from 'jszip';
-import { READ_LIMITS } from './limits.ts';
-
-const DOCUMENT = 'word/document.xml';
+import { DOCUMENT, ENTITIES, READ_LIMITS, TOKEN } from './limits.ts';
 
 type DocxText =
   { text: string; problem: null } | { text: null; problem: 'broken' | 'no-word' | 'too-large' };
@@ -52,9 +50,6 @@ function unpacked(entry: JSZip.JSZipObject, limit: number) {
   });
 }
 
-// A text run, a tab, a line break or the end of a paragraph; nothing else of the XML counts.
-const TOKEN = /<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\/>|<w:br\/>|<\/w:p>/g;
-
 function paragraphs(xml: string) {
   let text = '';
   for (const match of xml.matchAll(TOKEN)) {
@@ -66,8 +61,6 @@ function paragraphs(xml: string) {
 }
 
 // The five entities XML names, and character references; any other '&' stays as it is.
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-
 const decoded = (run: string) =>
   run.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (whole, name: string) => {
     if (name.startsWith('#x') || name.startsWith('#X'))

@@ -16,7 +16,7 @@
  * @example const { exitCode, stdout } = await run(oriko, ['photo', 'set', '--file', 'me.png'], { cwd });
  */
 import type { File } from '../core/adx.ts';
-import { FILE_LIMITS } from '../core/files.limits.ts';
+import { FILE_LIMITS } from '../core/limits.ts';
 import { cvFile, cvNames, home, profileFile } from '../core/home.ts';
 import type { Issues, Stored } from '../core/issues.ts';
 import { chosenName, noStoredCv, parseStored } from '../core/load.ts';

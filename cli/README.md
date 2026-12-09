@@ -18,8 +18,7 @@ for the PDF.
 
 - `build.ts`: runs `preview` and `build` on adx, which need the page plan, a style and maybe the
   PDF; `build` writes its file inside the working directory.
-- `build.schema.ts`: the input of `preview` and `build`, the answer of `preview`, and the looks
-  `--style` names.
+- `build.schema.ts`: the input of `preview` and `build`, and the answer of `preview`.
 - `oriko.ts`: the tool on adx: its name, its skill, its directories, the open web as its one remote,
   the table of its commands, and the first steps of `oriko` alone, which follow what the data
   directory holds.
@@ -31,6 +30,7 @@ for the PDF.
   profile that leaves the CV fitting its pages, and `profile set`, `show` or `init` after `read`.
 - `hints.ts`: names the command of `cv/` that helps with a refusal every feature raises: `init`
   for `NO_CV`, `cvs` for `UNKNOWN_CV`, and `show` with the block ids for `UNKNOWN_BLOCK`.
+- `limits.ts`: the looks `--style` names, and the extensions of the files `build` writes.
 
 ## Example
 

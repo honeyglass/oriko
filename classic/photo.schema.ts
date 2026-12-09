@@ -7,7 +7,7 @@
  */
 import { z } from 'zod';
 import { inFile } from '../core/adx.ts';
-import { FILE_LIMITS } from '../core/files.limits.ts';
+import { FILE_LIMITS } from '../core/limits.ts';
 import { here, files as named } from '../core/home.ts';
 
 export const Input = z.object({

@@ -12,7 +12,7 @@
  * @example const input = INPUT['block move'];
  */
 import { z } from 'zod';
-import { CV_LIMITS } from '../core/cv.limits.ts';
+import { CV_LIMITS } from '../core/limits.ts';
 import { Block, ContactItem, Id, Language, Page, Text } from '../core/cv.schema.ts';
 
 const index = z.int().min(0).max(CV_LIMITS.items);

@@ -13,6 +13,7 @@ What each mark of the sheets means: [Terminal preview](../docs/terminal-preview.
 - `sheets.ts`: draws each page of the CV as a framed sheet of text, as `oriko preview` shows it.
 - `docx.ts`: puts the same sheets into a Word file, one sheet per A4 page, in the font Fira Code.
 - `credits.ts`: adds a short note to the last page that the CV was made with oriko, and by whom.
+- `limits.ts`: where oriko lives, and the widths, rows, font and page edges of the terminal look.
 
 ## Example
 

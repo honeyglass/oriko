@@ -9,7 +9,7 @@
  *
  * @example const { exitCode, stdout } = await run(oriko, ['profile', 'show', '--profile', 'acme']);
  */
-import { FILE_LIMITS } from '../core/files.limits.ts';
+import { FILE_LIMITS } from '../core/limits.ts';
 import { home, postingFile, profileFile } from '../core/home.ts';
 import { parseStored } from '../core/load.ts';
 import { read } from '../core/options.ts';

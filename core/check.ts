@@ -7,12 +7,12 @@
  * @example const cv = check(JSON.parse(masterText), JSON.parse(profileText));
  */
 import { shown } from '@honeyglass/utils/ts';
-import { COLUMN } from './cv.limits.ts';
 import { Block, Master, PATCH, Profile } from './cv.schema.ts';
 import { schemaIssues } from './issues.schema.ts';
 import * as issue from './issues.ts';
 import { FILE, hasIssues } from './issues.ts';
 import type { Found, Issues } from './issues.ts';
+import { COLUMN, JOB_FACTS } from './limits.ts';
 
 type Rated = Extract<Block, { kind: 'rated' }>;
 type Entries = Extract<Block, { kind: 'entries' }>;
@@ -101,9 +101,6 @@ const unknownBlock = (id: string, ...at: string[]) =>
 function changedFacts(master: Block[], blocks: Block[]) {
   return master.flatMap((block, index) => blockFacts(block, blocks[index]));
 }
-
-/** The fields of a job that state a fact, unlike its bullets, which a profile may reword. */
-const JOB_FACTS = ['from', 'to', 'employer', 'title', 'place'] as const;
 
 function blockFacts(block: Block, result: Block | undefined): Found[] {
   if (block.kind === 'job' && result?.kind === 'job')

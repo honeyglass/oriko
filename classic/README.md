@@ -27,6 +27,10 @@ not one step, and when the second fails, the answer says that the photo is alrea
 - `images.ts`: makes the square photo `photo set` stores from the picture it names, and makes the
   round photo and the plain color bar of the file.
 - `issues.ts`: the error of a picture or a stored photo that is no PNG or JPEG.
+- `limits.ts`: the colors, fonts and sizes of the classic look; a cell without margins, a border
+  and a cell without one, the borders of a timeline's rail and the shading of its line; the values
+  where Google Docs and LibreOffice set it apart; the message for a photo that is no picture; and
+  the size of a stored photo.
 
 ## Example
 

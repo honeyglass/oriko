@@ -17,7 +17,7 @@ import { shown } from '@honeyglass/utils/ts';
 import { check } from '../core/adx.ts';
 import type { Field, Issue } from '../core/adx.ts';
 import { check as checkCv, laidOver } from '../core/check.ts';
-import { COLUMN } from '../core/cv.limits.ts';
+import { COLUMN } from '../core/limits.ts';
 import { Block, ContactItem, ITEM, ITEM_PATCH, Item, Master, PATCH } from '../core/cv.schema.ts';
 import { below, placedIn, unknownBlock } from '../core/issues.ts';
 import type { Found, Issues } from '../core/issues.ts';

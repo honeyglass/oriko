@@ -16,7 +16,7 @@
 import { $try } from '@honeyglass/utils/ts';
 import { Refused, atField, remote } from '../core/adx.ts';
 import type { File, Issue, RemoteFile } from '../core/adx.ts';
-import { FILE_LIMITS } from '../core/files.limits.ts';
+import { FILE_LIMITS } from '../core/limits.ts';
 import type { Issues, Path } from '../core/issues.ts';
 import type { Role, Source } from './issues.ts';
 import { READ_LIMITS } from './limits.ts';

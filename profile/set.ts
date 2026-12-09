@@ -17,7 +17,7 @@ import { Refused, existing, schema } from '../core/adx.ts';
 import type { File, Issue } from '../core/adx.ts';
 import { check } from '../core/check.ts';
 import { Profile } from '../core/cv.schema.ts';
-import { FILE_LIMITS } from '../core/files.limits.ts';
+import { FILE_LIMITS } from '../core/limits.ts';
 import { profileFile, profileNames } from '../core/home.ts';
 import { below, oversized, placedEach, placedIn, within } from '../core/issues.ts';
 import type { Found, Stored } from '../core/issues.ts';
@@ -26,6 +26,7 @@ import { effect } from '../core/options.ts';
 import { fileOf, fit } from '../core/place.ts';
 import * as lists from '../core/sources.ts';
 import * as issue from './issues.ts';
+import { OWN } from './limits.ts';
 import { Input } from './set.schema.ts';
 
 export const set = effect({
@@ -59,9 +60,6 @@ const nothingToStore = () =>
   issue.nothingToStore
     .issue('The call names no field of the profile, only its name')
     .command(schema.step('profile set'));
-
-/** The fields of the input a profile's own issue stands at; `cv` names the CV, whose issues lie below it. */
-const OWN = ['person', 'order', 'blocks'] as const;
 
 /**
  * The profile is the input here, so an issue it causes stands at its own field, such as

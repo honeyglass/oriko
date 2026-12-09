@@ -15,7 +15,7 @@ import { shown } from '@honeyglass/utils/ts';
 import { render, shippedIcons } from '../classic/docx.ts';
 import type { Engine } from '../classic/docx.ts';
 import { step } from '../core/adx.ts';
-import { FILE_LIMITS } from '../core/files.limits.ts';
+import { FILE_LIMITS } from '../core/limits.ts';
 import { home } from '../core/home.ts';
 import { FILE } from '../core/issues.ts';
 import type { Issues, Stored } from '../core/issues.ts';
@@ -29,10 +29,9 @@ import { withCredits } from '../terminal/credits.ts';
 import { renderTerminal } from '../terminal/docx.ts';
 import { preview as drawn } from '../terminal/sheets.ts';
 import { INPUT, OUTPUT } from './build.schema.ts';
-import type { STYLES } from './build.schema.ts';
 import * as issue from './issues.ts';
-
-const OUTPUTS = ['.docx', '.pdf'];
+import { OUTPUTS } from './limits.ts';
+import type { STYLES } from './limits.ts';
 
 export const preview = read({
   description: 'draws the pages in the terminal',

@@ -12,88 +12,17 @@
  * @example const lines = lineCount('Angular, React, Signals', 157);
  */
 import type { Block, Master } from './cv.schema.ts';
-import { LINE, SPACE, WIDTH, pt } from './metrics.ts';
-
-/** Advance widths of Open Sans Regular, in thousandths of the font size. */
-const GLYPH: Record<string, number> = {
-  ' ': 260,
-  a: 556,
-  b: 613,
-  c: 476,
-  d: 613,
-  e: 562,
-  f: 339,
-  g: 548,
-  h: 614,
-  i: 253,
-  j: 253,
-  k: 525,
-  l: 253,
-  m: 930,
-  n: 614,
-  o: 604,
-  p: 613,
-  q: 613,
-  r: 408,
-  s: 477,
-  t: 353,
-  u: 614,
-  v: 501,
-  w: 778,
-  x: 524,
-  y: 504,
-  z: 468,
-  A: 633,
-  B: 648,
-  C: 631,
-  D: 729,
-  E: 556,
-  F: 516,
-  G: 728,
-  H: 739,
-  I: 279,
-  J: 267,
-  K: 614,
-  L: 519,
-  M: 903,
-  N: 754,
-  O: 779,
-  P: 602,
-  Q: 779,
-  R: 618,
-  S: 549,
-  T: 553,
-  U: 728,
-  V: 595,
-  W: 926,
-  X: 577,
-  Y: 560,
-  Z: 571,
-  0: 571,
-  1: 571,
-  2: 571,
-  3: 571,
-  4: 571,
-  5: 571,
-  6: 571,
-  7: 571,
-  8: 571,
-  9: 571,
-  ',': 245,
-  '.': 266,
-  ':': 266,
-  ';': 266,
-  '-': 322,
-  '/': 367,
-  '(': 296,
-  ')': 296,
-  '&': 729,
-  '+': 571,
-};
-/** Wider than most letters, so an unknown character never makes a text look shorter than it is. */
-const UNKNOWN_GLYPH = 650;
-const WEIGHT = { regular: 1, bold: 1.07, light: 0.97 } as const;
-const FONT_SIZE = 10;
+import {
+  FONT_SIZE,
+  GLYPH,
+  LINE,
+  ROLE_FONT_SIZE,
+  SPACE,
+  UNKNOWN_GLYPH,
+  WEIGHT,
+  WIDTH,
+} from './limits.ts';
+import { pt } from './metrics.ts';
 
 const TEXT_WIDTH = pt(WIDTH.right - WIDTH.indent - WIDTH.textRight);
 const RATED_NAME_WIDTH = pt(WIDTH.ratedName - WIDTH.indent);
@@ -198,8 +127,6 @@ export const spacedRole = (role: string) =>
     .split(' ')
     .map(word => [...word].join(' '))
     .join('    ');
-
-const ROLE_FONT_SIZE = 8;
 
 /**
  * Every letter of the spaced role is a word, so a role too wide breaks inside a word.

@@ -9,12 +9,7 @@
  * @example const bytes = await stable(await Packer.toBuffer(document));
  */
 import JSZip from 'jszip';
-
-/** One date for every entry and for the document properties, so no build time enters the file. */
-const EPOCH = new Date('2000-01-01T00:00:00Z');
-const DOCUMENT = 'word/document.xml';
-const RELATIONS = 'word/_rels/document.xml.rels';
-const PROPERTIES = 'docProps/core.xml';
+import { DOCUMENT, EPOCH, PROPERTIES, RELATIONS } from './limits.ts';
 
 /**
  * @param docx - the bytes the docx library wrote

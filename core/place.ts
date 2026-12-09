@@ -16,14 +16,14 @@
 import { shown } from '@honeyglass/utils/ts';
 import { issueAnswer } from './adx.ts';
 import { check } from './check.ts';
-import { COLUMN } from './cv.limits.ts';
 import type { Block, Master } from './cv.schema.ts';
 import * as issue from './issues.ts';
 import { FILE, below, hasIssues, placedEach, within } from './issues.ts';
 import type { Found, Issues, Stored } from './issues.ts';
+import { COLUMN, COLUMN_HEIGHT, DXA_PER_PT, LEFT_START, LINE, SPACE } from './limits.ts';
 import type { Checked } from './load.ts';
 import { blockHeight, contactHeight, roleLines } from './measure.ts';
-import { COLUMN_HEIGHT, LEFT_START, LINE, SPACE, pt } from './metrics.ts';
+import { pt } from './metrics.ts';
 import type { Column, Heading, Placed, Plan } from './place.schema.ts';
 
 /**
@@ -193,8 +193,6 @@ function belowContact(cv: Master) {
   const gap = Math.round((leftHeading - contactHeight(cv.contact)) * DXA_PER_PT);
   return Math.max(SPACE.sectionGap, gap);
 }
-
-const DXA_PER_PT = 20;
 
 // A titled group sits as far below its heading as a job below its own, so the two first lines
 // of a page stand level. An untitled block keeps the distance to its content.

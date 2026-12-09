@@ -15,7 +15,7 @@
 import { check, existing, schema } from '../core/adx.ts';
 import type { File, FileWriter } from '../core/adx.ts';
 import { Id } from '../core/cv.schema.ts';
-import { FILE_LIMITS } from '../core/files.limits.ts';
+import { FILE_LIMITS } from '../core/limits.ts';
 import { cvFile, cvNames, home, postingFile, profileNames } from '../core/home.ts';
 import type { Issues, Stored } from '../core/issues.ts';
 import { chosenName, cvField, noStoredCv, profileCvOf } from '../core/load.ts';
@@ -24,6 +24,7 @@ import * as lists from '../core/sources.ts';
 import { cleanText } from './clean.ts';
 import { Input } from './documents.schema.ts';
 import * as issue from './issues.ts';
+import { notesTooLarge } from './limits.ts';
 import { documentsOf } from './sources.ts';
 import type { Document } from './sources.ts';
 
@@ -87,8 +88,6 @@ export const read = effect({
     };
   },
 });
-
-const notesTooLarge = `The input is larger than ${FILE_LIMITS.readBytes} bytes`;
 
 /**
  * Notes go to the CV the profile names, so a --cv that differs is refused, as for every command.

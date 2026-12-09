@@ -12,7 +12,7 @@
  */
 import { shown } from '@honeyglass/utils/ts';
 import type { Step } from '../core/adx.ts';
-import { COLUMN } from '../core/cv.limits.ts';
+import { COLUMN } from '../core/limits.ts';
 import type { Block } from '../core/cv.schema.ts';
 import { unknownBlock } from '../core/issues.ts';
 import { shownCv } from '../core/load.ts';

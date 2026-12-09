@@ -3,9 +3,9 @@
  *
  * htmlText: the posting a page states as JSON-LD, else the text of the page's listed elements.
  *
- * Only the text of elements on the lists below is kept. Any other element goes with all it holds,
- * whether a script, a style, a menu or an element nobody planned for, so nothing a page hides
- * between its tags reaches the text.
+ * Only the text of elements on the lists in limits.ts is kept. Any other element goes with all it
+ * holds, whether a script, a style, a menu or an element nobody planned for, so nothing a page
+ * hides between its tags reaches the text.
  *
  * @example const markdown = htmlText(html);
  */
@@ -13,59 +13,10 @@ import { trySync$ } from '@honeyglass/utils/ts';
 import { parse } from 'parse5';
 import type { DefaultTreeAdapterMap } from 'parse5';
 import { JobPosting } from './html.schema.ts';
+import { BLOCKS, HEADINGS, INLINE, ROOTS } from './limits.ts';
 
 type Node = DefaultTreeAdapterMap['childNode'];
 type Element = DefaultTreeAdapterMap['element'];
-
-// Elements whose content is kept: as a block of its own, inside a line, or only passed through.
-const BLOCKS = new Set([
-  'main',
-  'article',
-  'section',
-  'header',
-  'div',
-  'p',
-  'blockquote',
-  'figure',
-  'figcaption',
-  'address',
-  'details',
-  'summary',
-  'table',
-  'thead',
-  'tbody',
-  'tfoot',
-  'tr',
-  'ul',
-  'ol',
-  'dl',
-  'dt',
-  'dd',
-]);
-const INLINE = new Set([
-  'a',
-  'span',
-  'strong',
-  'b',
-  'em',
-  'i',
-  'u',
-  'small',
-  'mark',
-  'time',
-  'abbr',
-  'code',
-  'sub',
-  'sup',
-  's',
-  'del',
-  'ins',
-  'q',
-  'cite',
-  'label',
-]);
-const ROOTS = new Set(['html', 'body']);
-const HEADINGS: Record<string, number> = { h1: 1, h2: 2, h3: 3, h4: 4, h5: 5, h6: 6 };
 
 /**
  * @param html - the page
