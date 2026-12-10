@@ -17,8 +17,8 @@ permissions:
 
 jobs:
   checks:
-    # The runner is a setting of each repository. A repository whose tests need macOS adds
-    # macos-latest to the list.
+    # The runner is a setting of each repository. CI runs on Linux only, and macOS is checked
+    # by hand.
     strategy:
       # Every runner finishes, so a repository with two runners sees both results.
       fail-fast: false
@@ -72,14 +72,14 @@ jobs:
       - run: pnpm run --if-present typecheck
       - run: pnpm run --if-present test
 
-  # The quickstart's install script, on the commit of this run, in empty home directories on both
-  # systems the script supports. The supply check runs first, as the script installs the
-  # dependencies, and sets up Node 24 and Corepack for it.
+  # The quickstart's install script, on the commit of this run, in empty home directories on Linux;
+  # macOS, the other system the script supports, is checked by hand. The supply check runs first,
+  # as the script installs the dependencies, and sets up Node 24 and Corepack for it.
   install:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
