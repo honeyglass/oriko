@@ -29,7 +29,7 @@
     "@honeyglass/utils": "github:honeyglass/utils#a6c8b941393ba0831b2909a54dae0a59d40f50bf",
     "docx": "9.16.2",
     "fast-png": "8.0.0",
-    "fflate": "0.8.3",
+    "fflate": "0.8.4",
     "jpeg-js": "0.4.4",
     "jszip": "3.10.2",
     "parse5": "8.1.1",
@@ -40,7 +40,7 @@
   "devDependencies": {
     "@types/node": "24.19.4",
     "@types/pngjs": "6.0.5",
-    "lint-staged": "17.6.3",
+    "lint-staged": "17.7.0",
     "micromark": "4.0.3",
     "micromark-extension-gfm": "3.0.0",
     "prettier": "3.10.2",
