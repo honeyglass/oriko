@@ -41,7 +41,6 @@ Open work on oriko, the CLI and its skill.
 - [ ] #23 Add ACCESSIBILITY.md: accessibility goals of oriko and its CVs, known barriers, and how to report one (added 2026-11-19)
 - [ ] #24 Add .github/FUNDING.yml, which shows a sponsor button on the repository (added 2026-11-19)
 - [ ] #25 Add discussion category forms in .github/DISCUSSION_TEMPLATE/, once GitHub Discussions is turned on for oriko (added 2026-11-19)
-- [ ] #26 Add .github/VULNERABILITY_REPORT.yml, a form for private vulnerability reports beside SECURITY.md (added 2026-11-19)
 
 ## Skills
 
