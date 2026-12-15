@@ -188,7 +188,7 @@ install script and the agents oriko works with: [Compatibility](docs/compatibili
 
 - 🧩 **[Agentic meets deterministic](https://github.com/honeyglass/skills/blob/main/adx/cli/README.md#agentic-meets-deterministic)**: the agent judges, the CLI
   checks every step, and the skill fixes the order.
-- 🛡️ **[Safe dependencies](SECURITY.md)**: packages only from an allow list, at least three days
+- 🛡️ **[Safe dependencies](https://github.com/honeyglass/actions/blob/main/SECURITY.md#the-install)**: packages only from an allow list, at least three days
   old, and none may run programs while it installs.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="brand/icons/package-dark.svg"><img src="brand/icons/package.svg" width="24" height="24" alt=""></picture> Built with
