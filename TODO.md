@@ -1,7 +1,7 @@
 # TODO
 
 Open work on oriko, the CLI and its skill.
-<!-- last item number: 43 -->
+<!-- last item number: 44 -->
 
 ## Next
 
@@ -32,6 +32,8 @@ Open work on oriko, the CLI and its skill.
       'adx-workarounds.md', 'adx-gaps.md'
 - [ ] #42 Re-pin @honeyglass/adx to the commit that holds adx's follow-up packages (adx TODO #47 to #52), and give the root `assets` the file URL that adx #52 lets `root` take, `root('assets', new URL('../assets', import.meta.url), …)`, in place of the path core/home.ts makes from it by hand, which holds only on POSIX; a package of its own: a worker, one review round and the coordinator's checks (added 2026-12-10)
       'package.json', 'pnpm-lock.yaml', 'core/home.ts'
+- [ ] #44 Make oriko work with the adx that the plan of 2026-12-17 builds (one answer of seven fields, `issues[].next`, `--cursor`, one `after`, a message on every issue, no `check` field, the nested effect, the smaller changes of the author API): re-pin @honeyglass/adx to the commit that ends the plan and bring oriko's commands, tests and notes to it; the plan's index says what each stage breaks for a tool; after that plan is built (the person, 2026-12-18) (added 2026-12-18)
+      '~/.claude/notes/adx-mcp-code-mode/2026-12-17-plan-index.md', 'package.json', 'pnpm-lock.yaml'
 
 ## Community
 
