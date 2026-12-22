@@ -2,9 +2,10 @@
 # @file install.sh
 # @brief Installs oriko, its command and its agent skill; run it again to update.
 # @description Clones oriko into ~/.local/share/oriko, installs its dependencies with the pnpm
-# that package.json pins and links the command oriko into ~/.local/bin. The skill comes from the
-# skills CLI behind skills.sh; --no-skill leaves it out. A PDF needs LibreOffice: the script says
-# how to get it, and --pdf installs it too. The script never replaces a file it did not write.
+# that package.json pins and links the command oriko into ~/.local/bin and the skill into
+# ~/.claude/skills, where Claude Code reads it; --no-skill leaves the skill out. A PDF needs
+# LibreOffice: the script says how to get it, and --pdf installs it too. The script never replaces
+# a file it did not write.
 #
 # @example curl -fsSL https://raw.githubusercontent.com/honeyglass/oriko/main/install.sh | sh
 # @example curl -fsSL https://raw.githubusercontent.com/honeyglass/oriko/main/install.sh | sh -s -- --no-skill
@@ -15,8 +16,6 @@ set -eu
 REPOSITORY="${ORIKO_REPOSITORY:-https://github.com/honeyglass/oriko.git}"
 DIR="${XDG_DATA_HOME:-$HOME/.local/share}/oriko"
 BIN_DIR="$HOME/.local/bin"
-# The skills CLI of skills.sh, pinned to a version at least three days old.
-SKILLS_CLI='skills@1.8.1'
 
 # The whole script sits in functions, and main runs last: a download cut short runs nothing.
 main() {
@@ -35,7 +34,7 @@ main() {
   link "$DIR/bin/oriko.ts" "$BIN_DIR/oriko" 'command'
   "$BIN_DIR/oriko" schema >/dev/null || fail "oriko does not start; see the output above. Nothing else was changed."
   say "installed in $DIR"
-  if [ "$with_skill" = yes ]; then install_skill; fi
+  if [ "$with_skill" = yes ]; then link "$DIR/.claude/skills/oriko" "$HOME/.claude/skills/oriko" 'skill'; fi
   pdf_support "$with_pdf"
   path_hint
 }
@@ -79,18 +78,6 @@ install_dependencies() {
   fi
   need_command pnpm
   (cd "$DIR" && pnpm install --frozen-lockfile --prod)
-}
-
-# The skills CLI installs the skill for every agent it finds, Claude Code among them, and a later
-# run updates it. With ORIKO_REPOSITORY it installs the skill of that copy instead of GitHub's.
-# --skill oriko takes only oriko's skill; without it, -y adds every skill the repository holds.
-install_skill() {
-  need_command npx
-  source='honeyglass/oriko'
-  if [ -n "${ORIKO_REPOSITORY:-}" ]; then source="$DIR"; fi
-  say "adding the skill with the skills CLI of skills.sh ($SKILLS_CLI)"
-  npx --yes "$SKILLS_CLI" add "$source" --skill oriko -g -y ||
-    fail "the skills CLI could not add the skill; the command oriko works. Add the skill later with: npx skills add honeyglass/oriko --skill oriko -g -y"
 }
 
 # A link that already points at oriko stays; anything else at that path is the user's and stays too.

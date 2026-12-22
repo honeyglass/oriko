@@ -9,7 +9,6 @@
 
 [Quickstart](#-quickstart) · [Docs](#-docs) · [Examples](docs/examples.md) · [CLI](docs/cli.md) · [Report an issue](https://github.com/honeyglass/oriko/issues)
 
-[![skills.sh](https://skills.sh/b/honeyglass/oriko?label=skills.sh&labelColor=2b2d42&color=5cc9a7)](https://skills.sh/honeyglass/oriko)
 ![Agent Driven](https://img.shields.io/badge/Agent_Driven-purple.svg)
 ![Version](https://img.shields.io/github/package-json/v/honeyglass/oriko?label=version&color=blue)
 ![License](https://img.shields.io/github/license/honeyglass/oriko?color=green)
@@ -49,9 +48,8 @@ curl -fsSL https://raw.githubusercontent.com/honeyglass/oriko/main/install.sh | 
 # The same with the PDF, without Google Docs: also installs LibreOffice
 curl -fsSL https://raw.githubusercontent.com/honeyglass/oriko/main/install.sh | sh -s -- --pdf
 
-# The command and the skill separately
+# The command without the agent skill
 curl -fsSL https://raw.githubusercontent.com/honeyglass/oriko/main/install.sh | sh -s -- --no-skill
-npx skills add honeyglass/oriko --skill oriko -g -y
 
 # By hand, from a clone
 git clone https://github.com/honeyglass/oriko.git
@@ -60,8 +58,8 @@ pnpm install --frozen-lockfile
 node bin/oriko.ts schema
 ```
 
-The script installs the command `oriko` and then the agent skill, for Claude Code and every other
-agent it finds. For the skill it runs the [skills CLI](https://www.skills.sh/) behind skills.sh.
+The script installs the command `oriko` and links the agent skill into `~/.claude/skills/oriko`,
+where Claude Code finds it.
 
 oriko always writes the Word file for Google Docs. With [LibreOffice](https://www.libreoffice.org)
 it writes the PDF too, the page Google Docs would make: `oriko build --out cv.pdf`. `--pdf`

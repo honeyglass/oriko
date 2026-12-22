@@ -19,9 +19,8 @@
 - **Terminal preview**: every line is 84 characters wide; a narrower terminal breaks the lines.
 - **Node**: 24 or newer, which runs the TypeScript files of oriko as they are.
 - **Install script**: macOS and Linux. Windows is not tested; use the manual installation there.
-- **Agents**: the skill is written and tested for Claude Code. The quickstart adds it to every
-  agent the skills CLI finds; any agent that can run a command can use the CLI through
-  `oriko schema`.
+- **Agents**: the skill is written and tested for Claude Code. The quickstart links it
+  there; any agent that can run a command can use the CLI through `oriko schema`.
 
 ---
 

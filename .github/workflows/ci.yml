@@ -89,15 +89,11 @@ jobs:
       - run: sh tests/e2e/install.e2e.sh
 
   # The quickstart line of the README as a user runs it, against what GitHub serves for main.
-  # Only after a push to main, once the other jobs passed, as GitHub serves only main. The two
-  # variables keep the skills CLI the script runs out of the install counts of skills.sh.
+  # Only after a push to main, once the other jobs passed, as GitHub serves only main.
   quickstart:
     if: github.event_name == 'push'
     needs: [checks, install]
     runs-on: ubuntu-latest
-    env:
-      DISABLE_TELEMETRY: '1'
-      DO_NOT_TRACK: '1'
     steps:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -106,10 +102,8 @@ jobs:
       - run: curl -fsSL https://raw.githubusercontent.com/honeyglass/oriko/main/install.sh | sh
       - run: ~/.local/bin/oriko schema
 
-  # The skills CLI behind skills.sh finds the skill of this commit, after lint and tests passed.
-  # --list installs nothing, and the two variables keep the run out of the install counts that
-  # skills.sh ranks by. The CLI is pinned to a version at least three days old. The skill is
-  # copied to a directory without oriko in its path, so only the skill's own name can match.
+  # The skill lies where install.sh links it from, under the name Claude Code calls it by. The
+  # ruleset of main requires a check named skill, so the job keeps its name.
   skill:
     needs: [checks]
     runs-on: ubuntu-latest
@@ -117,16 +111,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          package-manager-cache: false
-      - shell: bash
-        env:
-          DISABLE_TELEMETRY: '1'
-          DO_NOT_TRACK: '1'
-        run: |
-          mkdir -p "$RUNNER_TEMP/source"
-          cp -R .claude "$RUNNER_TEMP/source/"
-          npx --yes skills@1.8.1 add "$RUNNER_TEMP/source" --list | tee "$RUNNER_TEMP/list.txt"
-          grep -qw oriko "$RUNNER_TEMP/list.txt"
+      - run: |
+          grep -qx 'name: oriko' .claude/skills/oriko/SKILL.md

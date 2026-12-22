@@ -33,16 +33,11 @@ Release-Archiv von GitHub, nicht als npm-Paket.
    passt nicht mehr, und nichts davon läuft.
 3. Ein System ohne Zeile in dieser Tabelle bekommt kein gws und wartet.
 
-Der umgekehrte Fall ist die Skills-CLI. `install.sh` lädt `skills@1.8.1` mit `npx`, nur über
-seine Version: Kein Hash und keine Lockfile halten diesen Download fest.
-
 ## Was du selbst prüfst
 
 | Was du tust                                                                                                                            | Warum                                                                                                                                                                                              |
 | :------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Für einen festen Commit klone von Hand, wie das README zeigt, und checke den Commit aus, den du willst                                 | der Quickstart, `install.sh`, installiert den neuesten Commit von `main`, keinen festen                                                                                                            |
-| Hebe die Version von `skills` nur auf eine an, die mindestens drei Tage alt ist; zum Auslassen führe `install.sh` mit `--no-skill` aus | `install.sh`, und damit die CI-Jobs `install` und `quickstart`, und der CI-Job `skill` laden `skills@1.8.1` mit `npx`, außerhalb der Lockfile und ihrer drei Tage, und ebenso seine Abhängigkeiten |
-| Nenne die Version selbst: `npx skills@1.8.1 add …`                                                                                     | das `npx skills add` im README und das, welches `install.sh` vorschlägt, wenn der Skill scheitert, nennen keine Version, laden also die neueste                                                    |
 | Installiere zuerst Corepack, damit der Hash in `package.json` pnpm prüft                                                               | ohne Corepack führt `install.sh` das `pnpm` aus deinem `PATH` aus, und kein Hash prüft es                                                                                                          |
 | Installiere LibreOffice selbst, wenn du seine Quelle wählen willst                                                                     | `install.sh --pdf` installiert LibreOffice mit dem Paketmanager deines Systems, ohne Pin                                                                                                           |
 | Lies jede Änderung an den CI-Jobs `install`, `quickstart` und `skill`, bevor du sie mergst                                             | in der CI führt nur der Job `checks` den Supply-Check vor und nach der Installation aus; `install` nur davor, `quickstart` und `skill` gar nicht                                                   |
